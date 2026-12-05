@@ -4,11 +4,6 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "redirects": [
       {
-        "source": "/dxi",
-        "destination": "/dxi/s",
-        "type": 301
-      },
-      {
         "source": "/transfer",
         "destination": "/settings",
         "type": 301
@@ -22,6 +17,10 @@
     "rewrites": [
       {
         "source": "/settings",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/dxi",
         "destination": "/index.html"
       },
       {

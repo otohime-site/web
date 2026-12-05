@@ -16,7 +16,9 @@ const Settings = lazy(async () => await import("./common/pages/Settings"))
 const Finale = lazy(async () => await import("./finale/index"))
 
 const App = () => {
-  const [onStats] = useRoute("/dxi/s/*?")
+  const [onStatsRoot] = useRoute("/dxi")
+  const [onStatsSub] = useRoute("/dxi/s/*?")
+  const onStats = onStatsRoot || onStatsSub
   return (
     <>
       <div className={classes.top}>
@@ -25,7 +27,7 @@ const App = () => {
         </Link>
         <Search />
         <nav className={classes.nav}>
-          <Link href="~/dxi/s" className={onStats ? classes.active : undefined}>
+          <Link href="~/dxi" className={onStats ? classes.active : undefined}>
             統計
           </Link>
         </nav>
