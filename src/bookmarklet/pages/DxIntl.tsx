@@ -1,16 +1,22 @@
 import { Dialog } from "@ark-ui/react/dialog"
 import { Listbox, createListCollection } from "@ark-ui/react/listbox"
 import { Portal } from "@ark-ui/react/portal"
-import { parsePlayer, parseScores } from "@otohime-site/parser/dx_intl"
-import { ScoresParseEntry } from "@otohime-site/parser/dx_intl/scores"
+import {
+  parsePlayer,
+  parseScores,
+  type PlayerParseResult,
+  type ScoresParseEntryWithScore,
+} from "@otohime-site/parser/dx_intl"
 import { useEffect, useState } from "react"
 import { useClient, useQuery } from "urql"
+
 import PlayerItem from "../../common/components/PlayerItem"
 import { QueryResult } from "../../common/components/QueryResult"
 import { Alert } from "../../common/components/ui/Alert"
 import { dxIntlPlayersFields } from "../../dx_intl/models/fragments"
 import { graphql, readFragment } from "../../graphql"
 import host from "../../host"
+
 import classes from "./DxIntl.module.css"
 
 const DIFFICULTIES = [0, 1, 2, 3, 4]
@@ -55,7 +61,7 @@ const insertDxIntlRecordWithScoresDocument = graphql(`
       objects: $scores
       on_conflict: {
         constraint: dx_intl_scores_player_id_song_id_deluxe_difficulty_key
-        update_columns: [score, combo_flag, sync_flag]
+        update_columns: [score, combo_flag, sync_flag, dx_score, max_dx_score]
       }
     ) {
       affected_rows
@@ -97,7 +103,7 @@ const Book = () => {
   )
 
   const [netPlayerResult, setNetPlayerResult] = useState<{
-    data?: ReturnType<typeof parsePlayer>
+    data?: PlayerParseResult
     fetching: boolean
     error: boolean
   }>({ fetching: true, error: false })
@@ -142,26 +148,30 @@ const Book = () => {
       return
     }
     setUploadState("fetching")
-    const entries = await DIFFICULTIES.reduce<Promise<ScoresParseEntry[]>>(
-      async (prevPromise, _, difficulty) => {
-        const prev = await prevPromise
-        const resp = await window.parent.fetch(
-          `/maimai-mobile/record/musicGenre/search/?genre=99&diff=${difficulty}`,
-        )
-        if (!resp.ok) {
-          throw new Error("Network Error!")
-        }
-        const result = parseScores(await resp.text())
-        await new Promise((resolve) => setTimeout(resolve, 1000))
-        setFetchProgress(difficulty + 1)
-        return [...prev, ...result]
-      },
-      Promise.resolve([]),
-    )
+    const entries = await DIFFICULTIES.reduce<
+      Promise<ScoresParseEntryWithScore[]>
+    >(async (prevPromise, _, difficulty) => {
+      const prev = await prevPromise
+      const resp = await window.parent.fetch(
+        `/maimai-mobile/record/musicGenre/search/?genre=99&diff=${difficulty}`,
+      )
+      if (!resp.ok) {
+        throw new Error("Network Error!")
+      }
+      const result = parseScores(await resp.text())
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      setFetchProgress(difficulty + 1)
+      return [...prev, ...result]
+    }, Promise.resolve([]))
     const scores = await Promise.all(
       entries.map(async (entry) => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { category, title, level, ...entryWithoutSong } = entry
+        const {
+          category,
+          title,
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          level,
+          ...entryWithoutSong
+        } = entry
         return {
           song_id: await sha256Sum(`${category}_${title}`),
           ...entryWithoutSong,

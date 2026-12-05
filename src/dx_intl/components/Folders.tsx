@@ -1,5 +1,6 @@
 import { ToggleGroup } from "@ark-ui/react/toggle-group"
 import { useMemo } from "react"
+
 import {
   type Difficulty,
   difficultyShortNames,
@@ -15,6 +16,7 @@ import {
   ScoreFilter,
   valueOptions,
 } from "../models/filter"
+
 import styles from "./Folders.module.css"
 
 type ArrayFolderKey = "category" | "version" | "level"

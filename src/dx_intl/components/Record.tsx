@@ -1,10 +1,12 @@
 import clsx from "clsx"
 import { useLayoutEffect, useRef } from "react"
+
 import { ResultOf } from "../../graphql"
 import { dxIntlRecordsFields } from "../models/fragments"
 import Grade from "./Grade"
 import { ClassRank, CourseRank } from "./Ranks"
 import Rating from "./Rating"
+
 import classes from "./Record.module.css"
 
 const Record = ({
@@ -18,18 +20,26 @@ const Record = ({
   const titleRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    if (titleRef.current) {
-      const content = titleRef.current.querySelector("span") as HTMLElement
-      if (content) {
-        content.style.animationDuration = `${
-          content.clientWidth > titleRef.current.clientWidth
-            ? Math.round(
-                (content.clientWidth / titleRef.current.clientWidth) * 5,
-              )
-            : 0
-        }s`
-      }
+    const container = titleRef.current
+    const content = container?.querySelector("span")
+    if (!container || !content) return
+    const update = () => {
+      content.style.animationDuration = `${
+        content.clientWidth > container.clientWidth
+          ? Math.max(
+              1,
+              Math.round((content.clientWidth / container.clientWidth) * 5),
+            )
+          : 0
+      }s`
     }
+    update()
+    // Re-measure when the web font swaps in (title is first laid out with
+    // the fallback font) or when the container resizes.
+    const observer = new ResizeObserver(update)
+    observer.observe(content)
+    observer.observe(container)
+    return () => observer.disconnect()
   }, [record.title, condensed])
 
   return (

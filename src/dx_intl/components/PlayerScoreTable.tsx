@@ -1,20 +1,24 @@
 import clsx from "clsx"
 import { Fragment, memo } from "react"
+
 import { formatDate, formatNumericDate } from "../../common/utils/datetime"
 import {
   ScoreTableEntry,
+  formatDxScoreRate,
+  getChartHash,
   getCoverUrl,
-  getNoteHash,
 } from "../models/aggregation"
 import { comboFlags, syncFlags } from "../models/constants"
 import { getDifficultyClassName } from "../utils/styling"
 import ChartDetail from "./ChartDetail"
-import { ComboFlag, SyncFlag } from "./Flags"
+import { ComboFlag, DxStarFlag, SyncFlag } from "./Flags"
 import Long from "./Long"
-import classes from "./PlayerScoreTable.module.css"
 import Variant from "./Variant"
 
+import classes from "./PlayerScoreTable.module.css"
+
 const percentageValueColumns = [
+  "dx_score",
   "sss_rate",
   "fc_rate",
   "ap_rate",
@@ -57,6 +61,11 @@ const getDisplayedValue = (
     return entry.rating
   }
 
+  if (valueColumn === "dx_score") {
+    return entry.dx_score_rate != null
+      ? formatDxScoreRate(entry.dx_score_rate)
+      : "—"
+  }
   const value = entry[valueColumn]
   if (typeof value !== "number") return "—"
   const percentage =
@@ -72,7 +81,7 @@ const getDisplayedValue = (
 
 // Memoized: the table is large and most props are identity-stable, so
 // unrelated Player state changes (e.g. the condensing top bar) skip it.
-// Toggling a note detail re-renders the table like a filter change does.
+// Toggling a chart detail re-renders the table like a filter change does.
 const PlayerScoreTableBase = ({
   table,
   showCover,
@@ -80,7 +89,7 @@ const PlayerScoreTableBase = ({
   ratingGroupTarget,
   valueColumn,
   expandedHash,
-  onNoteToggle,
+  onChartToggle,
 }: {
   table: ScoreTableEntry[]
   showCover: boolean
@@ -88,7 +97,7 @@ const PlayerScoreTableBase = ({
   ratingGroupTarget?: number
   valueColumn: ValueColumn
   expandedHash: string | null
-  onNoteToggle: (hash: string) => void
+  onChartToggle: (hash: string) => void
 }) => {
   return (
     <table
@@ -110,7 +119,7 @@ const PlayerScoreTableBase = ({
       </colgroup>
       <tbody>
         {table.map((entry) => {
-          const hash = getNoteHash(entry)
+          const hash = getChartHash(entry)
           return (
             <Fragment key={hash}>
               <tr
@@ -118,7 +127,7 @@ const PlayerScoreTableBase = ({
                   !entry.active && classes["inactive"],
                   hash === expandedHash && classes["expanded"],
                 )}
-                onClick={() => onNoteToggle(hash)}
+                onClick={() => onChartToggle(hash)}
               >
                 {showCover ? (
                   <td className={classes["col-cover"]}>
@@ -148,6 +157,7 @@ const PlayerScoreTableBase = ({
                 <td className={classes["col-flags"]}>
                   <ComboFlag flag={comboFlags[entry.combo_flag]} />
                   <SyncFlag flag={syncFlags[entry.sync_flag]} />
+                  <DxStarFlag star={entry.dx_star} />
                 </td>
                 <td
                   className={clsx(

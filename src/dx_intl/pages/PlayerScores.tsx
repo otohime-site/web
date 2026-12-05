@@ -24,14 +24,14 @@ import IconFolder from "~icons/mdi/folder"
 import IconImage from "~icons/mdi/image"
 import IconMagnify from "~icons/mdi/magnify"
 import IconSortVariant from "~icons/mdi/sort-variant"
-import layoutClasses from "../../common/components/PlayerLayout.module.css"
+
 import { Alert } from "../../common/components/ui/Alert"
 import { SelectContainer } from "../../common/components/ui/SelectContainer"
 import { Switch } from "../../common/components/ui/Switch"
 import { useTable } from "../../common/utils/table"
 import { graphql, readFragment } from "../../graphql"
 import AdvancedFilter from "../components/AdvancedFilter"
-import { ComboFlag, SyncFlag } from "../components/Flags"
+import { ComboFlag, DxStarFlag, SyncFlag } from "../components/Flags"
 import Folders, { DifficultyFolders } from "../components/Folders"
 import type { RatingImageInfo } from "../components/PlayerRatingCanvas"
 import PlayerRatingImage from "../components/PlayerRatingImage"
@@ -43,12 +43,14 @@ import {
   ESTIMATED_INTERNAL_LV,
   ScoreTableEntry,
   flatSongsResult,
-  getNoteHash,
+  getChartHash,
+  getDxScoreFields,
   getRating,
   getScoreStats,
   getVersionRewardProgress,
 } from "../models/aggregation"
 import {
+  DX_STAR_BORDERS,
   type Difficulty,
   RANK_SCORES,
   RATING_NEW_COUNT,
@@ -90,6 +92,8 @@ import {
 } from "../models/folders"
 import { dxIntlScoresFields } from "../models/fragments"
 import { dxIntlSongsDocument } from "../models/queries"
+
+import layoutClasses from "../../common/components/PlayerLayout.module.css"
 import playerClasses from "./Player.module.css"
 import classes from "./PlayerScores.module.css"
 
@@ -103,6 +107,7 @@ const orderings = [
   "rating",
   "combo_flag",
   "sync_flag",
+  "dx_score",
   "updated_at",
   "sss_rate",
   "fc_rate",
@@ -351,6 +356,7 @@ const getOrderingCollection = (ratingGroupTarget?: number) =>
       { group: "成績單", value: "rating", label: "Rating 分數" },
       { group: "成績單", value: "combo_flag", label: "Combo 標記" },
       { group: "成績單", value: "sync_flag", label: "Sync 標記" },
+      { group: "成績單", value: "dx_score", label: "DX 分數" },
       { group: "成績單", value: "updated_at", label: "分數更新時間" },
       { group: "玩家統計", value: "sss_rate", label: "SSS Rate" },
       { group: "玩家統計", value: "fc_rate", label: "FC Rate" },
@@ -422,9 +428,9 @@ const PlayerScores = memo(function PlayerScores({
   // * "Latest songs" includes songs from the most recent two versions.
   // * All Perfect adds 1 point to Rating.
   const afterCircle = useMemo(() => maxVersion >= 25, [maxVersion])
-  const { scoreTable: allEntries, noteInconsistency } = useMemo(() => {
+  const { scoreTable: allEntries, chartInconsistency } = useMemo(() => {
     if (scoresResult.data == null) {
-      return { scoreTable: [], noteInconsistency: false }
+      return { scoreTable: [], chartInconsistency: false }
     }
     const scores =
       readFragment(
@@ -432,7 +438,7 @@ const PlayerScores = memo(function PlayerScores({
         scoresResult.data.dx_intl_players[0]?.dx_intl_scores ?? [],
       ) ?? []
     const scoresMap = new Map(
-      scores.map((score) => [getNoteHash(score), score]),
+      scores.map((score) => [getChartHash(score), score]),
     )
     const ratingGroupAverageMap = new Map(
       (ratingLegacy
@@ -446,7 +452,7 @@ const PlayerScores = memo(function PlayerScores({
           ? []
           : [
               [
-                getNoteHash({
+                getChartHash({
                   song_id: entry.song_id,
                   deluxe: entry.deluxe,
                   difficulty: entry.difficulty,
@@ -466,6 +472,10 @@ const PlayerScores = memo(function PlayerScores({
         score: score?.score,
         combo_flag: comboFlags.indexOf(score?.combo_flag ?? ""),
         sync_flag: syncFlags.indexOf(score?.sync_flag ?? ""),
+        ...getDxScoreFields({
+          dx_score: score?.dx_score ?? undefined,
+          max_dx_score: score?.max_dx_score ?? undefined,
+        }),
         updated_at: score?.start,
         rating_group_average: ratingGroupAverage,
         rating_group_difference:
@@ -512,7 +522,7 @@ const PlayerScores = memo(function PlayerScores({
           (entry.old_rank ?? Infinity) <= RATING_OLD_COUNT)
     })
     // Remaining scores indicate that the score and song data are out of sync.
-    return { scoreTable, noteInconsistency: scoresMap.size > 0 }
+    return { scoreTable, chartInconsistency: scoresMap.size > 0 }
   }, [
     afterCircle,
     flattedEntries,
@@ -653,6 +663,12 @@ const PlayerScores = memo(function PlayerScores({
       internal_lv: (a: ScoreTableEntry, b: ScoreTableEntry) =>
         (a.internal_lv ?? levelCompareKey[a.level]) -
         (b.internal_lv ?? levelCompareKey[b.level]),
+      // By the rate, as raw DX scores mostly follow the note count.
+      // Charts without a DX score count as lowest, so they come last in
+      // descending order and first in ascending order.
+      dx_score: (a: ScoreTableEntry, b: ScoreTableEntry) =>
+        (a.dx_score_rate ?? -1) - (b.dx_score_rate ?? -1) ||
+        (a.dx_score ?? -1) - (b.dx_score ?? -1),
       updated_at: (a: ScoreTableEntry, b: ScoreTableEntry) =>
         (a.updated_at != null ? Date.parse(a.updated_at) : 0) -
         (b.updated_at != null ? Date.parse(b.updated_at) : 0),
@@ -796,7 +812,7 @@ const PlayerScores = memo(function PlayerScores({
     },
     [setScoreQuery],
   )
-  const handleNoteToggle = useCallback((hash: string) => {
+  const handleChartToggle = useCallback((hash: string) => {
     setExpandedHash((current) => (current === hash ? null : hash))
   }, [])
 
@@ -822,6 +838,8 @@ const PlayerScores = memo(function PlayerScores({
       score: entry.score != null ? entry.score.toFixed(4) : "",
       combo_flag: comboFlags[entry.combo_flag],
       sync_flag: syncFlags[entry.sync_flag],
+      dx_score: entry.dx_score?.toString() ?? "",
+      max_dx_score: entry.max_dx_score?.toString() ?? "",
       rating: entry.rating.toString(),
     }))
     const csvText = papa.unparse(data)
@@ -968,7 +986,7 @@ const PlayerScores = memo(function PlayerScores({
 
   return (
     <>
-      {maxVersion > versions.length - 1 || noteInconsistency ? (
+      {maxVersion > versions.length - 1 || chartInconsistency ? (
         <Alert severity="error">
           成績單目前有同步狀況，請試圖重新整理頁面。
         </Alert>
@@ -1107,6 +1125,17 @@ const PlayerScores = memo(function PlayerScores({
                   )}
                 </ul>
               </section>
+              <section className={classes["stats-group"]}>
+                <h3>DX</h3>
+                <ul className={classes["stats-list"]}>
+                  {DX_STAR_BORDERS.map((border, index) => (
+                    <li key={border}>
+                      <DxStarFlag star={index + 1} />
+                      <span>{stats.dxStarStats[index]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </div>
           </section>
           {rewardVersion != null && versionRewards.length > 0 ? (
@@ -1211,7 +1240,7 @@ const PlayerScores = memo(function PlayerScores({
             ratingGroupTarget={ratingLegacy ? undefined : ratingGroupTarget}
             valueColumn={ratingFolder ? "rating" : getValueColumn(ordering)}
             expandedHash={expandedHash}
-            onNoteToggle={handleNoteToggle}
+            onChartToggle={handleChartToggle}
           />
         </div>
       </div>

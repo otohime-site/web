@@ -2,9 +2,9 @@ import clsx from "clsx"
 import { useMemo } from "react"
 import { useQuery } from "urql"
 import { Link, Params } from "wouter"
+import { navigate } from "wouter/use-browser-location"
 import IconNavigateNext from "~icons/mdi/navigate-next"
 
-import { navigate } from "wouter/use-browser-location"
 import { RatingHistoryPlot } from "../../common/components/RatingHistoryPlot"
 import { Alert } from "../../common/components/ui/Alert"
 import { ScrollableSegmentGroupRoot } from "../../common/components/ui/ScrollableSegmentGroupRoot"
@@ -12,12 +12,11 @@ import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { formatDateTime } from "../../common/utils/datetime"
 import { ResultOf, graphql, readFragment } from "../../graphql"
 import { ComboFlag, SyncFlag } from "../components/Flags"
-import tableClasses from "../components/PlayerScoreTable.module.css"
 import Variant from "../components/Variant"
 import {
   flatSongsResult,
+  getChartHash,
   getCoverUrl,
-  getNoteHash,
 } from "../models/aggregation"
 import {
   classRankNames,
@@ -33,6 +32,8 @@ import {
 } from "../models/fragments"
 import { dxIntlSongsDocument } from "../models/queries"
 import { getDifficultyClassName } from "../utils/styling"
+
+import tableClasses from "../components/PlayerScoreTable.module.css"
 import classes from "./PlayerHistory.module.css"
 
 const dxIntlPlayersTimelinesDocument = graphql(`
@@ -187,6 +188,10 @@ const ScoreChanges = ({
   )
 }
 
+// The history page does not display dx_score yet (only the scores page does),
+// so it is intentionally not compared: an import where only the DX score
+// improved shows the "no displayable changes" message. Add it here once
+// HistoryEntryRow can render it.
 const historyEntriesEqual = (
   before?: HistoryEntry,
   after?: HistoryEntry,
@@ -259,7 +264,7 @@ const PlayerHistory = ({ params }: { params: Params }) => {
     )
     const beforeMap: Map<string, HistoryEntry> = new Map(
       beforeScores.map((score) => [
-        getNoteHash({
+        getChartHash({
           song_id: score.song_id ?? "",
           deluxe: score.deluxe ?? false,
           difficulty: score.difficulty ?? -1,
@@ -273,7 +278,7 @@ const PlayerHistory = ({ params }: { params: Params }) => {
     )
     const afterMap: Map<string, HistoryEntry> = new Map(
       afterScores.map((score) => [
-        getNoteHash({
+        getChartHash({
           song_id: score.song_id ?? "",
           deluxe: score.deluxe ?? false,
           difficulty: score.difficulty ?? -1,

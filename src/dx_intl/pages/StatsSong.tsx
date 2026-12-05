@@ -3,12 +3,12 @@ import * as Plot from "@observablehq/plot"
 import { useQuery } from "urql"
 import { Link, Params, Redirect } from "wouter"
 import { navigate } from "wouter/use-browser-location"
+
 import { ObservablePlot } from "../../common/components/ObservablePlot"
 import { PageMeta } from "../../common/components/PageMeta"
 import { QueryResult } from "../../common/components/QueryResult"
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { graphql } from "../../graphql"
-import tableClasses from "../components/PlayerScoreTable.module.css"
 import { flatSongsResult, getCoverUrl } from "../models/aggregation"
 import {
   type Difficulty,
@@ -18,6 +18,8 @@ import {
   versions,
 } from "../models/constants"
 import { dxIntlSongsDocument } from "../models/queries"
+
+import tableClasses from "../components/PlayerScoreTable.module.css"
 import classes from "./StatsSong.module.css"
 
 const dxIntlScoresHistogramDocument = graphql(`

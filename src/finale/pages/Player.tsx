@@ -11,8 +11,8 @@ import IconArrowDown from "~icons/mdi/arrow-down"
 import IconArrowUp from "~icons/mdi/arrow-up"
 import MdiDeleteAlert from "~icons/mdi/delete-alert"
 import IconHistory from "~icons/mdi/history"
+
 import { PageMeta } from "../../common/components/PageMeta"
-import layoutClasses from "../../common/components/PlayerLayout.module.css"
 import { Alert } from "../../common/components/ui/Alert"
 import { LinkButton } from "../../common/components/ui/Button"
 import { RadioGroupItem } from "../../common/components/ui/RadioGroupItem"
@@ -29,8 +29,8 @@ import { PlayerScoreTable } from "../components/PlayerScoreTable"
 import Record from "../components/Record"
 import {
   flatSongsResult,
+  getChartHash,
   getGroupTitle,
-  getNoteHash,
   ScoreTableEntry,
 } from "../models/aggregation"
 import {
@@ -44,6 +44,8 @@ import {
   finalePlayersEditableDocument,
   finaleSongsDocument,
 } from "../models/queries"
+
+import layoutClasses from "../../common/components/PlayerLayout.module.css"
 import classes from "./Player.module.css"
 
 const finaleRecordWithScoresDocument = graphql(
@@ -121,7 +123,7 @@ const Player = ({ params }: { params: Params }) => {
         recordResult.data.finale_players[0]?.finale_scores ?? [],
       ) ?? []
     const scoresMap = new Map(
-      scores.map((score) => [getNoteHash(score), score]),
+      scores.map((score) => [getChartHash(score), score]),
     )
     return flattedEntries.map<ScoreTableEntry>((entry, index) => {
       const score = scoresMap.get(entry.hash)
@@ -267,7 +269,11 @@ const Player = ({ params }: { params: Params }) => {
               onValueChange={(e) =>
                 setOrdering(
                   e.items[0].value as
-                    "index" | "level" | "score" | "combo_flag" | "sync_flag",
+                    | "index"
+                    | "level"
+                    | "score"
+                    | "combo_flag"
+                    | "sync_flag",
                 )
               }
             >
