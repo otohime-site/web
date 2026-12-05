@@ -43,7 +43,7 @@ const HomeComponent = () => {
             <LinkButton href="~/dxi/p/koinu" className="primary">
               成績單範例
             </LinkButton>
-            <LinkButton href="~/dxi/s">玩家統計</LinkButton>
+            <LinkButton href="~/dxi">玩家統計</LinkButton>
           </p>
         </div>
         <div className={classes.features}>

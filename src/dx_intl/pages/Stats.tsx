@@ -16,10 +16,11 @@ const LegacySongStatsRedirect = ({ params }: { params: Params }) => (
 )
 
 const Stats = () => {
-  const [overviewActive] = useRoute("/overview")
-  const [ratingTargetActive] = useRoute("/rt/*?")
-  // The song list is the root and song pages live at /:songId, so anything
-  // else is the song section.
+  // Routes are relative to /dxi: the overview is the root, the song list is
+  // /s and song pages live at /s/:songId, so anything else under /s is the
+  // song section.
+  const [overviewActive] = useRoute("/")
+  const [ratingTargetActive] = useRoute("/s/rt/*?")
   const songStatsActive = !overviewActive && !ratingTargetActive
 
   return (
@@ -28,7 +29,7 @@ const Stats = () => {
         <h3>玩家統計</h3>
         <nav aria-label="統計頁面">
           <Link
-            href="~/dxi/s/overview"
+            href="~/dxi"
             className={overviewActive ? classes.active : undefined}
           >
             統計總覽
@@ -49,15 +50,15 @@ const Stats = () => {
       </aside>
       <div className={classes.content}>
         <Switch>
-          <Route path="/" component={StatsSongs} />
-          <Route path="/overview" component={StatsOverview} />
-          <Route path="/rt/:rating" component={StatsRatingTarget} />
+          <Route path="/" component={StatsOverview} />
+          <Route path="/s" component={StatsSongs} />
+          <Route path="/s/rt/:rating" component={StatsRatingTarget} />
           <Route
-            path="/:songId/:variant/:difficulty"
+            path="/s/:songId/:variant/:difficulty"
             component={LegacySongStatsRedirect}
           />
-          <Route path="/:songId/:variant" component={StatsSong} />
-          <Route path="/:songId" component={StatsSong} />
+          <Route path="/s/:songId/:variant" component={StatsSong} />
+          <Route path="/s/:songId" component={StatsSong} />
           <Route component={NotFound} />
         </Switch>
       </div>
