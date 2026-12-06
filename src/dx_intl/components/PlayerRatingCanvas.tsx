@@ -909,11 +909,11 @@ const selectRatingEntries = (scoreTable: ScoreTableEntry[]) => {
   const used = scoreTable.filter((entry) => entry.rating_used)
   const newEntries = used
     .filter((entry) => entry.rating_latest)
-    .sort((a, b) => (a.new_rank ?? Infinity) - (b.new_rank ?? Infinity))
+    .toSorted((a, b) => (a.new_rank ?? Infinity) - (b.new_rank ?? Infinity))
     .slice(0, RATING_NEW_COUNT)
   const oldEntries = used
     .filter((entry) => !entry.rating_latest)
-    .sort((a, b) => (a.old_rank ?? Infinity) - (b.old_rank ?? Infinity))
+    .toSorted((a, b) => (a.old_rank ?? Infinity) - (b.old_rank ?? Infinity))
     .slice(0, RATING_OLD_COUNT)
   return { newEntries, oldEntries }
 }
@@ -982,6 +982,9 @@ const PlayerRatingCanvas = ({
       cancelled = true
       cancelAnimationFrame(frame)
     }
+    // settledCount and the has* flags are not read here, but each change
+    // re-renders the canvas, so the PNG must be exported again.
+    // eslint-disable-next-line react/exhaustive-effect-dependencies
   }, [onRender, fontsLoaded, tracker, settledCount, hasRanks, hasUrl, hasTitle])
 
   // Destroying the stage shrinks its four full-size canvases to 0x0, releasing

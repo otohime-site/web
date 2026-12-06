@@ -40,6 +40,9 @@ const Record = ({
     observer.observe(content)
     observer.observe(container)
     return () => observer.disconnect()
+    // The title and layout are not read here, but a change in either needs a
+    // re-measure that ResizeObserver may not see.
+    // eslint-disable-next-line react/exhaustive-effect-dependencies
   }, [record.title, condensed])
 
   return (

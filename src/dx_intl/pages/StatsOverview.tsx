@@ -89,9 +89,9 @@ const StatsOverview = () => {
   )
   const mostPlayedEntries = useMemo(
     () =>
-      [...flattedEntries]
+      flattedEntries
         .filter((entry) => entry.play != null && entry.play > 0)
-        .sort((a, b) =>
+        .toSorted((a, b) =>
           (b.play ?? 0) !== (a.play ?? 0)
             ? (b.play ?? 0) - (a.play ?? 0)
             : a.order !== b.order
@@ -114,7 +114,7 @@ const StatsOverview = () => {
         set.add(entry.version)
       }
     }
-    return [...set].sort((a, b) => a - b)
+    return [...set].toSorted((a, b) => a - b)
   }, [flattedEntries])
 
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null)
@@ -126,10 +126,7 @@ const StatsOverview = () => {
 
   const leastRateEntriesByRate = useMemo(() => {
     if (activeVersion == null) {
-      return { sss: [], fc: [], ap: [] } as Record<
-        RateKey,
-        typeof flattedEntries
-      >
+      return { sss: [], fc: [], ap: [] }
     }
     const includedDifficulties = includeReMaster
       ? [...baseAggregateDifficulties, reMasterDifficulty]
@@ -147,8 +144,8 @@ const StatsOverview = () => {
         const field = rateOptions[key].field
         return [
           key,
-          [...activeVersionEntries]
-            .sort((a, b) => {
+          activeVersionEntries
+            .toSorted((a, b) => {
               const ra = a[field] ?? 0
               const rb = b[field] ?? 0
               if (ra !== rb) return ra - rb
@@ -162,7 +159,7 @@ const StatsOverview = () => {
   }, [flattedEntries, activeVersion, includeReMaster])
 
   const baseRatingStats = baseRatingResult.data?.dx_intl_new_rating_stats ?? []
-  const publicRatingStats = [...baseRatingStats].sort(
+  const publicRatingStats = baseRatingStats.toSorted(
     (a, b) => parseInt(a.range ?? "", 10) - parseInt(b.range ?? "", 10),
   )
   const totalPlayers = baseRatingStats.reduce(

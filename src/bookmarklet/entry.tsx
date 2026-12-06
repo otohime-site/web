@@ -18,7 +18,8 @@ if (document.getElementById("otohime-root") != null) {
   // pages keep working during the transition.
   ["/transfer", "/settings"].includes(window.parent.location.pathname)
 ) {
-  window.parent.postMessage({ token: token })
+  // "/" (same origin) is also the default when targetOrigin is omitted.
+  window.parent.postMessage({ token: token }, "/")
 } else if (window.parent.location.host !== "maimaidx-eng.com") {
   alert("請到支援的官方成績單網站觸發這個 Bookmarklet。")
 } else if (token == null) {

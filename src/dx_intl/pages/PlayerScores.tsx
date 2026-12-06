@@ -582,13 +582,13 @@ const PlayerScores = memo(function PlayerScores({
     const oldRanks = new Map(
       scoreTable
         .filter((entry) => !entry.rating_latest && entry.active)
-        .sort((a, b) => b.rating - a.rating)
+        .toSorted((a, b) => b.rating - a.rating)
         .map((entry, index) => [entry.hash, index + 1]),
     )
     const newRanks = new Map(
       scoreTable
         .filter((entry) => entry.rating_latest && entry.active)
-        .sort((a, b) => b.rating - a.rating)
+        .toSorted((a, b) => b.rating - a.rating)
         .map((entry, index) => [entry.hash, index + 1]),
     )
     scoreTable.forEach((entry) => {
