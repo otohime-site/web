@@ -1,1 +1,2 @@
-pnpm lint-staged
+# Lets oxlint's tsrs-lint run tsconfig contentMappers.
+TSRS_LINT_RUN_EXTERNAL_CODE=1 pnpm lint-staged
