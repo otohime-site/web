@@ -11,7 +11,7 @@
     "build": "tsc -b --runExternalCode && vite build -c vite.config.go.ts && vite build",
     "preview": "vite preview",
     "lint": "TSRS_LINT_RUN_EXTERNAL_CODE=1 oxlint",
-    "graphql:schema": "gql-tada generate schema http://localhost:8580/v1/graphql --header \"X-Hasura-Admin-Secret: development-hasura-secret\" --output ./schema.graphql",
+    "graphql:schema": "node scripts/generate-schema.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "vitest",

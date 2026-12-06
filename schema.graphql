@@ -153,24 +153,6 @@ type dx_intl_charts {
     where: dx_intl_scores_bool_exp
   ): [dx_intl_scores!]!
 
-  """An aggregate relationship"""
-  dx_intl_scores_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_bool_exp
-  ): dx_intl_scores_aggregate!
-
   """An object relationship"""
   dx_intl_scores_rates: dx_intl_scores_rates
 
@@ -179,58 +161,6 @@ type dx_intl_charts {
   internal_lv: numeric
   level: dx_intl_level!
   song_id: String!
-}
-
-"""
-aggregated selection of "dx_intl_charts"
-"""
-type dx_intl_charts_aggregate {
-  aggregate: dx_intl_charts_aggregate_fields
-  nodes: [dx_intl_charts!]!
-}
-
-input dx_intl_charts_aggregate_bool_exp {
-  bool_and: dx_intl_charts_aggregate_bool_exp_bool_and
-  bool_or: dx_intl_charts_aggregate_bool_exp_bool_or
-  count: dx_intl_charts_aggregate_bool_exp_count
-}
-
-input dx_intl_charts_aggregate_bool_exp_bool_and {
-  arguments: dx_intl_charts_select_column_dx_intl_charts_aggregate_bool_exp_bool_and_arguments_columns!
-  distinct: Boolean
-  filter: dx_intl_charts_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input dx_intl_charts_aggregate_bool_exp_bool_or {
-  arguments: dx_intl_charts_select_column_dx_intl_charts_aggregate_bool_exp_bool_or_arguments_columns!
-  distinct: Boolean
-  filter: dx_intl_charts_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input dx_intl_charts_aggregate_bool_exp_count {
-  arguments: [dx_intl_charts_select_column!]
-  distinct: Boolean
-  filter: dx_intl_charts_bool_exp
-  predicate: Int_comparison_exp!
-}
-
-"""
-aggregate fields of "dx_intl_charts"
-"""
-type dx_intl_charts_aggregate_fields {
-  avg: dx_intl_charts_avg_fields
-  count(columns: [dx_intl_charts_select_column!], distinct: Boolean): Int!
-  max: dx_intl_charts_max_fields
-  min: dx_intl_charts_min_fields
-  stddev: dx_intl_charts_stddev_fields
-  stddev_pop: dx_intl_charts_stddev_pop_fields
-  stddev_samp: dx_intl_charts_stddev_samp_fields
-  sum: dx_intl_charts_sum_fields
-  var_pop: dx_intl_charts_var_pop_fields
-  var_samp: dx_intl_charts_var_samp_fields
-  variance: dx_intl_charts_variance_fields
 }
 
 """
@@ -251,22 +181,6 @@ input dx_intl_charts_aggregate_order_by {
 }
 
 """
-input type for inserting array relation for remote table "dx_intl_charts"
-"""
-input dx_intl_charts_arr_rel_insert_input {
-  data: [dx_intl_charts_insert_input!]!
-
-  """upsert condition"""
-  on_conflict: dx_intl_charts_on_conflict
-}
-
-"""aggregate avg on columns"""
-type dx_intl_charts_avg_fields {
-  difficulty: Float
-  internal_lv: Float
-}
-
-"""
 order by avg() on columns of table "dx_intl_charts"
 """
 input dx_intl_charts_avg_order_by {
@@ -284,52 +198,11 @@ input dx_intl_charts_bool_exp {
   deluxe: Boolean_comparison_exp
   difficulty: smallint_comparison_exp
   dx_intl_scores: dx_intl_scores_bool_exp
-  dx_intl_scores_aggregate: dx_intl_scores_aggregate_bool_exp
   dx_intl_scores_rates: dx_intl_scores_rates_bool_exp
   dx_intl_variant: dx_intl_variants_bool_exp
   internal_lv: numeric_comparison_exp
   level: dx_intl_level_comparison_exp
   song_id: String_comparison_exp
-}
-
-"""
-unique or primary key constraints on table "dx_intl_charts"
-"""
-enum dx_intl_charts_constraint {
-  """
-  unique or primary key constraint on columns "deluxe", "song_id", "difficulty"
-  """
-  dx_intl_charts_pkey
-}
-
-"""
-input type for incrementing numeric columns in table "dx_intl_charts"
-"""
-input dx_intl_charts_inc_input {
-  difficulty: smallint
-  internal_lv: numeric
-}
-
-"""
-input type for inserting data into table "dx_intl_charts"
-"""
-input dx_intl_charts_insert_input {
-  deluxe: Boolean
-  difficulty: smallint
-  dx_intl_scores: dx_intl_scores_arr_rel_insert_input
-  dx_intl_scores_rates: dx_intl_scores_rates_obj_rel_insert_input
-  dx_intl_variant: dx_intl_variants_obj_rel_insert_input
-  internal_lv: numeric
-  level: dx_intl_level
-  song_id: String
-}
-
-"""aggregate max on columns"""
-type dx_intl_charts_max_fields {
-  difficulty: smallint
-  internal_lv: numeric
-  level: dx_intl_level
-  song_id: String
 }
 
 """
@@ -342,14 +215,6 @@ input dx_intl_charts_max_order_by {
   song_id: order_by
 }
 
-"""aggregate min on columns"""
-type dx_intl_charts_min_fields {
-  difficulty: smallint
-  internal_lv: numeric
-  level: dx_intl_level
-  song_id: String
-}
-
 """
 order by min() on columns of table "dx_intl_charts"
 """
@@ -358,36 +223,6 @@ input dx_intl_charts_min_order_by {
   internal_lv: order_by
   level: order_by
   song_id: order_by
-}
-
-"""
-response of any mutation on the table "dx_intl_charts"
-"""
-type dx_intl_charts_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [dx_intl_charts!]!
-}
-
-"""
-input type for inserting object relation for remote table "dx_intl_charts"
-"""
-input dx_intl_charts_obj_rel_insert_input {
-  data: dx_intl_charts_insert_input!
-
-  """upsert condition"""
-  on_conflict: dx_intl_charts_on_conflict
-}
-
-"""
-on_conflict condition type for table "dx_intl_charts"
-"""
-input dx_intl_charts_on_conflict {
-  constraint: dx_intl_charts_constraint!
-  update_columns: [dx_intl_charts_update_column!]! = []
-  where: dx_intl_charts_bool_exp
 }
 
 """Ordering options when selecting data from "dx_intl_charts"."""
@@ -400,13 +235,6 @@ input dx_intl_charts_order_by {
   internal_lv: order_by
   level: order_by
   song_id: order_by
-}
-
-"""primary key columns input for table: dx_intl_charts"""
-input dx_intl_charts_pk_columns_input {
-  deluxe: Boolean!
-  difficulty: smallint!
-  song_id: String!
 }
 
 """
@@ -430,50 +258,11 @@ enum dx_intl_charts_select_column {
 }
 
 """
-select "dx_intl_charts_aggregate_bool_exp_bool_and_arguments_columns" columns of table "dx_intl_charts"
-"""
-enum dx_intl_charts_select_column_dx_intl_charts_aggregate_bool_exp_bool_and_arguments_columns {
-  """column name"""
-  deluxe
-}
-
-"""
-select "dx_intl_charts_aggregate_bool_exp_bool_or_arguments_columns" columns of table "dx_intl_charts"
-"""
-enum dx_intl_charts_select_column_dx_intl_charts_aggregate_bool_exp_bool_or_arguments_columns {
-  """column name"""
-  deluxe
-}
-
-"""
-input type for updating data in table "dx_intl_charts"
-"""
-input dx_intl_charts_set_input {
-  deluxe: Boolean
-  difficulty: smallint
-  internal_lv: numeric
-  level: dx_intl_level
-  song_id: String
-}
-
-"""aggregate stddev on columns"""
-type dx_intl_charts_stddev_fields {
-  difficulty: Float
-  internal_lv: Float
-}
-
-"""
 order by stddev() on columns of table "dx_intl_charts"
 """
 input dx_intl_charts_stddev_order_by {
   difficulty: order_by
   internal_lv: order_by
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_charts_stddev_pop_fields {
-  difficulty: Float
-  internal_lv: Float
 }
 
 """
@@ -482,12 +271,6 @@ order by stddev_pop() on columns of table "dx_intl_charts"
 input dx_intl_charts_stddev_pop_order_by {
   difficulty: order_by
   internal_lv: order_by
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_charts_stddev_samp_fields {
-  difficulty: Float
-  internal_lv: Float
 }
 
 """
@@ -518,55 +301,12 @@ input dx_intl_charts_stream_cursor_value_input {
   song_id: String
 }
 
-"""aggregate sum on columns"""
-type dx_intl_charts_sum_fields {
-  difficulty: smallint
-  internal_lv: numeric
-}
-
 """
 order by sum() on columns of table "dx_intl_charts"
 """
 input dx_intl_charts_sum_order_by {
   difficulty: order_by
   internal_lv: order_by
-}
-
-"""
-update columns of table "dx_intl_charts"
-"""
-enum dx_intl_charts_update_column {
-  """column name"""
-  deluxe
-
-  """column name"""
-  difficulty
-
-  """column name"""
-  internal_lv
-
-  """column name"""
-  level
-
-  """column name"""
-  song_id
-}
-
-input dx_intl_charts_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: dx_intl_charts_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: dx_intl_charts_set_input
-
-  """filter the rows which have to be updated"""
-  where: dx_intl_charts_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_charts_var_pop_fields {
-  difficulty: Float
-  internal_lv: Float
 }
 
 """
@@ -577,24 +317,12 @@ input dx_intl_charts_var_pop_order_by {
   internal_lv: order_by
 }
 
-"""aggregate var_samp on columns"""
-type dx_intl_charts_var_samp_fields {
-  difficulty: Float
-  internal_lv: Float
-}
-
 """
 order by var_samp() on columns of table "dx_intl_charts"
 """
 input dx_intl_charts_var_samp_order_by {
   difficulty: order_by
   internal_lv: order_by
-}
-
-"""aggregate variance on columns"""
-type dx_intl_charts_variance_fields {
-  difficulty: Float
-  internal_lv: Float
 }
 
 """
@@ -648,36 +376,6 @@ type dx_intl_new_rating_stats {
 }
 
 """
-aggregated selection of "dx_intl_new_rating_stats"
-"""
-type dx_intl_new_rating_stats_aggregate {
-  aggregate: dx_intl_new_rating_stats_aggregate_fields
-  nodes: [dx_intl_new_rating_stats!]!
-}
-
-"""
-aggregate fields of "dx_intl_new_rating_stats"
-"""
-type dx_intl_new_rating_stats_aggregate_fields {
-  avg: dx_intl_new_rating_stats_avg_fields
-  count(columns: [dx_intl_new_rating_stats_select_column!], distinct: Boolean): Int!
-  max: dx_intl_new_rating_stats_max_fields
-  min: dx_intl_new_rating_stats_min_fields
-  stddev: dx_intl_new_rating_stats_stddev_fields
-  stddev_pop: dx_intl_new_rating_stats_stddev_pop_fields
-  stddev_samp: dx_intl_new_rating_stats_stddev_samp_fields
-  sum: dx_intl_new_rating_stats_sum_fields
-  var_pop: dx_intl_new_rating_stats_var_pop_fields
-  var_samp: dx_intl_new_rating_stats_var_samp_fields
-  variance: dx_intl_new_rating_stats_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_new_rating_stats_avg_fields {
-  count: Float
-}
-
-"""
 Boolean expression to filter rows from the table "dx_intl_new_rating_stats". All fields are combined with a logical 'AND'.
 """
 input dx_intl_new_rating_stats_bool_exp {
@@ -686,18 +384,6 @@ input dx_intl_new_rating_stats_bool_exp {
   _or: [dx_intl_new_rating_stats_bool_exp!]
   count: bigint_comparison_exp
   range: String_comparison_exp
-}
-
-"""aggregate max on columns"""
-type dx_intl_new_rating_stats_max_fields {
-  count: bigint
-  range: String
-}
-
-"""aggregate min on columns"""
-type dx_intl_new_rating_stats_min_fields {
-  count: bigint
-  range: String
 }
 
 """Ordering options when selecting data from "dx_intl_new_rating_stats"."""
@@ -717,21 +403,6 @@ enum dx_intl_new_rating_stats_select_column {
   range
 }
 
-"""aggregate stddev on columns"""
-type dx_intl_new_rating_stats_stddev_fields {
-  count: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_new_rating_stats_stddev_pop_fields {
-  count: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_new_rating_stats_stddev_samp_fields {
-  count: Float
-}
-
 """
 Streaming cursor of the table "dx_intl_new_rating_stats"
 """
@@ -747,26 +418,6 @@ input dx_intl_new_rating_stats_stream_cursor_input {
 input dx_intl_new_rating_stats_stream_cursor_value_input {
   count: bigint
   range: String
-}
-
-"""aggregate sum on columns"""
-type dx_intl_new_rating_stats_sum_fields {
-  count: bigint
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_new_rating_stats_var_pop_fields {
-  count: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_new_rating_stats_var_samp_fields {
-  count: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_new_rating_stats_variance_fields {
-  count: Float
 }
 
 """
@@ -795,24 +446,6 @@ type dx_intl_players {
     """filter the rows returned"""
     where: dx_intl_scores_bool_exp
   ): [dx_intl_scores!]!
-
-  """An aggregate relationship"""
-  dx_intl_scores_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_bool_exp
-  ): dx_intl_scores_aggregate!
   id: Int!
   nickname: String!
   private: Boolean!
@@ -824,58 +457,6 @@ type dx_intl_players {
   """An object relationship"""
   user: users!
   user_id: String!
-}
-
-"""
-aggregated selection of "dx_intl_players"
-"""
-type dx_intl_players_aggregate {
-  aggregate: dx_intl_players_aggregate_fields
-  nodes: [dx_intl_players!]!
-}
-
-input dx_intl_players_aggregate_bool_exp {
-  bool_and: dx_intl_players_aggregate_bool_exp_bool_and
-  bool_or: dx_intl_players_aggregate_bool_exp_bool_or
-  count: dx_intl_players_aggregate_bool_exp_count
-}
-
-input dx_intl_players_aggregate_bool_exp_bool_and {
-  arguments: dx_intl_players_select_column_dx_intl_players_aggregate_bool_exp_bool_and_arguments_columns!
-  distinct: Boolean
-  filter: dx_intl_players_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input dx_intl_players_aggregate_bool_exp_bool_or {
-  arguments: dx_intl_players_select_column_dx_intl_players_aggregate_bool_exp_bool_or_arguments_columns!
-  distinct: Boolean
-  filter: dx_intl_players_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input dx_intl_players_aggregate_bool_exp_count {
-  arguments: [dx_intl_players_select_column!]
-  distinct: Boolean
-  filter: dx_intl_players_bool_exp
-  predicate: Int_comparison_exp!
-}
-
-"""
-aggregate fields of "dx_intl_players"
-"""
-type dx_intl_players_aggregate_fields {
-  avg: dx_intl_players_avg_fields
-  count(columns: [dx_intl_players_select_column!], distinct: Boolean): Int!
-  max: dx_intl_players_max_fields
-  min: dx_intl_players_min_fields
-  stddev: dx_intl_players_stddev_fields
-  stddev_pop: dx_intl_players_stddev_pop_fields
-  stddev_samp: dx_intl_players_stddev_samp_fields
-  sum: dx_intl_players_sum_fields
-  var_pop: dx_intl_players_var_pop_fields
-  var_samp: dx_intl_players_var_samp_fields
-  variance: dx_intl_players_variance_fields
 }
 
 """
@@ -905,11 +486,6 @@ input dx_intl_players_arr_rel_insert_input {
   on_conflict: dx_intl_players_on_conflict
 }
 
-"""aggregate avg on columns"""
-type dx_intl_players_avg_fields {
-  id: Float
-}
-
 """
 order by avg() on columns of table "dx_intl_players"
 """
@@ -927,7 +503,6 @@ input dx_intl_players_bool_exp {
   created_at: timestamptz_comparison_exp
   dx_intl_record: dx_intl_records_bool_exp
   dx_intl_scores: dx_intl_scores_bool_exp
-  dx_intl_scores_aggregate: dx_intl_scores_aggregate_bool_exp
   id: Int_comparison_exp
   nickname: String_comparison_exp
   private: Boolean_comparison_exp
@@ -953,34 +528,12 @@ enum dx_intl_players_constraint {
 }
 
 """
-input type for incrementing numeric columns in table "dx_intl_players"
-"""
-input dx_intl_players_inc_input {
-  id: Int
-}
-
-"""
 input type for inserting data into table "dx_intl_players"
 """
 input dx_intl_players_insert_input {
-  created_at: timestamptz
-  dx_intl_record: dx_intl_records_obj_rel_insert_input
-  dx_intl_scores: dx_intl_scores_arr_rel_insert_input
-  id: Int
   nickname: String
   private: Boolean
-  timelines: dx_intl_players_timelines_obj_rel_insert_input
   user: users_obj_rel_insert_input
-  user_id: String
-}
-
-"""aggregate max on columns"""
-type dx_intl_players_max_fields {
-  created_at: timestamptz
-  id: Int
-  nickname: String
-  updated_at: timestamptz
-  user_id: String
 }
 
 """
@@ -991,15 +544,6 @@ input dx_intl_players_max_order_by {
   id: order_by
   nickname: order_by
   user_id: order_by
-}
-
-"""aggregate min on columns"""
-type dx_intl_players_min_fields {
-  created_at: timestamptz
-  id: Int
-  nickname: String
-  updated_at: timestamptz
-  user_id: String
 }
 
 """
@@ -1021,16 +565,6 @@ type dx_intl_players_mutation_response {
 
   """data from the rows affected by the mutation"""
   returning: [dx_intl_players!]!
-}
-
-"""
-input type for inserting object relation for remote table "dx_intl_players"
-"""
-input dx_intl_players_obj_rel_insert_input {
-  data: dx_intl_players_insert_input!
-
-  """upsert condition"""
-  on_conflict: dx_intl_players_on_conflict
 }
 
 """
@@ -1082,35 +616,11 @@ enum dx_intl_players_select_column {
 }
 
 """
-select "dx_intl_players_aggregate_bool_exp_bool_and_arguments_columns" columns of table "dx_intl_players"
-"""
-enum dx_intl_players_select_column_dx_intl_players_aggregate_bool_exp_bool_and_arguments_columns {
-  """column name"""
-  private
-}
-
-"""
-select "dx_intl_players_aggregate_bool_exp_bool_or_arguments_columns" columns of table "dx_intl_players"
-"""
-enum dx_intl_players_select_column_dx_intl_players_aggregate_bool_exp_bool_or_arguments_columns {
-  """column name"""
-  private
-}
-
-"""
 input type for updating data in table "dx_intl_players"
 """
 input dx_intl_players_set_input {
-  created_at: timestamptz
-  id: Int
   nickname: String
   private: Boolean
-  user_id: String
-}
-
-"""aggregate stddev on columns"""
-type dx_intl_players_stddev_fields {
-  id: Float
 }
 
 """
@@ -1120,21 +630,11 @@ input dx_intl_players_stddev_order_by {
   id: order_by
 }
 
-"""aggregate stddev_pop on columns"""
-type dx_intl_players_stddev_pop_fields {
-  id: Float
-}
-
 """
 order by stddev_pop() on columns of table "dx_intl_players"
 """
 input dx_intl_players_stddev_pop_order_by {
   id: order_by
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_players_stddev_samp_fields {
-  id: Float
 }
 
 """
@@ -1164,11 +664,6 @@ input dx_intl_players_stream_cursor_value_input {
   user_id: String
 }
 
-"""aggregate sum on columns"""
-type dx_intl_players_sum_fields {
-  id: Int
-}
-
 """
 order by sum() on columns of table "dx_intl_players"
 """
@@ -1189,36 +684,6 @@ type dx_intl_players_timelines {
 }
 
 """
-aggregated selection of "dx_intl_players_timelines"
-"""
-type dx_intl_players_timelines_aggregate {
-  aggregate: dx_intl_players_timelines_aggregate_fields
-  nodes: [dx_intl_players_timelines!]!
-}
-
-"""
-aggregate fields of "dx_intl_players_timelines"
-"""
-type dx_intl_players_timelines_aggregate_fields {
-  avg: dx_intl_players_timelines_avg_fields
-  count(columns: [dx_intl_players_timelines_select_column!], distinct: Boolean): Int!
-  max: dx_intl_players_timelines_max_fields
-  min: dx_intl_players_timelines_min_fields
-  stddev: dx_intl_players_timelines_stddev_fields
-  stddev_pop: dx_intl_players_timelines_stddev_pop_fields
-  stddev_samp: dx_intl_players_timelines_stddev_samp_fields
-  sum: dx_intl_players_timelines_sum_fields
-  var_pop: dx_intl_players_timelines_var_pop_fields
-  var_samp: dx_intl_players_timelines_var_samp_fields
-  variance: dx_intl_players_timelines_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_players_timelines_avg_fields {
-  id: Float
-}
-
-"""
 Boolean expression to filter rows from the table "dx_intl_players_timelines". All fields are combined with a logical 'AND'.
 """
 input dx_intl_players_timelines_bool_exp {
@@ -1229,37 +694,6 @@ input dx_intl_players_timelines_bool_exp {
   nickname: String_comparison_exp
   player: dx_intl_players_bool_exp
   timelines: timestamptz_array_comparison_exp
-}
-
-"""
-input type for inserting data into table "dx_intl_players_timelines"
-"""
-input dx_intl_players_timelines_insert_input {
-  id: Int
-  nickname: String
-  player: dx_intl_players_obj_rel_insert_input
-  timelines: [timestamptz!]
-}
-
-"""aggregate max on columns"""
-type dx_intl_players_timelines_max_fields {
-  id: Int
-  nickname: String
-  timelines: [timestamptz!]
-}
-
-"""aggregate min on columns"""
-type dx_intl_players_timelines_min_fields {
-  id: Int
-  nickname: String
-  timelines: [timestamptz!]
-}
-
-"""
-input type for inserting object relation for remote table "dx_intl_players_timelines"
-"""
-input dx_intl_players_timelines_obj_rel_insert_input {
-  data: dx_intl_players_timelines_insert_input!
 }
 
 """Ordering options when selecting data from "dx_intl_players_timelines"."""
@@ -1284,21 +718,6 @@ enum dx_intl_players_timelines_select_column {
   timelines
 }
 
-"""aggregate stddev on columns"""
-type dx_intl_players_timelines_stddev_fields {
-  id: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_players_timelines_stddev_pop_fields {
-  id: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_players_timelines_stddev_samp_fields {
-  id: Float
-}
-
 """
 Streaming cursor of the table "dx_intl_players_timelines"
 """
@@ -1317,60 +736,23 @@ input dx_intl_players_timelines_stream_cursor_value_input {
   timelines: [timestamptz!]
 }
 
-"""aggregate sum on columns"""
-type dx_intl_players_timelines_sum_fields {
-  id: Int
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_players_timelines_var_pop_fields {
-  id: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_players_timelines_var_samp_fields {
-  id: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_players_timelines_variance_fields {
-  id: Float
-}
-
 """
 update columns of table "dx_intl_players"
 """
 enum dx_intl_players_update_column {
   """column name"""
-  created_at
-
-  """column name"""
-  id
-
-  """column name"""
   nickname
 
   """column name"""
   private
-
-  """column name"""
-  user_id
 }
 
 input dx_intl_players_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: dx_intl_players_inc_input
-
   """sets the columns of the filtered rows to the given values"""
   _set: dx_intl_players_set_input
 
   """filter the rows which have to be updated"""
   where: dx_intl_players_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_players_var_pop_fields {
-  id: Float
 }
 
 """
@@ -1380,21 +762,11 @@ input dx_intl_players_var_pop_order_by {
   id: order_by
 }
 
-"""aggregate var_samp on columns"""
-type dx_intl_players_var_samp_fields {
-  id: Float
-}
-
 """
 order by var_samp() on columns of table "dx_intl_players"
 """
 input dx_intl_players_var_samp_order_by {
   id: order_by
-}
-
-"""aggregate variance on columns"""
-type dx_intl_players_variance_fields {
-  id: Float
 }
 
 """
@@ -1418,39 +790,6 @@ type dx_intl_rating_target_stats {
 }
 
 """
-aggregated selection of "dx_intl_rating_target_stats"
-"""
-type dx_intl_rating_target_stats_aggregate {
-  aggregate: dx_intl_rating_target_stats_aggregate_fields
-  nodes: [dx_intl_rating_target_stats!]!
-}
-
-"""
-aggregate fields of "dx_intl_rating_target_stats"
-"""
-type dx_intl_rating_target_stats_aggregate_fields {
-  avg: dx_intl_rating_target_stats_avg_fields
-  count(columns: [dx_intl_rating_target_stats_select_column!], distinct: Boolean): Int!
-  max: dx_intl_rating_target_stats_max_fields
-  min: dx_intl_rating_target_stats_min_fields
-  stddev: dx_intl_rating_target_stats_stddev_fields
-  stddev_pop: dx_intl_rating_target_stats_stddev_pop_fields
-  stddev_samp: dx_intl_rating_target_stats_stddev_samp_fields
-  sum: dx_intl_rating_target_stats_sum_fields
-  var_pop: dx_intl_rating_target_stats_var_pop_fields
-  var_samp: dx_intl_rating_target_stats_var_samp_fields
-  variance: dx_intl_rating_target_stats_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_rating_target_stats_avg_fields {
-  average_score: Float
-  count: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""
 Boolean expression to filter rows from the table "dx_intl_rating_target_stats". All fields are combined with a logical 'AND'.
 """
 input dx_intl_rating_target_stats_bool_exp {
@@ -1464,24 +803,6 @@ input dx_intl_rating_target_stats_bool_exp {
   difficulty: smallint_comparison_exp
   rating_target: Int_comparison_exp
   song_id: String_comparison_exp
-}
-
-"""aggregate max on columns"""
-type dx_intl_rating_target_stats_max_fields {
-  average_score: numeric
-  count: Int
-  difficulty: smallint
-  rating_target: Int
-  song_id: String
-}
-
-"""aggregate min on columns"""
-type dx_intl_rating_target_stats_min_fields {
-  average_score: numeric
-  count: Int
-  difficulty: smallint
-  rating_target: Int
-  song_id: String
 }
 
 """
@@ -1523,30 +844,6 @@ enum dx_intl_rating_target_stats_select_column {
   song_id
 }
 
-"""aggregate stddev on columns"""
-type dx_intl_rating_target_stats_stddev_fields {
-  average_score: Float
-  count: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_rating_target_stats_stddev_pop_fields {
-  average_score: Float
-  count: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_rating_target_stats_stddev_samp_fields {
-  average_score: Float
-  count: Float
-  difficulty: Float
-  rating_target: Float
-}
-
 """
 Streaming cursor of the table "dx_intl_rating_target_stats"
 """
@@ -1567,38 +864,6 @@ input dx_intl_rating_target_stats_stream_cursor_value_input {
   difficulty: smallint
   rating_target: Int
   song_id: String
-}
-
-"""aggregate sum on columns"""
-type dx_intl_rating_target_stats_sum_fields {
-  average_score: numeric
-  count: Int
-  difficulty: smallint
-  rating_target: Int
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_rating_target_stats_var_pop_fields {
-  average_score: Float
-  count: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_rating_target_stats_var_samp_fields {
-  average_score: Float
-  count: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_rating_target_stats_variance_fields {
-  average_score: Float
-  count: Float
-  difficulty: Float
-  rating_target: Float
 }
 
 """
@@ -1623,41 +888,6 @@ type dx_intl_records {
 }
 
 """
-aggregated selection of "dx_intl_records"
-"""
-type dx_intl_records_aggregate {
-  aggregate: dx_intl_records_aggregate_fields
-  nodes: [dx_intl_records!]!
-}
-
-"""
-aggregate fields of "dx_intl_records"
-"""
-type dx_intl_records_aggregate_fields {
-  avg: dx_intl_records_avg_fields
-  count(columns: [dx_intl_records_select_column!], distinct: Boolean): Int!
-  max: dx_intl_records_max_fields
-  min: dx_intl_records_min_fields
-  stddev: dx_intl_records_stddev_fields
-  stddev_pop: dx_intl_records_stddev_pop_fields
-  stddev_samp: dx_intl_records_stddev_samp_fields
-  sum: dx_intl_records_sum_fields
-  var_pop: dx_intl_records_var_pop_fields
-  var_samp: dx_intl_records_var_samp_fields
-  variance: dx_intl_records_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_records_avg_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""
 Boolean expression to filter rows from the table "dx_intl_records". All fields are combined with a logical 'AND'.
 """
 input dx_intl_records_bool_exp {
@@ -1679,107 +909,6 @@ input dx_intl_records_bool_exp {
   trophy: dx_intl_trophy_comparison_exp
 }
 
-"""
-unique or primary key constraints on table "dx_intl_records"
-"""
-enum dx_intl_records_constraint {
-  """
-  unique or primary key constraint on columns "player_id"
-  """
-  dx_intl_records_player_id_key
-}
-
-"""
-input type for incrementing numeric columns in table "dx_intl_records"
-"""
-input dx_intl_records_inc_input {
-  class_rank: smallint
-  course_rank: smallint
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-}
-
-"""
-input type for inserting data into table "dx_intl_records"
-"""
-input dx_intl_records_insert_input {
-  card_name: String
-  class_rank: smallint
-  course_rank: smallint
-  dx_intl_player: dx_intl_players_obj_rel_insert_input
-  end: timestamptz
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-  rating_legacy: Boolean
-  start: timestamptz
-  title: String
-  trophy: dx_intl_trophy
-}
-
-"""aggregate max on columns"""
-type dx_intl_records_max_fields {
-  card_name: String
-  class_rank: smallint
-  course_rank: smallint
-  end: timestamptz
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-  start: timestamptz
-  title: String
-  trophy: dx_intl_trophy
-}
-
-"""aggregate min on columns"""
-type dx_intl_records_min_fields {
-  card_name: String
-  class_rank: smallint
-  course_rank: smallint
-  end: timestamptz
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-  start: timestamptz
-  title: String
-  trophy: dx_intl_trophy
-}
-
-"""
-response of any mutation on the table "dx_intl_records"
-"""
-type dx_intl_records_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [dx_intl_records!]!
-}
-
-"""
-input type for inserting object relation for remote table "dx_intl_records"
-"""
-input dx_intl_records_obj_rel_insert_input {
-  data: dx_intl_records_insert_input!
-
-  """upsert condition"""
-  on_conflict: dx_intl_records_on_conflict
-}
-
-"""
-on_conflict condition type for table "dx_intl_records"
-"""
-input dx_intl_records_on_conflict {
-  constraint: dx_intl_records_constraint!
-  update_columns: [dx_intl_records_update_column!]! = []
-  where: dx_intl_records_bool_exp
-}
-
 """Ordering options when selecting data from "dx_intl_records"."""
 input dx_intl_records_order_by {
   card_name: order_by
@@ -1795,11 +924,6 @@ input dx_intl_records_order_by {
   start: order_by
   title: order_by
   trophy: order_by
-}
-
-"""primary key columns input for table: dx_intl_records"""
-input dx_intl_records_pk_columns_input {
-  player_id: Int!
 }
 
 """
@@ -1844,54 +968,6 @@ enum dx_intl_records_select_column {
 }
 
 """
-input type for updating data in table "dx_intl_records"
-"""
-input dx_intl_records_set_input {
-  card_name: String
-  class_rank: smallint
-  course_rank: smallint
-  end: timestamptz
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-  rating_legacy: Boolean
-  start: timestamptz
-  title: String
-  trophy: dx_intl_trophy
-}
-
-"""aggregate stddev on columns"""
-type dx_intl_records_stddev_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_records_stddev_pop_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_records_stddev_samp_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""
 Streaming cursor of the table "dx_intl_records"
 """
 input dx_intl_records_stream_cursor_input {
@@ -1918,98 +994,6 @@ input dx_intl_records_stream_cursor_value_input {
   trophy: dx_intl_trophy
 }
 
-"""aggregate sum on columns"""
-type dx_intl_records_sum_fields {
-  class_rank: smallint
-  course_rank: smallint
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-}
-
-"""
-update columns of table "dx_intl_records"
-"""
-enum dx_intl_records_update_column {
-  """column name"""
-  card_name
-
-  """column name"""
-  class_rank
-
-  """column name"""
-  course_rank
-
-  """column name"""
-  end
-
-  """column name"""
-  grade
-
-  """column name"""
-  max_rating
-
-  """column name"""
-  player_id
-
-  """column name"""
-  rating
-
-  """column name"""
-  rating_legacy
-
-  """column name"""
-  start
-
-  """column name"""
-  title
-
-  """column name"""
-  trophy
-}
-
-input dx_intl_records_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: dx_intl_records_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: dx_intl_records_set_input
-
-  """filter the rows which have to be updated"""
-  where: dx_intl_records_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_records_var_pop_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_records_var_samp_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_records_variance_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
 """
 columns and relationships of "dx_intl_records_with_history"
 """
@@ -2032,41 +1016,6 @@ type dx_intl_records_with_history {
 }
 
 """
-aggregated selection of "dx_intl_records_with_history"
-"""
-type dx_intl_records_with_history_aggregate {
-  aggregate: dx_intl_records_with_history_aggregate_fields
-  nodes: [dx_intl_records_with_history!]!
-}
-
-"""
-aggregate fields of "dx_intl_records_with_history"
-"""
-type dx_intl_records_with_history_aggregate_fields {
-  avg: dx_intl_records_with_history_avg_fields
-  count(columns: [dx_intl_records_with_history_select_column!], distinct: Boolean): Int!
-  max: dx_intl_records_with_history_max_fields
-  min: dx_intl_records_with_history_min_fields
-  stddev: dx_intl_records_with_history_stddev_fields
-  stddev_pop: dx_intl_records_with_history_stddev_pop_fields
-  stddev_samp: dx_intl_records_with_history_stddev_samp_fields
-  sum: dx_intl_records_with_history_sum_fields
-  var_pop: dx_intl_records_with_history_var_pop_fields
-  var_samp: dx_intl_records_with_history_var_samp_fields
-  variance: dx_intl_records_with_history_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_records_with_history_avg_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""
 Boolean expression to filter rows from the table "dx_intl_records_with_history". All fields are combined with a logical 'AND'.
 """
 input dx_intl_records_with_history_bool_exp {
@@ -2086,36 +1035,6 @@ input dx_intl_records_with_history_bool_exp {
   start: timestamptz_comparison_exp
   title: String_comparison_exp
   trophy: dx_intl_trophy_comparison_exp
-}
-
-"""aggregate max on columns"""
-type dx_intl_records_with_history_max_fields {
-  card_name: String
-  class_rank: smallint
-  course_rank: smallint
-  end: timestamptz
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-  start: timestamptz
-  title: String
-  trophy: dx_intl_trophy
-}
-
-"""aggregate min on columns"""
-type dx_intl_records_with_history_min_fields {
-  card_name: String
-  class_rank: smallint
-  course_rank: smallint
-  end: timestamptz
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-  start: timestamptz
-  title: String
-  trophy: dx_intl_trophy
 }
 
 """
@@ -2178,36 +1097,6 @@ enum dx_intl_records_with_history_select_column {
   trophy
 }
 
-"""aggregate stddev on columns"""
-type dx_intl_records_with_history_stddev_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_records_with_history_stddev_pop_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_records_with_history_stddev_samp_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
 """
 Streaming cursor of the table "dx_intl_records_with_history"
 """
@@ -2235,46 +1124,6 @@ input dx_intl_records_with_history_stream_cursor_value_input {
   trophy: dx_intl_trophy
 }
 
-"""aggregate sum on columns"""
-type dx_intl_records_with_history_sum_fields {
-  class_rank: smallint
-  course_rank: smallint
-  grade: Int
-  max_rating: smallint
-  player_id: Int
-  rating: smallint
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_records_with_history_var_pop_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_records_with_history_var_samp_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_records_with_history_variance_fields {
-  class_rank: Float
-  course_rank: Float
-  grade: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
 """
 columns and relationships of "dx_intl_score_per_rating_group"
 """
@@ -2284,38 +1133,6 @@ type dx_intl_score_per_rating_group {
   difficulty: smallint
   rating_target: Int
   song_id: String
-}
-
-"""
-aggregated selection of "dx_intl_score_per_rating_group"
-"""
-type dx_intl_score_per_rating_group_aggregate {
-  aggregate: dx_intl_score_per_rating_group_aggregate_fields
-  nodes: [dx_intl_score_per_rating_group!]!
-}
-
-"""
-aggregate fields of "dx_intl_score_per_rating_group"
-"""
-type dx_intl_score_per_rating_group_aggregate_fields {
-  avg: dx_intl_score_per_rating_group_avg_fields
-  count(columns: [dx_intl_score_per_rating_group_select_column!], distinct: Boolean): Int!
-  max: dx_intl_score_per_rating_group_max_fields
-  min: dx_intl_score_per_rating_group_min_fields
-  stddev: dx_intl_score_per_rating_group_stddev_fields
-  stddev_pop: dx_intl_score_per_rating_group_stddev_pop_fields
-  stddev_samp: dx_intl_score_per_rating_group_stddev_samp_fields
-  sum: dx_intl_score_per_rating_group_sum_fields
-  var_pop: dx_intl_score_per_rating_group_var_pop_fields
-  var_samp: dx_intl_score_per_rating_group_var_samp_fields
-  variance: dx_intl_score_per_rating_group_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_score_per_rating_group_avg_fields {
-  average_score: Float
-  difficulty: Float
-  rating_target: Float
 }
 
 """
@@ -2330,22 +1147,6 @@ input dx_intl_score_per_rating_group_bool_exp {
   difficulty: smallint_comparison_exp
   rating_target: Int_comparison_exp
   song_id: String_comparison_exp
-}
-
-"""aggregate max on columns"""
-type dx_intl_score_per_rating_group_max_fields {
-  average_score: numeric
-  difficulty: smallint
-  rating_target: Int
-  song_id: String
-}
-
-"""aggregate min on columns"""
-type dx_intl_score_per_rating_group_min_fields {
-  average_score: numeric
-  difficulty: smallint
-  rating_target: Int
-  song_id: String
 }
 
 """
@@ -2379,27 +1180,6 @@ enum dx_intl_score_per_rating_group_select_column {
   song_id
 }
 
-"""aggregate stddev on columns"""
-type dx_intl_score_per_rating_group_stddev_fields {
-  average_score: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_score_per_rating_group_stddev_pop_fields {
-  average_score: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_score_per_rating_group_stddev_samp_fields {
-  average_score: Float
-  difficulty: Float
-  rating_target: Float
-}
-
 """
 Streaming cursor of the table "dx_intl_score_per_rating_group"
 """
@@ -2418,34 +1198,6 @@ input dx_intl_score_per_rating_group_stream_cursor_value_input {
   difficulty: smallint
   rating_target: Int
   song_id: String
-}
-
-"""aggregate sum on columns"""
-type dx_intl_score_per_rating_group_sum_fields {
-  average_score: numeric
-  difficulty: smallint
-  rating_target: Int
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_score_per_rating_group_var_pop_fields {
-  average_score: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_score_per_rating_group_var_samp_fields {
-  average_score: Float
-  difficulty: Float
-  rating_target: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_score_per_rating_group_variance_fields {
-  average_score: Float
-  difficulty: Float
-  rating_target: Float
 }
 
 """
@@ -2472,58 +1224,6 @@ type dx_intl_scores {
 }
 
 """
-aggregated selection of "dx_intl_scores"
-"""
-type dx_intl_scores_aggregate {
-  aggregate: dx_intl_scores_aggregate_fields
-  nodes: [dx_intl_scores!]!
-}
-
-input dx_intl_scores_aggregate_bool_exp {
-  bool_and: dx_intl_scores_aggregate_bool_exp_bool_and
-  bool_or: dx_intl_scores_aggregate_bool_exp_bool_or
-  count: dx_intl_scores_aggregate_bool_exp_count
-}
-
-input dx_intl_scores_aggregate_bool_exp_bool_and {
-  arguments: dx_intl_scores_select_column_dx_intl_scores_aggregate_bool_exp_bool_and_arguments_columns!
-  distinct: Boolean
-  filter: dx_intl_scores_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input dx_intl_scores_aggregate_bool_exp_bool_or {
-  arguments: dx_intl_scores_select_column_dx_intl_scores_aggregate_bool_exp_bool_or_arguments_columns!
-  distinct: Boolean
-  filter: dx_intl_scores_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input dx_intl_scores_aggregate_bool_exp_count {
-  arguments: [dx_intl_scores_select_column!]
-  distinct: Boolean
-  filter: dx_intl_scores_bool_exp
-  predicate: Int_comparison_exp!
-}
-
-"""
-aggregate fields of "dx_intl_scores"
-"""
-type dx_intl_scores_aggregate_fields {
-  avg: dx_intl_scores_avg_fields
-  count(columns: [dx_intl_scores_select_column!], distinct: Boolean): Int!
-  max: dx_intl_scores_max_fields
-  min: dx_intl_scores_min_fields
-  stddev: dx_intl_scores_stddev_fields
-  stddev_pop: dx_intl_scores_stddev_pop_fields
-  stddev_samp: dx_intl_scores_stddev_samp_fields
-  sum: dx_intl_scores_sum_fields
-  var_pop: dx_intl_scores_var_pop_fields
-  var_samp: dx_intl_scores_var_samp_fields
-  variance: dx_intl_scores_variance_fields
-}
-
-"""
 order by aggregate values of table "dx_intl_scores"
 """
 input dx_intl_scores_aggregate_order_by {
@@ -2538,25 +1238,6 @@ input dx_intl_scores_aggregate_order_by {
   var_pop: dx_intl_scores_var_pop_order_by
   var_samp: dx_intl_scores_var_samp_order_by
   variance: dx_intl_scores_variance_order_by
-}
-
-"""
-input type for inserting array relation for remote table "dx_intl_scores"
-"""
-input dx_intl_scores_arr_rel_insert_input {
-  data: [dx_intl_scores_insert_input!]!
-
-  """upsert condition"""
-  on_conflict: dx_intl_scores_on_conflict
-}
-
-"""aggregate avg on columns"""
-type dx_intl_scores_avg_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
 }
 
 """
@@ -2593,16 +1274,6 @@ input dx_intl_scores_bool_exp {
 }
 
 """
-unique or primary key constraints on table "dx_intl_scores"
-"""
-enum dx_intl_scores_constraint {
-  """
-  unique or primary key constraint on columns "player_id", "deluxe", "song_id", "difficulty"
-  """
-  dx_intl_scores_player_id_song_id_deluxe_difficulty_key
-}
-
-"""
 columns and relationships of "dx_intl_scores_histogram"
 """
 type dx_intl_scores_histogram {
@@ -2611,38 +1282,6 @@ type dx_intl_scores_histogram {
   difficulty: smallint
   score_bucket: numeric
   song_id: String
-}
-
-"""
-aggregated selection of "dx_intl_scores_histogram"
-"""
-type dx_intl_scores_histogram_aggregate {
-  aggregate: dx_intl_scores_histogram_aggregate_fields
-  nodes: [dx_intl_scores_histogram!]!
-}
-
-"""
-aggregate fields of "dx_intl_scores_histogram"
-"""
-type dx_intl_scores_histogram_aggregate_fields {
-  avg: dx_intl_scores_histogram_avg_fields
-  count(columns: [dx_intl_scores_histogram_select_column!], distinct: Boolean): Int!
-  max: dx_intl_scores_histogram_max_fields
-  min: dx_intl_scores_histogram_min_fields
-  stddev: dx_intl_scores_histogram_stddev_fields
-  stddev_pop: dx_intl_scores_histogram_stddev_pop_fields
-  stddev_samp: dx_intl_scores_histogram_stddev_samp_fields
-  sum: dx_intl_scores_histogram_sum_fields
-  var_pop: dx_intl_scores_histogram_var_pop_fields
-  var_samp: dx_intl_scores_histogram_var_samp_fields
-  variance: dx_intl_scores_histogram_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_scores_histogram_avg_fields {
-  count: Float
-  difficulty: Float
-  score_bucket: Float
 }
 
 """
@@ -2657,22 +1296,6 @@ input dx_intl_scores_histogram_bool_exp {
   difficulty: smallint_comparison_exp
   score_bucket: numeric_comparison_exp
   song_id: String_comparison_exp
-}
-
-"""aggregate max on columns"""
-type dx_intl_scores_histogram_max_fields {
-  count: bigint
-  difficulty: smallint
-  score_bucket: numeric
-  song_id: String
-}
-
-"""aggregate min on columns"""
-type dx_intl_scores_histogram_min_fields {
-  count: bigint
-  difficulty: smallint
-  score_bucket: numeric
-  song_id: String
 }
 
 """Ordering options when selecting data from "dx_intl_scores_histogram"."""
@@ -2704,27 +1327,6 @@ enum dx_intl_scores_histogram_select_column {
   song_id
 }
 
-"""aggregate stddev on columns"""
-type dx_intl_scores_histogram_stddev_fields {
-  count: Float
-  difficulty: Float
-  score_bucket: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_scores_histogram_stddev_pop_fields {
-  count: Float
-  difficulty: Float
-  score_bucket: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_scores_histogram_stddev_samp_fields {
-  count: Float
-  difficulty: Float
-  score_bucket: Float
-}
-
 """
 Streaming cursor of the table "dx_intl_scores_histogram"
 """
@@ -2745,78 +1347,6 @@ input dx_intl_scores_histogram_stream_cursor_value_input {
   song_id: String
 }
 
-"""aggregate sum on columns"""
-type dx_intl_scores_histogram_sum_fields {
-  count: bigint
-  difficulty: smallint
-  score_bucket: numeric
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_scores_histogram_var_pop_fields {
-  count: Float
-  difficulty: Float
-  score_bucket: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_scores_histogram_var_samp_fields {
-  count: Float
-  difficulty: Float
-  score_bucket: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_scores_histogram_variance_fields {
-  count: Float
-  difficulty: Float
-  score_bucket: Float
-}
-
-"""
-input type for incrementing numeric columns in table "dx_intl_scores"
-"""
-input dx_intl_scores_inc_input {
-  difficulty: smallint
-  dx_score: Int
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-}
-
-"""
-input type for inserting data into table "dx_intl_scores"
-"""
-input dx_intl_scores_insert_input {
-  combo_flag: dx_intl_combo_flag
-  deluxe: Boolean
-  difficulty: smallint
-  dx_intl_chart: dx_intl_charts_obj_rel_insert_input
-  dx_intl_player: dx_intl_players_obj_rel_insert_input
-  dx_score: Int
-  end: timestamptz
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-  song_id: String
-  start: timestamptz
-  sync_flag: dx_intl_sync_flag
-}
-
-"""aggregate max on columns"""
-type dx_intl_scores_max_fields {
-  combo_flag: dx_intl_combo_flag
-  difficulty: smallint
-  dx_score: Int
-  end: timestamptz
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-  song_id: String
-  start: timestamptz
-  sync_flag: dx_intl_sync_flag
-}
-
 """
 order by max() on columns of table "dx_intl_scores"
 """
@@ -2833,20 +1363,6 @@ input dx_intl_scores_max_order_by {
   sync_flag: order_by
 }
 
-"""aggregate min on columns"""
-type dx_intl_scores_min_fields {
-  combo_flag: dx_intl_combo_flag
-  difficulty: smallint
-  dx_score: Int
-  end: timestamptz
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-  song_id: String
-  start: timestamptz
-  sync_flag: dx_intl_sync_flag
-}
-
 """
 order by min() on columns of table "dx_intl_scores"
 """
@@ -2861,26 +1377,6 @@ input dx_intl_scores_min_order_by {
   song_id: order_by
   start: order_by
   sync_flag: order_by
-}
-
-"""
-response of any mutation on the table "dx_intl_scores"
-"""
-type dx_intl_scores_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [dx_intl_scores!]!
-}
-
-"""
-on_conflict condition type for table "dx_intl_scores"
-"""
-input dx_intl_scores_on_conflict {
-  constraint: dx_intl_scores_constraint!
-  update_columns: [dx_intl_scores_update_column!]! = []
-  where: dx_intl_scores_bool_exp
 }
 
 """Ordering options when selecting data from "dx_intl_scores"."""
@@ -2900,14 +1396,6 @@ input dx_intl_scores_order_by {
   sync_flag: order_by
 }
 
-"""primary key columns input for table: dx_intl_scores"""
-input dx_intl_scores_pk_columns_input {
-  deluxe: Boolean!
-  difficulty: smallint!
-  player_id: Int!
-  song_id: String!
-}
-
 """
 columns and relationships of "dx_intl_scores_rates"
 """
@@ -2919,40 +1407,6 @@ type dx_intl_scores_rates {
   play: bigint
   song_id: String
   sss_rate: numeric
-}
-
-"""
-aggregated selection of "dx_intl_scores_rates"
-"""
-type dx_intl_scores_rates_aggregate {
-  aggregate: dx_intl_scores_rates_aggregate_fields
-  nodes: [dx_intl_scores_rates!]!
-}
-
-"""
-aggregate fields of "dx_intl_scores_rates"
-"""
-type dx_intl_scores_rates_aggregate_fields {
-  avg: dx_intl_scores_rates_avg_fields
-  count(columns: [dx_intl_scores_rates_select_column!], distinct: Boolean): Int!
-  max: dx_intl_scores_rates_max_fields
-  min: dx_intl_scores_rates_min_fields
-  stddev: dx_intl_scores_rates_stddev_fields
-  stddev_pop: dx_intl_scores_rates_stddev_pop_fields
-  stddev_samp: dx_intl_scores_rates_stddev_samp_fields
-  sum: dx_intl_scores_rates_sum_fields
-  var_pop: dx_intl_scores_rates_var_pop_fields
-  var_samp: dx_intl_scores_rates_var_samp_fields
-  variance: dx_intl_scores_rates_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_scores_rates_avg_fields {
-  ap_rate: Float
-  difficulty: Float
-  fc_rate: Float
-  play: Float
-  sss_rate: Float
 }
 
 """
@@ -2969,68 +1423,6 @@ input dx_intl_scores_rates_bool_exp {
   play: bigint_comparison_exp
   song_id: String_comparison_exp
   sss_rate: numeric_comparison_exp
-}
-
-"""
-unique or primary key constraints on table "dx_intl_scores_rates"
-"""
-enum dx_intl_scores_rates_constraint {
-  """
-  unique or primary key constraint on columns "deluxe", "song_id", "difficulty"
-  """
-  dx_intl_scores_rates_key
-}
-
-"""
-input type for inserting data into table "dx_intl_scores_rates"
-"""
-input dx_intl_scores_rates_insert_input {
-  ap_rate: numeric
-  deluxe: Boolean
-  difficulty: smallint
-  fc_rate: numeric
-  play: bigint
-  song_id: String
-  sss_rate: numeric
-}
-
-"""aggregate max on columns"""
-type dx_intl_scores_rates_max_fields {
-  ap_rate: numeric
-  difficulty: smallint
-  fc_rate: numeric
-  play: bigint
-  song_id: String
-  sss_rate: numeric
-}
-
-"""aggregate min on columns"""
-type dx_intl_scores_rates_min_fields {
-  ap_rate: numeric
-  difficulty: smallint
-  fc_rate: numeric
-  play: bigint
-  song_id: String
-  sss_rate: numeric
-}
-
-"""
-input type for inserting object relation for remote table "dx_intl_scores_rates"
-"""
-input dx_intl_scores_rates_obj_rel_insert_input {
-  data: dx_intl_scores_rates_insert_input!
-
-  """upsert condition"""
-  on_conflict: dx_intl_scores_rates_on_conflict
-}
-
-"""
-on_conflict condition type for table "dx_intl_scores_rates"
-"""
-input dx_intl_scores_rates_on_conflict {
-  constraint: dx_intl_scores_rates_constraint!
-  update_columns: [dx_intl_scores_rates_update_column!]! = []
-  where: dx_intl_scores_rates_bool_exp
 }
 
 """Ordering options when selecting data from "dx_intl_scores_rates"."""
@@ -3070,33 +1462,6 @@ enum dx_intl_scores_rates_select_column {
   sss_rate
 }
 
-"""aggregate stddev on columns"""
-type dx_intl_scores_rates_stddev_fields {
-  ap_rate: Float
-  difficulty: Float
-  fc_rate: Float
-  play: Float
-  sss_rate: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_scores_rates_stddev_pop_fields {
-  ap_rate: Float
-  difficulty: Float
-  fc_rate: Float
-  play: Float
-  sss_rate: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_scores_rates_stddev_samp_fields {
-  ap_rate: Float
-  difficulty: Float
-  fc_rate: Float
-  play: Float
-  sss_rate: Float
-}
-
 """
 Streaming cursor of the table "dx_intl_scores_rates"
 """
@@ -3117,68 +1482,6 @@ input dx_intl_scores_rates_stream_cursor_value_input {
   play: bigint
   song_id: String
   sss_rate: numeric
-}
-
-"""aggregate sum on columns"""
-type dx_intl_scores_rates_sum_fields {
-  ap_rate: numeric
-  difficulty: smallint
-  fc_rate: numeric
-  play: bigint
-  sss_rate: numeric
-}
-
-"""
-update columns of table "dx_intl_scores_rates"
-"""
-enum dx_intl_scores_rates_update_column {
-  """column name"""
-  ap_rate
-
-  """column name"""
-  deluxe
-
-  """column name"""
-  difficulty
-
-  """column name"""
-  fc_rate
-
-  """column name"""
-  play
-
-  """column name"""
-  song_id
-
-  """column name"""
-  sss_rate
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_scores_rates_var_pop_fields {
-  ap_rate: Float
-  difficulty: Float
-  fc_rate: Float
-  play: Float
-  sss_rate: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_scores_rates_var_samp_fields {
-  ap_rate: Float
-  difficulty: Float
-  fc_rate: Float
-  play: Float
-  sss_rate: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_scores_rates_variance_fields {
-  ap_rate: Float
-  difficulty: Float
-  fc_rate: Float
-  play: Float
-  sss_rate: Float
 }
 
 """
@@ -3220,48 +1523,6 @@ enum dx_intl_scores_select_column {
 }
 
 """
-select "dx_intl_scores_aggregate_bool_exp_bool_and_arguments_columns" columns of table "dx_intl_scores"
-"""
-enum dx_intl_scores_select_column_dx_intl_scores_aggregate_bool_exp_bool_and_arguments_columns {
-  """column name"""
-  deluxe
-}
-
-"""
-select "dx_intl_scores_aggregate_bool_exp_bool_or_arguments_columns" columns of table "dx_intl_scores"
-"""
-enum dx_intl_scores_select_column_dx_intl_scores_aggregate_bool_exp_bool_or_arguments_columns {
-  """column name"""
-  deluxe
-}
-
-"""
-input type for updating data in table "dx_intl_scores"
-"""
-input dx_intl_scores_set_input {
-  combo_flag: dx_intl_combo_flag
-  deluxe: Boolean
-  difficulty: smallint
-  dx_score: Int
-  end: timestamptz
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-  song_id: String
-  start: timestamptz
-  sync_flag: dx_intl_sync_flag
-}
-
-"""aggregate stddev on columns"""
-type dx_intl_scores_stddev_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
-"""
 order by stddev() on columns of table "dx_intl_scores"
 """
 input dx_intl_scores_stddev_order_by {
@@ -3270,15 +1531,6 @@ input dx_intl_scores_stddev_order_by {
   max_dx_score: order_by
   player_id: order_by
   score: order_by
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_scores_stddev_pop_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
 }
 
 """
@@ -3290,15 +1542,6 @@ input dx_intl_scores_stddev_pop_order_by {
   max_dx_score: order_by
   player_id: order_by
   score: order_by
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_scores_stddev_samp_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
 }
 
 """
@@ -3338,15 +1581,6 @@ input dx_intl_scores_stream_cursor_value_input {
   sync_flag: dx_intl_sync_flag
 }
 
-"""aggregate sum on columns"""
-type dx_intl_scores_sum_fields {
-  difficulty: smallint
-  dx_score: Int
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-}
-
 """
 order by sum() on columns of table "dx_intl_scores"
 """
@@ -3356,64 +1590,6 @@ input dx_intl_scores_sum_order_by {
   max_dx_score: order_by
   player_id: order_by
   score: order_by
-}
-
-"""
-update columns of table "dx_intl_scores"
-"""
-enum dx_intl_scores_update_column {
-  """column name"""
-  combo_flag
-
-  """column name"""
-  deluxe
-
-  """column name"""
-  difficulty
-
-  """column name"""
-  dx_score
-
-  """column name"""
-  end
-
-  """column name"""
-  max_dx_score
-
-  """column name"""
-  player_id
-
-  """column name"""
-  score
-
-  """column name"""
-  song_id
-
-  """column name"""
-  start
-
-  """column name"""
-  sync_flag
-}
-
-input dx_intl_scores_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: dx_intl_scores_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: dx_intl_scores_set_input
-
-  """filter the rows which have to be updated"""
-  where: dx_intl_scores_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_scores_var_pop_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
 }
 
 """
@@ -3427,15 +1603,6 @@ input dx_intl_scores_var_pop_order_by {
   score: order_by
 }
 
-"""aggregate var_samp on columns"""
-type dx_intl_scores_var_samp_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
 """
 order by var_samp() on columns of table "dx_intl_scores"
 """
@@ -3445,15 +1612,6 @@ input dx_intl_scores_var_samp_order_by {
   max_dx_score: order_by
   player_id: order_by
   score: order_by
-}
-
-"""aggregate variance on columns"""
-type dx_intl_scores_variance_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
 }
 
 """
@@ -3491,40 +1649,6 @@ type dx_intl_scores_with_history {
 }
 
 """
-aggregated selection of "dx_intl_scores_with_history"
-"""
-type dx_intl_scores_with_history_aggregate {
-  aggregate: dx_intl_scores_with_history_aggregate_fields
-  nodes: [dx_intl_scores_with_history!]!
-}
-
-"""
-aggregate fields of "dx_intl_scores_with_history"
-"""
-type dx_intl_scores_with_history_aggregate_fields {
-  avg: dx_intl_scores_with_history_avg_fields
-  count(columns: [dx_intl_scores_with_history_select_column!], distinct: Boolean): Int!
-  max: dx_intl_scores_with_history_max_fields
-  min: dx_intl_scores_with_history_min_fields
-  stddev: dx_intl_scores_with_history_stddev_fields
-  stddev_pop: dx_intl_scores_with_history_stddev_pop_fields
-  stddev_samp: dx_intl_scores_with_history_stddev_samp_fields
-  sum: dx_intl_scores_with_history_sum_fields
-  var_pop: dx_intl_scores_with_history_var_pop_fields
-  var_samp: dx_intl_scores_with_history_var_samp_fields
-  variance: dx_intl_scores_with_history_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_scores_with_history_avg_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
-"""
 Boolean expression to filter rows from the table "dx_intl_scores_with_history". All fields are combined with a logical 'AND'.
 """
 input dx_intl_scores_with_history_bool_exp {
@@ -3544,34 +1668,6 @@ input dx_intl_scores_with_history_bool_exp {
   song_id: String_comparison_exp
   start: timestamptz_comparison_exp
   sync_flag: dx_intl_sync_flag_comparison_exp
-}
-
-"""aggregate max on columns"""
-type dx_intl_scores_with_history_max_fields {
-  combo_flag: dx_intl_combo_flag
-  difficulty: smallint
-  dx_score: Int
-  end: timestamptz
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-  song_id: String
-  start: timestamptz
-  sync_flag: dx_intl_sync_flag
-}
-
-"""aggregate min on columns"""
-type dx_intl_scores_with_history_min_fields {
-  combo_flag: dx_intl_combo_flag
-  difficulty: smallint
-  dx_score: Int
-  end: timestamptz
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-  song_id: String
-  start: timestamptz
-  sync_flag: dx_intl_sync_flag
 }
 
 """
@@ -3631,33 +1727,6 @@ enum dx_intl_scores_with_history_select_column {
   sync_flag
 }
 
-"""aggregate stddev on columns"""
-type dx_intl_scores_with_history_stddev_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_scores_with_history_stddev_pop_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_scores_with_history_stddev_samp_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
 """
 Streaming cursor of the table "dx_intl_scores_with_history"
 """
@@ -3684,42 +1753,6 @@ input dx_intl_scores_with_history_stream_cursor_value_input {
   sync_flag: dx_intl_sync_flag
 }
 
-"""aggregate sum on columns"""
-type dx_intl_scores_with_history_sum_fields {
-  difficulty: smallint
-  dx_score: Int
-  max_dx_score: Int
-  player_id: Int
-  score: numeric
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_scores_with_history_var_pop_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_scores_with_history_var_samp_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_scores_with_history_variance_fields {
-  difficulty: Float
-  dx_score: Float
-  max_dx_score: Float
-  player_id: Float
-  score: Float
-}
-
 """
 columns and relationships of "dx_intl_songs"
 """
@@ -3744,59 +1777,10 @@ type dx_intl_songs {
     """filter the rows returned"""
     where: dx_intl_variants_bool_exp
   ): [dx_intl_variants!]!
-
-  """An aggregate relationship"""
-  dx_intl_variants_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_variants_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_variants_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_variants_bool_exp
-  ): dx_intl_variants_aggregate!
   id: String!
   order: smallint!
   title: String!
   title_kana: String
-}
-
-"""
-aggregated selection of "dx_intl_songs"
-"""
-type dx_intl_songs_aggregate {
-  aggregate: dx_intl_songs_aggregate_fields
-  nodes: [dx_intl_songs!]!
-}
-
-"""
-aggregate fields of "dx_intl_songs"
-"""
-type dx_intl_songs_aggregate_fields {
-  avg: dx_intl_songs_avg_fields
-  count(columns: [dx_intl_songs_select_column!], distinct: Boolean): Int!
-  max: dx_intl_songs_max_fields
-  min: dx_intl_songs_min_fields
-  stddev: dx_intl_songs_stddev_fields
-  stddev_pop: dx_intl_songs_stddev_pop_fields
-  stddev_samp: dx_intl_songs_stddev_samp_fields
-  sum: dx_intl_songs_sum_fields
-  var_pop: dx_intl_songs_var_pop_fields
-  var_samp: dx_intl_songs_var_samp_fields
-  variance: dx_intl_songs_variance_fields
-}
-
-"""aggregate avg on columns"""
-type dx_intl_songs_avg_fields {
-  category: Float
-  order: Float
 }
 
 """
@@ -3809,97 +1793,10 @@ input dx_intl_songs_bool_exp {
   artist: String_comparison_exp
   category: smallint_comparison_exp
   dx_intl_variants: dx_intl_variants_bool_exp
-  dx_intl_variants_aggregate: dx_intl_variants_aggregate_bool_exp
   id: String_comparison_exp
   order: smallint_comparison_exp
   title: String_comparison_exp
   title_kana: String_comparison_exp
-}
-
-"""
-unique or primary key constraints on table "dx_intl_songs"
-"""
-enum dx_intl_songs_constraint {
-  """
-  unique or primary key constraint on columns "category", "title"
-  """
-  dx_intl_songs_category_title_key
-
-  """
-  unique or primary key constraint on columns "id"
-  """
-  dx_intl_songs_pkey
-}
-
-"""
-input type for incrementing numeric columns in table "dx_intl_songs"
-"""
-input dx_intl_songs_inc_input {
-  category: smallint
-  order: smallint
-}
-
-"""
-input type for inserting data into table "dx_intl_songs"
-"""
-input dx_intl_songs_insert_input {
-  artist: String
-  category: smallint
-  dx_intl_variants: dx_intl_variants_arr_rel_insert_input
-  id: String
-  order: smallint
-  title: String
-  title_kana: String
-}
-
-"""aggregate max on columns"""
-type dx_intl_songs_max_fields {
-  artist: String
-  category: smallint
-  id: String
-  order: smallint
-  title: String
-  title_kana: String
-}
-
-"""aggregate min on columns"""
-type dx_intl_songs_min_fields {
-  artist: String
-  category: smallint
-  id: String
-  order: smallint
-  title: String
-  title_kana: String
-}
-
-"""
-response of any mutation on the table "dx_intl_songs"
-"""
-type dx_intl_songs_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [dx_intl_songs!]!
-}
-
-"""
-input type for inserting object relation for remote table "dx_intl_songs"
-"""
-input dx_intl_songs_obj_rel_insert_input {
-  data: dx_intl_songs_insert_input!
-
-  """upsert condition"""
-  on_conflict: dx_intl_songs_on_conflict
-}
-
-"""
-on_conflict condition type for table "dx_intl_songs"
-"""
-input dx_intl_songs_on_conflict {
-  constraint: dx_intl_songs_constraint!
-  update_columns: [dx_intl_songs_update_column!]! = []
-  where: dx_intl_songs_bool_exp
 }
 
 """Ordering options when selecting data from "dx_intl_songs"."""
@@ -3911,11 +1808,6 @@ input dx_intl_songs_order_by {
   order: order_by
   title: order_by
   title_kana: order_by
-}
-
-"""primary key columns input for table: dx_intl_songs"""
-input dx_intl_songs_pk_columns_input {
-  id: String!
 }
 
 """
@@ -3942,36 +1834,6 @@ enum dx_intl_songs_select_column {
 }
 
 """
-input type for updating data in table "dx_intl_songs"
-"""
-input dx_intl_songs_set_input {
-  artist: String
-  category: smallint
-  id: String
-  order: smallint
-  title: String
-  title_kana: String
-}
-
-"""aggregate stddev on columns"""
-type dx_intl_songs_stddev_fields {
-  category: Float
-  order: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_songs_stddev_pop_fields {
-  category: Float
-  order: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_songs_stddev_samp_fields {
-  category: Float
-  order: Float
-}
-
-"""
 Streaming cursor of the table "dx_intl_songs"
 """
 input dx_intl_songs_stream_cursor_input {
@@ -3990,64 +1852,6 @@ input dx_intl_songs_stream_cursor_value_input {
   order: smallint
   title: String
   title_kana: String
-}
-
-"""aggregate sum on columns"""
-type dx_intl_songs_sum_fields {
-  category: smallint
-  order: smallint
-}
-
-"""
-update columns of table "dx_intl_songs"
-"""
-enum dx_intl_songs_update_column {
-  """column name"""
-  artist
-
-  """column name"""
-  category
-
-  """column name"""
-  id
-
-  """column name"""
-  order
-
-  """column name"""
-  title
-
-  """column name"""
-  title_kana
-}
-
-input dx_intl_songs_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: dx_intl_songs_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: dx_intl_songs_set_input
-
-  """filter the rows which have to be updated"""
-  where: dx_intl_songs_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_songs_var_pop_fields {
-  category: Float
-  order: Float
-}
-
-"""aggregate var_samp on columns"""
-type dx_intl_songs_var_samp_fields {
-  category: Float
-  order: Float
-}
-
-"""aggregate variance on columns"""
-type dx_intl_songs_variance_fields {
-  category: Float
-  order: Float
 }
 
 scalar dx_intl_sync_flag
@@ -4109,80 +1913,10 @@ type dx_intl_variants {
     where: dx_intl_charts_bool_exp
   ): [dx_intl_charts!]!
 
-  """An aggregate relationship"""
-  dx_intl_charts_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_charts_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_charts_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_charts_bool_exp
-  ): dx_intl_charts_aggregate!
-
   """An object relationship"""
   dx_intl_song: dx_intl_songs!
   song_id: String!
   version: smallint!
-}
-
-"""
-aggregated selection of "dx_intl_variants"
-"""
-type dx_intl_variants_aggregate {
-  aggregate: dx_intl_variants_aggregate_fields
-  nodes: [dx_intl_variants!]!
-}
-
-input dx_intl_variants_aggregate_bool_exp {
-  bool_and: dx_intl_variants_aggregate_bool_exp_bool_and
-  bool_or: dx_intl_variants_aggregate_bool_exp_bool_or
-  count: dx_intl_variants_aggregate_bool_exp_count
-}
-
-input dx_intl_variants_aggregate_bool_exp_bool_and {
-  arguments: dx_intl_variants_select_column_dx_intl_variants_aggregate_bool_exp_bool_and_arguments_columns!
-  distinct: Boolean
-  filter: dx_intl_variants_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input dx_intl_variants_aggregate_bool_exp_bool_or {
-  arguments: dx_intl_variants_select_column_dx_intl_variants_aggregate_bool_exp_bool_or_arguments_columns!
-  distinct: Boolean
-  filter: dx_intl_variants_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input dx_intl_variants_aggregate_bool_exp_count {
-  arguments: [dx_intl_variants_select_column!]
-  distinct: Boolean
-  filter: dx_intl_variants_bool_exp
-  predicate: Int_comparison_exp!
-}
-
-"""
-aggregate fields of "dx_intl_variants"
-"""
-type dx_intl_variants_aggregate_fields {
-  avg: dx_intl_variants_avg_fields
-  count(columns: [dx_intl_variants_select_column!], distinct: Boolean): Int!
-  max: dx_intl_variants_max_fields
-  min: dx_intl_variants_min_fields
-  stddev: dx_intl_variants_stddev_fields
-  stddev_pop: dx_intl_variants_stddev_pop_fields
-  stddev_samp: dx_intl_variants_stddev_samp_fields
-  sum: dx_intl_variants_sum_fields
-  var_pop: dx_intl_variants_var_pop_fields
-  var_samp: dx_intl_variants_var_samp_fields
-  variance: dx_intl_variants_variance_fields
 }
 
 """
@@ -4203,21 +1937,6 @@ input dx_intl_variants_aggregate_order_by {
 }
 
 """
-input type for inserting array relation for remote table "dx_intl_variants"
-"""
-input dx_intl_variants_arr_rel_insert_input {
-  data: [dx_intl_variants_insert_input!]!
-
-  """upsert condition"""
-  on_conflict: dx_intl_variants_on_conflict
-}
-
-"""aggregate avg on columns"""
-type dx_intl_variants_avg_fields {
-  version: Float
-}
-
-"""
 order by avg() on columns of table "dx_intl_variants"
 """
 input dx_intl_variants_avg_order_by {
@@ -4234,45 +1953,9 @@ input dx_intl_variants_bool_exp {
   active: Boolean_comparison_exp
   deluxe: Boolean_comparison_exp
   dx_intl_charts: dx_intl_charts_bool_exp
-  dx_intl_charts_aggregate: dx_intl_charts_aggregate_bool_exp
   dx_intl_song: dx_intl_songs_bool_exp
   song_id: String_comparison_exp
   version: smallint_comparison_exp
-}
-
-"""
-unique or primary key constraints on table "dx_intl_variants"
-"""
-enum dx_intl_variants_constraint {
-  """
-  unique or primary key constraint on columns "deluxe", "song_id"
-  """
-  dx_intl_variants_pkey
-}
-
-"""
-input type for incrementing numeric columns in table "dx_intl_variants"
-"""
-input dx_intl_variants_inc_input {
-  version: smallint
-}
-
-"""
-input type for inserting data into table "dx_intl_variants"
-"""
-input dx_intl_variants_insert_input {
-  active: Boolean
-  deluxe: Boolean
-  dx_intl_charts: dx_intl_charts_arr_rel_insert_input
-  dx_intl_song: dx_intl_songs_obj_rel_insert_input
-  song_id: String
-  version: smallint
-}
-
-"""aggregate max on columns"""
-type dx_intl_variants_max_fields {
-  song_id: String
-  version: smallint
 }
 
 """
@@ -4283,48 +1966,12 @@ input dx_intl_variants_max_order_by {
   version: order_by
 }
 
-"""aggregate min on columns"""
-type dx_intl_variants_min_fields {
-  song_id: String
-  version: smallint
-}
-
 """
 order by min() on columns of table "dx_intl_variants"
 """
 input dx_intl_variants_min_order_by {
   song_id: order_by
   version: order_by
-}
-
-"""
-response of any mutation on the table "dx_intl_variants"
-"""
-type dx_intl_variants_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [dx_intl_variants!]!
-}
-
-"""
-input type for inserting object relation for remote table "dx_intl_variants"
-"""
-input dx_intl_variants_obj_rel_insert_input {
-  data: dx_intl_variants_insert_input!
-
-  """upsert condition"""
-  on_conflict: dx_intl_variants_on_conflict
-}
-
-"""
-on_conflict condition type for table "dx_intl_variants"
-"""
-input dx_intl_variants_on_conflict {
-  constraint: dx_intl_variants_constraint!
-  update_columns: [dx_intl_variants_update_column!]! = []
-  where: dx_intl_variants_bool_exp
 }
 
 """Ordering options when selecting data from "dx_intl_variants"."""
@@ -4335,12 +1982,6 @@ input dx_intl_variants_order_by {
   dx_intl_song: dx_intl_songs_order_by
   song_id: order_by
   version: order_by
-}
-
-"""primary key columns input for table: dx_intl_variants"""
-input dx_intl_variants_pk_columns_input {
-  deluxe: Boolean!
-  song_id: String!
 }
 
 """
@@ -4361,52 +2002,10 @@ enum dx_intl_variants_select_column {
 }
 
 """
-select "dx_intl_variants_aggregate_bool_exp_bool_and_arguments_columns" columns of table "dx_intl_variants"
-"""
-enum dx_intl_variants_select_column_dx_intl_variants_aggregate_bool_exp_bool_and_arguments_columns {
-  """column name"""
-  active
-
-  """column name"""
-  deluxe
-}
-
-"""
-select "dx_intl_variants_aggregate_bool_exp_bool_or_arguments_columns" columns of table "dx_intl_variants"
-"""
-enum dx_intl_variants_select_column_dx_intl_variants_aggregate_bool_exp_bool_or_arguments_columns {
-  """column name"""
-  active
-
-  """column name"""
-  deluxe
-}
-
-"""
-input type for updating data in table "dx_intl_variants"
-"""
-input dx_intl_variants_set_input {
-  active: Boolean
-  deluxe: Boolean
-  song_id: String
-  version: smallint
-}
-
-"""aggregate stddev on columns"""
-type dx_intl_variants_stddev_fields {
-  version: Float
-}
-
-"""
 order by stddev() on columns of table "dx_intl_variants"
 """
 input dx_intl_variants_stddev_order_by {
   version: order_by
-}
-
-"""aggregate stddev_pop on columns"""
-type dx_intl_variants_stddev_pop_fields {
-  version: Float
 }
 
 """
@@ -4414,11 +2013,6 @@ order by stddev_pop() on columns of table "dx_intl_variants"
 """
 input dx_intl_variants_stddev_pop_order_by {
   version: order_by
-}
-
-"""aggregate stddev_samp on columns"""
-type dx_intl_variants_stddev_samp_fields {
-  version: Float
 }
 
 """
@@ -4447,49 +2041,11 @@ input dx_intl_variants_stream_cursor_value_input {
   version: smallint
 }
 
-"""aggregate sum on columns"""
-type dx_intl_variants_sum_fields {
-  version: smallint
-}
-
 """
 order by sum() on columns of table "dx_intl_variants"
 """
 input dx_intl_variants_sum_order_by {
   version: order_by
-}
-
-"""
-update columns of table "dx_intl_variants"
-"""
-enum dx_intl_variants_update_column {
-  """column name"""
-  active
-
-  """column name"""
-  deluxe
-
-  """column name"""
-  song_id
-
-  """column name"""
-  version
-}
-
-input dx_intl_variants_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: dx_intl_variants_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: dx_intl_variants_set_input
-
-  """filter the rows which have to be updated"""
-  where: dx_intl_variants_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type dx_intl_variants_var_pop_fields {
-  version: Float
 }
 
 """
@@ -4499,21 +2055,11 @@ input dx_intl_variants_var_pop_order_by {
   version: order_by
 }
 
-"""aggregate var_samp on columns"""
-type dx_intl_variants_var_samp_fields {
-  version: Float
-}
-
 """
 order by var_samp() on columns of table "dx_intl_variants"
 """
 input dx_intl_variants_var_samp_order_by {
   version: order_by
-}
-
-"""aggregate variance on columns"""
-type dx_intl_variants_variance_fields {
-  version: Float
 }
 
 """
@@ -4547,64 +2093,10 @@ type finale_charts {
     where: finale_scores_bool_exp
   ): [finale_scores!]!
 
-  """An aggregate relationship"""
-  finale_scores_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_scores_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_scores_order_by!]
-
-    """filter the rows returned"""
-    where: finale_scores_bool_exp
-  ): finale_scores_aggregate!
-
   """An object relationship"""
   finale_song: finale_songs!
   level: finale_level!
   song_id: smallint!
-}
-
-"""
-aggregated selection of "finale_charts"
-"""
-type finale_charts_aggregate {
-  aggregate: finale_charts_aggregate_fields
-  nodes: [finale_charts!]!
-}
-
-input finale_charts_aggregate_bool_exp {
-  count: finale_charts_aggregate_bool_exp_count
-}
-
-input finale_charts_aggregate_bool_exp_count {
-  arguments: [finale_charts_select_column!]
-  distinct: Boolean
-  filter: finale_charts_bool_exp
-  predicate: Int_comparison_exp!
-}
-
-"""
-aggregate fields of "finale_charts"
-"""
-type finale_charts_aggregate_fields {
-  avg: finale_charts_avg_fields
-  count(columns: [finale_charts_select_column!], distinct: Boolean): Int!
-  max: finale_charts_max_fields
-  min: finale_charts_min_fields
-  stddev: finale_charts_stddev_fields
-  stddev_pop: finale_charts_stddev_pop_fields
-  stddev_samp: finale_charts_stddev_samp_fields
-  sum: finale_charts_sum_fields
-  var_pop: finale_charts_var_pop_fields
-  var_samp: finale_charts_var_samp_fields
-  variance: finale_charts_variance_fields
 }
 
 """
@@ -4625,22 +2117,6 @@ input finale_charts_aggregate_order_by {
 }
 
 """
-input type for inserting array relation for remote table "finale_charts"
-"""
-input finale_charts_arr_rel_insert_input {
-  data: [finale_charts_insert_input!]!
-
-  """upsert condition"""
-  on_conflict: finale_charts_on_conflict
-}
-
-"""aggregate avg on columns"""
-type finale_charts_avg_fields {
-  difficulty: Float
-  song_id: Float
-}
-
-"""
 order by avg() on columns of table "finale_charts"
 """
 input finale_charts_avg_order_by {
@@ -4657,46 +2133,9 @@ input finale_charts_bool_exp {
   _or: [finale_charts_bool_exp!]
   difficulty: smallint_comparison_exp
   finale_scores: finale_scores_bool_exp
-  finale_scores_aggregate: finale_scores_aggregate_bool_exp
   finale_song: finale_songs_bool_exp
   level: finale_level_comparison_exp
   song_id: smallint_comparison_exp
-}
-
-"""
-unique or primary key constraints on table "finale_charts"
-"""
-enum finale_charts_constraint {
-  """
-  unique or primary key constraint on columns "song_id", "difficulty"
-  """
-  finale_charts_pkey
-}
-
-"""
-input type for incrementing numeric columns in table "finale_charts"
-"""
-input finale_charts_inc_input {
-  difficulty: smallint
-  song_id: smallint
-}
-
-"""
-input type for inserting data into table "finale_charts"
-"""
-input finale_charts_insert_input {
-  difficulty: smallint
-  finale_scores: finale_scores_arr_rel_insert_input
-  finale_song: finale_songs_obj_rel_insert_input
-  level: finale_level
-  song_id: smallint
-}
-
-"""aggregate max on columns"""
-type finale_charts_max_fields {
-  difficulty: smallint
-  level: finale_level
-  song_id: smallint
 }
 
 """
@@ -4708,13 +2147,6 @@ input finale_charts_max_order_by {
   song_id: order_by
 }
 
-"""aggregate min on columns"""
-type finale_charts_min_fields {
-  difficulty: smallint
-  level: finale_level
-  song_id: smallint
-}
-
 """
 order by min() on columns of table "finale_charts"
 """
@@ -4724,36 +2156,6 @@ input finale_charts_min_order_by {
   song_id: order_by
 }
 
-"""
-response of any mutation on the table "finale_charts"
-"""
-type finale_charts_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [finale_charts!]!
-}
-
-"""
-input type for inserting object relation for remote table "finale_charts"
-"""
-input finale_charts_obj_rel_insert_input {
-  data: finale_charts_insert_input!
-
-  """upsert condition"""
-  on_conflict: finale_charts_on_conflict
-}
-
-"""
-on_conflict condition type for table "finale_charts"
-"""
-input finale_charts_on_conflict {
-  constraint: finale_charts_constraint!
-  update_columns: [finale_charts_update_column!]! = []
-  where: finale_charts_bool_exp
-}
-
 """Ordering options when selecting data from "finale_charts"."""
 input finale_charts_order_by {
   difficulty: order_by
@@ -4761,12 +2163,6 @@ input finale_charts_order_by {
   finale_song: finale_songs_order_by
   level: order_by
   song_id: order_by
-}
-
-"""primary key columns input for table: finale_charts"""
-input finale_charts_pk_columns_input {
-  difficulty: smallint!
-  song_id: smallint!
 }
 
 """
@@ -4784,32 +2180,11 @@ enum finale_charts_select_column {
 }
 
 """
-input type for updating data in table "finale_charts"
-"""
-input finale_charts_set_input {
-  difficulty: smallint
-  level: finale_level
-  song_id: smallint
-}
-
-"""aggregate stddev on columns"""
-type finale_charts_stddev_fields {
-  difficulty: Float
-  song_id: Float
-}
-
-"""
 order by stddev() on columns of table "finale_charts"
 """
 input finale_charts_stddev_order_by {
   difficulty: order_by
   song_id: order_by
-}
-
-"""aggregate stddev_pop on columns"""
-type finale_charts_stddev_pop_fields {
-  difficulty: Float
-  song_id: Float
 }
 
 """
@@ -4818,12 +2193,6 @@ order by stddev_pop() on columns of table "finale_charts"
 input finale_charts_stddev_pop_order_by {
   difficulty: order_by
   song_id: order_by
-}
-
-"""aggregate stddev_samp on columns"""
-type finale_charts_stddev_samp_fields {
-  difficulty: Float
-  song_id: Float
 }
 
 """
@@ -4852,49 +2221,12 @@ input finale_charts_stream_cursor_value_input {
   song_id: smallint
 }
 
-"""aggregate sum on columns"""
-type finale_charts_sum_fields {
-  difficulty: smallint
-  song_id: smallint
-}
-
 """
 order by sum() on columns of table "finale_charts"
 """
 input finale_charts_sum_order_by {
   difficulty: order_by
   song_id: order_by
-}
-
-"""
-update columns of table "finale_charts"
-"""
-enum finale_charts_update_column {
-  """column name"""
-  difficulty
-
-  """column name"""
-  level
-
-  """column name"""
-  song_id
-}
-
-input finale_charts_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: finale_charts_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: finale_charts_set_input
-
-  """filter the rows which have to be updated"""
-  where: finale_charts_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type finale_charts_var_pop_fields {
-  difficulty: Float
-  song_id: Float
 }
 
 """
@@ -4905,24 +2237,12 @@ input finale_charts_var_pop_order_by {
   song_id: order_by
 }
 
-"""aggregate var_samp on columns"""
-type finale_charts_var_samp_fields {
-  difficulty: Float
-  song_id: Float
-}
-
 """
 order by var_samp() on columns of table "finale_charts"
 """
 input finale_charts_var_samp_order_by {
   difficulty: order_by
   song_id: order_by
-}
-
-"""aggregate variance on columns"""
-type finale_charts_variance_fields {
-  difficulty: Float
-  song_id: Float
 }
 
 """
@@ -4993,24 +2313,6 @@ type finale_players {
     """filter the rows returned"""
     where: finale_scores_bool_exp
   ): [finale_scores!]!
-
-  """An aggregate relationship"""
-  finale_scores_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_scores_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_scores_order_by!]
-
-    """filter the rows returned"""
-    where: finale_scores_bool_exp
-  ): finale_scores_aggregate!
   id: Int!
   nickname: String!
   private: Boolean!
@@ -5023,58 +2325,6 @@ type finale_players {
   """An object relationship"""
   user: users!
   user_id: String!
-}
-
-"""
-aggregated selection of "finale_players"
-"""
-type finale_players_aggregate {
-  aggregate: finale_players_aggregate_fields
-  nodes: [finale_players!]!
-}
-
-input finale_players_aggregate_bool_exp {
-  bool_and: finale_players_aggregate_bool_exp_bool_and
-  bool_or: finale_players_aggregate_bool_exp_bool_or
-  count: finale_players_aggregate_bool_exp_count
-}
-
-input finale_players_aggregate_bool_exp_bool_and {
-  arguments: finale_players_select_column_finale_players_aggregate_bool_exp_bool_and_arguments_columns!
-  distinct: Boolean
-  filter: finale_players_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input finale_players_aggregate_bool_exp_bool_or {
-  arguments: finale_players_select_column_finale_players_aggregate_bool_exp_bool_or_arguments_columns!
-  distinct: Boolean
-  filter: finale_players_bool_exp
-  predicate: Boolean_comparison_exp!
-}
-
-input finale_players_aggregate_bool_exp_count {
-  arguments: [finale_players_select_column!]
-  distinct: Boolean
-  filter: finale_players_bool_exp
-  predicate: Int_comparison_exp!
-}
-
-"""
-aggregate fields of "finale_players"
-"""
-type finale_players_aggregate_fields {
-  avg: finale_players_avg_fields
-  count(columns: [finale_players_select_column!], distinct: Boolean): Int!
-  max: finale_players_max_fields
-  min: finale_players_min_fields
-  stddev: finale_players_stddev_fields
-  stddev_pop: finale_players_stddev_pop_fields
-  stddev_samp: finale_players_stddev_samp_fields
-  sum: finale_players_sum_fields
-  var_pop: finale_players_var_pop_fields
-  var_samp: finale_players_var_samp_fields
-  variance: finale_players_variance_fields
 }
 
 """
@@ -5095,21 +2345,6 @@ input finale_players_aggregate_order_by {
 }
 
 """
-input type for inserting array relation for remote table "finale_players"
-"""
-input finale_players_arr_rel_insert_input {
-  data: [finale_players_insert_input!]!
-
-  """upsert condition"""
-  on_conflict: finale_players_on_conflict
-}
-
-"""aggregate avg on columns"""
-type finale_players_avg_fields {
-  id: Float
-}
-
-"""
 order by avg() on columns of table "finale_players"
 """
 input finale_players_avg_order_by {
@@ -5126,62 +2361,12 @@ input finale_players_bool_exp {
   created_at: timestamptz_comparison_exp
   finale_record: finale_records_bool_exp
   finale_scores: finale_scores_bool_exp
-  finale_scores_aggregate: finale_scores_aggregate_bool_exp
   id: Int_comparison_exp
   nickname: String_comparison_exp
   private: Boolean_comparison_exp
   updated_at: timestamptz_comparison_exp
   user: users_bool_exp
   user_id: String_comparison_exp
-}
-
-"""
-unique or primary key constraints on table "finale_players"
-"""
-enum finale_players_constraint {
-  """
-  unique or primary key constraint on columns "nickname"
-  """
-  finale_players_nickname_key
-
-  """
-  unique or primary key constraint on columns "id"
-  """
-  finale_players_pkey
-}
-
-"""
-input type for incrementing numeric columns in table "finale_players"
-"""
-input finale_players_inc_input {
-  id: Int
-}
-
-"""
-input type for inserting data into table "finale_players"
-"""
-input finale_players_insert_input {
-  created_at: timestamptz
-  finale_record: finale_records_obj_rel_insert_input
-  finale_scores: finale_scores_arr_rel_insert_input
-  id: Int
-  nickname: String
-  private: Boolean
-  user: users_obj_rel_insert_input
-  user_id: String
-}
-
-"""aggregate max on columns"""
-type finale_players_max_fields {
-  created_at: timestamptz
-  id: Int
-  nickname: String
-
-  """
-  A computed field, executes function "finale_players_updated_at"
-  """
-  updated_at: timestamptz
-  user_id: String
 }
 
 """
@@ -5192,19 +2377,6 @@ input finale_players_max_order_by {
   id: order_by
   nickname: order_by
   user_id: order_by
-}
-
-"""aggregate min on columns"""
-type finale_players_min_fields {
-  created_at: timestamptz
-  id: Int
-  nickname: String
-
-  """
-  A computed field, executes function "finale_players_updated_at"
-  """
-  updated_at: timestamptz
-  user_id: String
 }
 
 """
@@ -5228,25 +2400,6 @@ type finale_players_mutation_response {
   returning: [finale_players!]!
 }
 
-"""
-input type for inserting object relation for remote table "finale_players"
-"""
-input finale_players_obj_rel_insert_input {
-  data: finale_players_insert_input!
-
-  """upsert condition"""
-  on_conflict: finale_players_on_conflict
-}
-
-"""
-on_conflict condition type for table "finale_players"
-"""
-input finale_players_on_conflict {
-  constraint: finale_players_constraint!
-  update_columns: [finale_players_update_column!]! = []
-  where: finale_players_bool_exp
-}
-
 """Ordering options when selecting data from "finale_players"."""
 input finale_players_order_by {
   created_at: order_by
@@ -5258,11 +2411,6 @@ input finale_players_order_by {
   updated_at: order_by
   user: users_order_by
   user_id: order_by
-}
-
-"""primary key columns input for table: finale_players"""
-input finale_players_pk_columns_input {
-  id: Int!
 }
 
 """
@@ -5286,47 +2434,10 @@ enum finale_players_select_column {
 }
 
 """
-select "finale_players_aggregate_bool_exp_bool_and_arguments_columns" columns of table "finale_players"
-"""
-enum finale_players_select_column_finale_players_aggregate_bool_exp_bool_and_arguments_columns {
-  """column name"""
-  private
-}
-
-"""
-select "finale_players_aggregate_bool_exp_bool_or_arguments_columns" columns of table "finale_players"
-"""
-enum finale_players_select_column_finale_players_aggregate_bool_exp_bool_or_arguments_columns {
-  """column name"""
-  private
-}
-
-"""
-input type for updating data in table "finale_players"
-"""
-input finale_players_set_input {
-  created_at: timestamptz
-  id: Int
-  nickname: String
-  private: Boolean
-  user_id: String
-}
-
-"""aggregate stddev on columns"""
-type finale_players_stddev_fields {
-  id: Float
-}
-
-"""
 order by stddev() on columns of table "finale_players"
 """
 input finale_players_stddev_order_by {
   id: order_by
-}
-
-"""aggregate stddev_pop on columns"""
-type finale_players_stddev_pop_fields {
-  id: Float
 }
 
 """
@@ -5334,11 +2445,6 @@ order by stddev_pop() on columns of table "finale_players"
 """
 input finale_players_stddev_pop_order_by {
   id: order_by
-}
-
-"""aggregate stddev_samp on columns"""
-type finale_players_stddev_samp_fields {
-  id: Float
 }
 
 """
@@ -5368,11 +2474,6 @@ input finale_players_stream_cursor_value_input {
   user_id: String
 }
 
-"""aggregate sum on columns"""
-type finale_players_sum_fields {
-  id: Int
-}
-
 """
 order by sum() on columns of table "finale_players"
 """
@@ -5393,36 +2494,6 @@ type finale_players_timelines {
 }
 
 """
-aggregated selection of "finale_players_timelines"
-"""
-type finale_players_timelines_aggregate {
-  aggregate: finale_players_timelines_aggregate_fields
-  nodes: [finale_players_timelines!]!
-}
-
-"""
-aggregate fields of "finale_players_timelines"
-"""
-type finale_players_timelines_aggregate_fields {
-  avg: finale_players_timelines_avg_fields
-  count(columns: [finale_players_timelines_select_column!], distinct: Boolean): Int!
-  max: finale_players_timelines_max_fields
-  min: finale_players_timelines_min_fields
-  stddev: finale_players_timelines_stddev_fields
-  stddev_pop: finale_players_timelines_stddev_pop_fields
-  stddev_samp: finale_players_timelines_stddev_samp_fields
-  sum: finale_players_timelines_sum_fields
-  var_pop: finale_players_timelines_var_pop_fields
-  var_samp: finale_players_timelines_var_samp_fields
-  variance: finale_players_timelines_variance_fields
-}
-
-"""aggregate avg on columns"""
-type finale_players_timelines_avg_fields {
-  id: Float
-}
-
-"""
 Boolean expression to filter rows from the table "finale_players_timelines". All fields are combined with a logical 'AND'.
 """
 input finale_players_timelines_bool_exp {
@@ -5433,20 +2504,6 @@ input finale_players_timelines_bool_exp {
   nickname: String_comparison_exp
   player: finale_players_bool_exp
   timelines: timestamptz_array_comparison_exp
-}
-
-"""aggregate max on columns"""
-type finale_players_timelines_max_fields {
-  id: Int
-  nickname: String
-  timelines: [timestamptz!]
-}
-
-"""aggregate min on columns"""
-type finale_players_timelines_min_fields {
-  id: Int
-  nickname: String
-  timelines: [timestamptz!]
 }
 
 """Ordering options when selecting data from "finale_players_timelines"."""
@@ -5471,21 +2528,6 @@ enum finale_players_timelines_select_column {
   timelines
 }
 
-"""aggregate stddev on columns"""
-type finale_players_timelines_stddev_fields {
-  id: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type finale_players_timelines_stddev_pop_fields {
-  id: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type finale_players_timelines_stddev_samp_fields {
-  id: Float
-}
-
 """
 Streaming cursor of the table "finale_players_timelines"
 """
@@ -5504,62 +2546,6 @@ input finale_players_timelines_stream_cursor_value_input {
   timelines: [timestamptz!]
 }
 
-"""aggregate sum on columns"""
-type finale_players_timelines_sum_fields {
-  id: Int
-}
-
-"""aggregate var_pop on columns"""
-type finale_players_timelines_var_pop_fields {
-  id: Float
-}
-
-"""aggregate var_samp on columns"""
-type finale_players_timelines_var_samp_fields {
-  id: Float
-}
-
-"""aggregate variance on columns"""
-type finale_players_timelines_variance_fields {
-  id: Float
-}
-
-"""
-update columns of table "finale_players"
-"""
-enum finale_players_update_column {
-  """column name"""
-  created_at
-
-  """column name"""
-  id
-
-  """column name"""
-  nickname
-
-  """column name"""
-  private
-
-  """column name"""
-  user_id
-}
-
-input finale_players_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: finale_players_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: finale_players_set_input
-
-  """filter the rows which have to be updated"""
-  where: finale_players_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type finale_players_var_pop_fields {
-  id: Float
-}
-
 """
 order by var_pop() on columns of table "finale_players"
 """
@@ -5567,21 +2553,11 @@ input finale_players_var_pop_order_by {
   id: order_by
 }
 
-"""aggregate var_samp on columns"""
-type finale_players_var_samp_fields {
-  id: Float
-}
-
 """
 order by var_samp() on columns of table "finale_players"
 """
 input finale_players_var_samp_order_by {
   id: order_by
-}
-
-"""aggregate variance on columns"""
-type finale_players_variance_fields {
-  id: Float
 }
 
 """
@@ -5610,39 +2586,6 @@ type finale_records {
 }
 
 """
-aggregated selection of "finale_records"
-"""
-type finale_records_aggregate {
-  aggregate: finale_records_aggregate_fields
-  nodes: [finale_records!]!
-}
-
-"""
-aggregate fields of "finale_records"
-"""
-type finale_records_aggregate_fields {
-  avg: finale_records_avg_fields
-  count(columns: [finale_records_select_column!], distinct: Boolean): Int!
-  max: finale_records_max_fields
-  min: finale_records_min_fields
-  stddev: finale_records_stddev_fields
-  stddev_pop: finale_records_stddev_pop_fields
-  stddev_samp: finale_records_stddev_samp_fields
-  sum: finale_records_sum_fields
-  var_pop: finale_records_var_pop_fields
-  var_samp: finale_records_var_samp_fields
-  variance: finale_records_variance_fields
-}
-
-"""aggregate avg on columns"""
-type finale_records_avg_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""
 Boolean expression to filter rows from the table "finale_records". All fields are combined with a logical 'AND'.
 """
 input finale_records_bool_exp {
@@ -5661,103 +2604,6 @@ input finale_records_bool_exp {
   title: String_comparison_exp
 }
 
-"""
-unique or primary key constraints on table "finale_records"
-"""
-enum finale_records_constraint {
-  """
-  unique or primary key constraint on columns "id"
-  """
-  finale_records_pkey
-
-  """
-  unique or primary key constraint on columns "player_id"
-  """
-  finale_records_player_id_key
-}
-
-"""
-input type for incrementing numeric columns in table "finale_records"
-"""
-input finale_records_inc_input {
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-}
-
-"""
-input type for inserting data into table "finale_records"
-"""
-input finale_records_insert_input {
-  card_name: String
-  class: String
-  end: timestamptz
-  finale_player: finale_players_obj_rel_insert_input
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-  start: timestamptz
-  title: String
-}
-
-"""aggregate max on columns"""
-type finale_records_max_fields {
-  card_name: String
-  class: String
-  end: timestamptz
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-  start: timestamptz
-  title: String
-}
-
-"""aggregate min on columns"""
-type finale_records_min_fields {
-  card_name: String
-  class: String
-  end: timestamptz
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-  start: timestamptz
-  title: String
-}
-
-"""
-response of any mutation on the table "finale_records"
-"""
-type finale_records_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [finale_records!]!
-}
-
-"""
-input type for inserting object relation for remote table "finale_records"
-"""
-input finale_records_obj_rel_insert_input {
-  data: finale_records_insert_input!
-
-  """upsert condition"""
-  on_conflict: finale_records_on_conflict
-}
-
-"""
-on_conflict condition type for table "finale_records"
-"""
-input finale_records_on_conflict {
-  constraint: finale_records_constraint!
-  update_columns: [finale_records_update_column!]! = []
-  where: finale_records_bool_exp
-}
-
 """Ordering options when selecting data from "finale_records"."""
 input finale_records_order_by {
   card_name: order_by
@@ -5770,11 +2616,6 @@ input finale_records_order_by {
   rating: order_by
   start: order_by
   title: order_by
-}
-
-"""primary key columns input for table: finale_records"""
-input finale_records_pk_columns_input {
-  id: Int!
 }
 
 """
@@ -5810,45 +2651,6 @@ enum finale_records_select_column {
 }
 
 """
-input type for updating data in table "finale_records"
-"""
-input finale_records_set_input {
-  card_name: String
-  class: String
-  end: timestamptz
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-  start: timestamptz
-  title: String
-}
-
-"""aggregate stddev on columns"""
-type finale_records_stddev_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type finale_records_stddev_pop_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type finale_records_stddev_samp_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""
 Streaming cursor of the table "finale_records"
 """
 input finale_records_stream_cursor_input {
@@ -5872,81 +2674,6 @@ input finale_records_stream_cursor_value_input {
   title: String
 }
 
-"""aggregate sum on columns"""
-type finale_records_sum_fields {
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-}
-
-"""
-update columns of table "finale_records"
-"""
-enum finale_records_update_column {
-  """column name"""
-  card_name
-
-  """column name"""
-  class
-
-  """column name"""
-  end
-
-  """column name"""
-  id
-
-  """column name"""
-  max_rating
-
-  """column name"""
-  player_id
-
-  """column name"""
-  rating
-
-  """column name"""
-  start
-
-  """column name"""
-  title
-}
-
-input finale_records_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: finale_records_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: finale_records_set_input
-
-  """filter the rows which have to be updated"""
-  where: finale_records_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type finale_records_var_pop_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate var_samp on columns"""
-type finale_records_var_samp_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate variance on columns"""
-type finale_records_variance_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
 """
 columns and relationships of "finale_records_with_history"
 """
@@ -5966,39 +2693,6 @@ type finale_records_with_history {
 }
 
 """
-aggregated selection of "finale_records_with_history"
-"""
-type finale_records_with_history_aggregate {
-  aggregate: finale_records_with_history_aggregate_fields
-  nodes: [finale_records_with_history!]!
-}
-
-"""
-aggregate fields of "finale_records_with_history"
-"""
-type finale_records_with_history_aggregate_fields {
-  avg: finale_records_with_history_avg_fields
-  count(columns: [finale_records_with_history_select_column!], distinct: Boolean): Int!
-  max: finale_records_with_history_max_fields
-  min: finale_records_with_history_min_fields
-  stddev: finale_records_with_history_stddev_fields
-  stddev_pop: finale_records_with_history_stddev_pop_fields
-  stddev_samp: finale_records_with_history_stddev_samp_fields
-  sum: finale_records_with_history_sum_fields
-  var_pop: finale_records_with_history_var_pop_fields
-  var_samp: finale_records_with_history_var_samp_fields
-  variance: finale_records_with_history_variance_fields
-}
-
-"""aggregate avg on columns"""
-type finale_records_with_history_avg_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""
 Boolean expression to filter rows from the table "finale_records_with_history". All fields are combined with a logical 'AND'.
 """
 input finale_records_with_history_bool_exp {
@@ -6015,32 +2709,6 @@ input finale_records_with_history_bool_exp {
   rating: numeric_comparison_exp
   start: timestamptz_comparison_exp
   title: String_comparison_exp
-}
-
-"""aggregate max on columns"""
-type finale_records_with_history_max_fields {
-  card_name: String
-  class: String
-  end: timestamptz
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-  start: timestamptz
-  title: String
-}
-
-"""aggregate min on columns"""
-type finale_records_with_history_min_fields {
-  card_name: String
-  class: String
-  end: timestamptz
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-  start: timestamptz
-  title: String
 }
 
 """
@@ -6091,30 +2759,6 @@ enum finale_records_with_history_select_column {
   title
 }
 
-"""aggregate stddev on columns"""
-type finale_records_with_history_stddev_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type finale_records_with_history_stddev_pop_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type finale_records_with_history_stddev_samp_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
 """
 Streaming cursor of the table "finale_records_with_history"
 """
@@ -6137,38 +2781,6 @@ input finale_records_with_history_stream_cursor_value_input {
   rating: numeric
   start: timestamptz
   title: String
-}
-
-"""aggregate sum on columns"""
-type finale_records_with_history_sum_fields {
-  id: Int
-  max_rating: numeric
-  player_id: Int
-  rating: numeric
-}
-
-"""aggregate var_pop on columns"""
-type finale_records_with_history_var_pop_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate var_samp on columns"""
-type finale_records_with_history_var_samp_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
-}
-
-"""aggregate variance on columns"""
-type finale_records_with_history_variance_fields {
-  id: Float
-  max_rating: Float
-  player_id: Float
-  rating: Float
 }
 
 """
@@ -6194,42 +2806,6 @@ type finale_scores {
 }
 
 """
-aggregated selection of "finale_scores"
-"""
-type finale_scores_aggregate {
-  aggregate: finale_scores_aggregate_fields
-  nodes: [finale_scores!]!
-}
-
-input finale_scores_aggregate_bool_exp {
-  count: finale_scores_aggregate_bool_exp_count
-}
-
-input finale_scores_aggregate_bool_exp_count {
-  arguments: [finale_scores_select_column!]
-  distinct: Boolean
-  filter: finale_scores_bool_exp
-  predicate: Int_comparison_exp!
-}
-
-"""
-aggregate fields of "finale_scores"
-"""
-type finale_scores_aggregate_fields {
-  avg: finale_scores_avg_fields
-  count(columns: [finale_scores_select_column!], distinct: Boolean): Int!
-  max: finale_scores_max_fields
-  min: finale_scores_min_fields
-  stddev: finale_scores_stddev_fields
-  stddev_pop: finale_scores_stddev_pop_fields
-  stddev_samp: finale_scores_stddev_samp_fields
-  sum: finale_scores_sum_fields
-  var_pop: finale_scores_var_pop_fields
-  var_samp: finale_scores_var_samp_fields
-  variance: finale_scores_variance_fields
-}
-
-"""
 order by aggregate values of table "finale_scores"
 """
 input finale_scores_aggregate_order_by {
@@ -6244,26 +2820,6 @@ input finale_scores_aggregate_order_by {
   var_pop: finale_scores_var_pop_order_by
   var_samp: finale_scores_var_samp_order_by
   variance: finale_scores_variance_order_by
-}
-
-"""
-input type for inserting array relation for remote table "finale_scores"
-"""
-input finale_scores_arr_rel_insert_input {
-  data: [finale_scores_insert_input!]!
-
-  """upsert condition"""
-  on_conflict: finale_scores_on_conflict
-}
-
-"""aggregate avg on columns"""
-type finale_scores_avg_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
 }
 
 """
@@ -6300,65 +2856,6 @@ input finale_scores_bool_exp {
 }
 
 """
-unique or primary key constraints on table "finale_scores"
-"""
-enum finale_scores_constraint {
-  """
-  unique or primary key constraint on columns "id"
-  """
-  finale_scores_pkey
-
-  """
-  unique or primary key constraint on columns "player_id", "song_id", "difficulty"
-  """
-  finale_scores_player_id_song_id_difficulty_key
-}
-
-"""
-input type for incrementing numeric columns in table "finale_scores"
-"""
-input finale_scores_inc_input {
-  difficulty: smallint
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-}
-
-"""
-input type for inserting data into table "finale_scores"
-"""
-input finale_scores_insert_input {
-  combo_flag: finale_combo_flag
-  difficulty: smallint
-  end: timestamptz
-  finale_chart: finale_charts_obj_rel_insert_input
-  finale_player: finale_players_obj_rel_insert_input
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-  start: timestamptz
-  sync_flag: finale_sync_flag
-}
-
-"""aggregate max on columns"""
-type finale_scores_max_fields {
-  combo_flag: finale_combo_flag
-  difficulty: smallint
-  end: timestamptz
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-  start: timestamptz
-  sync_flag: finale_sync_flag
-}
-
-"""
 order by max() on columns of table "finale_scores"
 """
 input finale_scores_max_order_by {
@@ -6372,20 +2869,6 @@ input finale_scores_max_order_by {
   song_id: order_by
   start: order_by
   sync_flag: order_by
-}
-
-"""aggregate min on columns"""
-type finale_scores_min_fields {
-  combo_flag: finale_combo_flag
-  difficulty: smallint
-  end: timestamptz
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-  start: timestamptz
-  sync_flag: finale_sync_flag
 }
 
 """
@@ -6404,26 +2887,6 @@ input finale_scores_min_order_by {
   sync_flag: order_by
 }
 
-"""
-response of any mutation on the table "finale_scores"
-"""
-type finale_scores_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [finale_scores!]!
-}
-
-"""
-on_conflict condition type for table "finale_scores"
-"""
-input finale_scores_on_conflict {
-  constraint: finale_scores_constraint!
-  update_columns: [finale_scores_update_column!]! = []
-  where: finale_scores_bool_exp
-}
-
 """Ordering options when selecting data from "finale_scores"."""
 input finale_scores_order_by {
   combo_flag: order_by
@@ -6438,11 +2901,6 @@ input finale_scores_order_by {
   song_id: order_by
   start: order_by
   sync_flag: order_by
-}
-
-"""primary key columns input for table: finale_scores"""
-input finale_scores_pk_columns_input {
-  id: bigint!
 }
 
 """
@@ -6481,32 +2939,6 @@ enum finale_scores_select_column {
 }
 
 """
-input type for updating data in table "finale_scores"
-"""
-input finale_scores_set_input {
-  combo_flag: finale_combo_flag
-  difficulty: smallint
-  end: timestamptz
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-  start: timestamptz
-  sync_flag: finale_sync_flag
-}
-
-"""aggregate stddev on columns"""
-type finale_scores_stddev_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
-}
-
-"""
 order by stddev() on columns of table "finale_scores"
 """
 input finale_scores_stddev_order_by {
@@ -6516,16 +2948,6 @@ input finale_scores_stddev_order_by {
   raw_score: order_by
   score: order_by
   song_id: order_by
-}
-
-"""aggregate stddev_pop on columns"""
-type finale_scores_stddev_pop_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
 }
 
 """
@@ -6538,16 +2960,6 @@ input finale_scores_stddev_pop_order_by {
   raw_score: order_by
   score: order_by
   song_id: order_by
-}
-
-"""aggregate stddev_samp on columns"""
-type finale_scores_stddev_samp_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
 }
 
 """
@@ -6587,16 +2999,6 @@ input finale_scores_stream_cursor_value_input {
   sync_flag: finale_sync_flag
 }
 
-"""aggregate sum on columns"""
-type finale_scores_sum_fields {
-  difficulty: smallint
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-}
-
 """
 order by sum() on columns of table "finale_scores"
 """
@@ -6607,62 +3009,6 @@ input finale_scores_sum_order_by {
   raw_score: order_by
   score: order_by
   song_id: order_by
-}
-
-"""
-update columns of table "finale_scores"
-"""
-enum finale_scores_update_column {
-  """column name"""
-  combo_flag
-
-  """column name"""
-  difficulty
-
-  """column name"""
-  end
-
-  """column name"""
-  id
-
-  """column name"""
-  player_id
-
-  """column name"""
-  raw_score
-
-  """column name"""
-  score
-
-  """column name"""
-  song_id
-
-  """column name"""
-  start
-
-  """column name"""
-  sync_flag
-}
-
-input finale_scores_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: finale_scores_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: finale_scores_set_input
-
-  """filter the rows which have to be updated"""
-  where: finale_scores_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type finale_scores_var_pop_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
 }
 
 """
@@ -6677,16 +3023,6 @@ input finale_scores_var_pop_order_by {
   song_id: order_by
 }
 
-"""aggregate var_samp on columns"""
-type finale_scores_var_samp_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
-}
-
 """
 order by var_samp() on columns of table "finale_scores"
 """
@@ -6697,16 +3033,6 @@ input finale_scores_var_samp_order_by {
   raw_score: order_by
   score: order_by
   song_id: order_by
-}
-
-"""aggregate variance on columns"""
-type finale_scores_variance_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
 }
 
 """
@@ -6744,41 +3070,6 @@ type finale_scores_with_history {
 }
 
 """
-aggregated selection of "finale_scores_with_history"
-"""
-type finale_scores_with_history_aggregate {
-  aggregate: finale_scores_with_history_aggregate_fields
-  nodes: [finale_scores_with_history!]!
-}
-
-"""
-aggregate fields of "finale_scores_with_history"
-"""
-type finale_scores_with_history_aggregate_fields {
-  avg: finale_scores_with_history_avg_fields
-  count(columns: [finale_scores_with_history_select_column!], distinct: Boolean): Int!
-  max: finale_scores_with_history_max_fields
-  min: finale_scores_with_history_min_fields
-  stddev: finale_scores_with_history_stddev_fields
-  stddev_pop: finale_scores_with_history_stddev_pop_fields
-  stddev_samp: finale_scores_with_history_stddev_samp_fields
-  sum: finale_scores_with_history_sum_fields
-  var_pop: finale_scores_with_history_var_pop_fields
-  var_samp: finale_scores_with_history_var_samp_fields
-  variance: finale_scores_with_history_variance_fields
-}
-
-"""aggregate avg on columns"""
-type finale_scores_with_history_avg_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
-}
-
-"""
 Boolean expression to filter rows from the table "finale_scores_with_history". All fields are combined with a logical 'AND'.
 """
 input finale_scores_with_history_bool_exp {
@@ -6797,34 +3088,6 @@ input finale_scores_with_history_bool_exp {
   song_id: smallint_comparison_exp
   start: timestamptz_comparison_exp
   sync_flag: finale_sync_flag_comparison_exp
-}
-
-"""aggregate max on columns"""
-type finale_scores_with_history_max_fields {
-  combo_flag: finale_combo_flag
-  difficulty: smallint
-  end: timestamptz
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-  start: timestamptz
-  sync_flag: finale_sync_flag
-}
-
-"""aggregate min on columns"""
-type finale_scores_with_history_min_fields {
-  combo_flag: finale_combo_flag
-  difficulty: smallint
-  end: timestamptz
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-  start: timestamptz
-  sync_flag: finale_sync_flag
 }
 
 """
@@ -6880,36 +3143,6 @@ enum finale_scores_with_history_select_column {
   sync_flag
 }
 
-"""aggregate stddev on columns"""
-type finale_scores_with_history_stddev_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type finale_scores_with_history_stddev_pop_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type finale_scores_with_history_stddev_samp_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
-}
-
 """
 Streaming cursor of the table "finale_scores_with_history"
 """
@@ -6933,46 +3166,6 @@ input finale_scores_with_history_stream_cursor_value_input {
   song_id: smallint
   start: timestamptz
   sync_flag: finale_sync_flag
-}
-
-"""aggregate sum on columns"""
-type finale_scores_with_history_sum_fields {
-  difficulty: smallint
-  id: bigint
-  player_id: Int
-  raw_score: Int
-  score: numeric
-  song_id: smallint
-}
-
-"""aggregate var_pop on columns"""
-type finale_scores_with_history_var_pop_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
-}
-
-"""aggregate var_samp on columns"""
-type finale_scores_with_history_var_samp_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
-}
-
-"""aggregate variance on columns"""
-type finale_scores_with_history_variance_fields {
-  difficulty: Float
-  id: Float
-  player_id: Float
-  raw_score: Float
-  score: Float
-  song_id: Float
 }
 
 """
@@ -7000,62 +3193,11 @@ type finale_songs {
     """filter the rows returned"""
     where: finale_charts_bool_exp
   ): [finale_charts!]!
-
-  """An aggregate relationship"""
-  finale_charts_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_charts_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_charts_order_by!]
-
-    """filter the rows returned"""
-    where: finale_charts_bool_exp
-  ): finale_charts_aggregate!
   id: smallint!
   japan_only: Boolean!
   order: smallint!
   title: String!
   version: smallint!
-}
-
-"""
-aggregated selection of "finale_songs"
-"""
-type finale_songs_aggregate {
-  aggregate: finale_songs_aggregate_fields
-  nodes: [finale_songs!]!
-}
-
-"""
-aggregate fields of "finale_songs"
-"""
-type finale_songs_aggregate_fields {
-  avg: finale_songs_avg_fields
-  count(columns: [finale_songs_select_column!], distinct: Boolean): Int!
-  max: finale_songs_max_fields
-  min: finale_songs_min_fields
-  stddev: finale_songs_stddev_fields
-  stddev_pop: finale_songs_stddev_pop_fields
-  stddev_samp: finale_songs_stddev_samp_fields
-  sum: finale_songs_sum_fields
-  var_pop: finale_songs_var_pop_fields
-  var_samp: finale_songs_var_samp_fields
-  variance: finale_songs_variance_fields
-}
-
-"""aggregate avg on columns"""
-type finale_songs_avg_fields {
-  category: Float
-  id: Float
-  order: Float
-  version: Float
 }
 
 """
@@ -7069,97 +3211,11 @@ input finale_songs_bool_exp {
   category: smallint_comparison_exp
   english_title: String_comparison_exp
   finale_charts: finale_charts_bool_exp
-  finale_charts_aggregate: finale_charts_aggregate_bool_exp
   id: smallint_comparison_exp
   japan_only: Boolean_comparison_exp
   order: smallint_comparison_exp
   title: String_comparison_exp
   version: smallint_comparison_exp
-}
-
-"""
-unique or primary key constraints on table "finale_songs"
-"""
-enum finale_songs_constraint {
-  """
-  unique or primary key constraint on columns "id"
-  """
-  finale_songs_pkey
-}
-
-"""
-input type for incrementing numeric columns in table "finale_songs"
-"""
-input finale_songs_inc_input {
-  category: smallint
-  id: smallint
-  order: smallint
-  version: smallint
-}
-
-"""
-input type for inserting data into table "finale_songs"
-"""
-input finale_songs_insert_input {
-  active: Boolean
-  category: smallint
-  english_title: String
-  finale_charts: finale_charts_arr_rel_insert_input
-  id: smallint
-  japan_only: Boolean
-  order: smallint
-  title: String
-  version: smallint
-}
-
-"""aggregate max on columns"""
-type finale_songs_max_fields {
-  category: smallint
-  english_title: String
-  id: smallint
-  order: smallint
-  title: String
-  version: smallint
-}
-
-"""aggregate min on columns"""
-type finale_songs_min_fields {
-  category: smallint
-  english_title: String
-  id: smallint
-  order: smallint
-  title: String
-  version: smallint
-}
-
-"""
-response of any mutation on the table "finale_songs"
-"""
-type finale_songs_mutation_response {
-  """number of rows affected by the mutation"""
-  affected_rows: Int!
-
-  """data from the rows affected by the mutation"""
-  returning: [finale_songs!]!
-}
-
-"""
-input type for inserting object relation for remote table "finale_songs"
-"""
-input finale_songs_obj_rel_insert_input {
-  data: finale_songs_insert_input!
-
-  """upsert condition"""
-  on_conflict: finale_songs_on_conflict
-}
-
-"""
-on_conflict condition type for table "finale_songs"
-"""
-input finale_songs_on_conflict {
-  constraint: finale_songs_constraint!
-  update_columns: [finale_songs_update_column!]! = []
-  where: finale_songs_bool_exp
 }
 
 """Ordering options when selecting data from "finale_songs"."""
@@ -7173,11 +3229,6 @@ input finale_songs_order_by {
   order: order_by
   title: order_by
   version: order_by
-}
-
-"""primary key columns input for table: finale_songs"""
-input finale_songs_pk_columns_input {
-  id: smallint!
 }
 
 """
@@ -7210,44 +3261,6 @@ enum finale_songs_select_column {
 }
 
 """
-input type for updating data in table "finale_songs"
-"""
-input finale_songs_set_input {
-  active: Boolean
-  category: smallint
-  english_title: String
-  id: smallint
-  japan_only: Boolean
-  order: smallint
-  title: String
-  version: smallint
-}
-
-"""aggregate stddev on columns"""
-type finale_songs_stddev_fields {
-  category: Float
-  id: Float
-  order: Float
-  version: Float
-}
-
-"""aggregate stddev_pop on columns"""
-type finale_songs_stddev_pop_fields {
-  category: Float
-  id: Float
-  order: Float
-  version: Float
-}
-
-"""aggregate stddev_samp on columns"""
-type finale_songs_stddev_samp_fields {
-  category: Float
-  id: Float
-  order: Float
-  version: Float
-}
-
-"""
 Streaming cursor of the table "finale_songs"
 """
 input finale_songs_stream_cursor_input {
@@ -7270,78 +3283,6 @@ input finale_songs_stream_cursor_value_input {
   version: smallint
 }
 
-"""aggregate sum on columns"""
-type finale_songs_sum_fields {
-  category: smallint
-  id: smallint
-  order: smallint
-  version: smallint
-}
-
-"""
-update columns of table "finale_songs"
-"""
-enum finale_songs_update_column {
-  """column name"""
-  active
-
-  """column name"""
-  category
-
-  """column name"""
-  english_title
-
-  """column name"""
-  id
-
-  """column name"""
-  japan_only
-
-  """column name"""
-  order
-
-  """column name"""
-  title
-
-  """column name"""
-  version
-}
-
-input finale_songs_updates {
-  """increments the numeric columns with given value of the filtered values"""
-  _inc: finale_songs_inc_input
-
-  """sets the columns of the filtered rows to the given values"""
-  _set: finale_songs_set_input
-
-  """filter the rows which have to be updated"""
-  where: finale_songs_bool_exp!
-}
-
-"""aggregate var_pop on columns"""
-type finale_songs_var_pop_fields {
-  category: Float
-  id: Float
-  order: Float
-  version: Float
-}
-
-"""aggregate var_samp on columns"""
-type finale_songs_var_samp_fields {
-  category: Float
-  id: Float
-  order: Float
-  version: Float
-}
-
-"""aggregate variance on columns"""
-type finale_songs_variance_fields {
-  category: Float
-  id: Float
-  order: Float
-  version: Float
-}
-
 scalar finale_sync_flag
 
 """
@@ -7362,19 +3303,6 @@ input finale_sync_flag_comparison_exp {
 """mutation root"""
 type mutation_root {
   """
-  delete data from the table: "dx_intl_charts"
-  """
-  delete_dx_intl_charts(
-    """filter the rows which have to be deleted"""
-    where: dx_intl_charts_bool_exp!
-  ): dx_intl_charts_mutation_response
-
-  """
-  delete single row from the table: "dx_intl_charts"
-  """
-  delete_dx_intl_charts_by_pk(deluxe: Boolean!, difficulty: smallint!, song_id: String!): dx_intl_charts
-
-  """
   delete data from the table: "dx_intl_players"
   """
   delete_dx_intl_players(
@@ -7388,71 +3316,6 @@ type mutation_root {
   delete_dx_intl_players_by_pk(id: Int!): dx_intl_players
 
   """
-  delete data from the table: "dx_intl_records"
-  """
-  delete_dx_intl_records(
-    """filter the rows which have to be deleted"""
-    where: dx_intl_records_bool_exp!
-  ): dx_intl_records_mutation_response
-
-  """
-  delete single row from the table: "dx_intl_records"
-  """
-  delete_dx_intl_records_by_pk(player_id: Int!): dx_intl_records
-
-  """
-  delete data from the table: "dx_intl_scores"
-  """
-  delete_dx_intl_scores(
-    """filter the rows which have to be deleted"""
-    where: dx_intl_scores_bool_exp!
-  ): dx_intl_scores_mutation_response
-
-  """
-  delete single row from the table: "dx_intl_scores"
-  """
-  delete_dx_intl_scores_by_pk(deluxe: Boolean!, difficulty: smallint!, player_id: Int!, song_id: String!): dx_intl_scores
-
-  """
-  delete data from the table: "dx_intl_songs"
-  """
-  delete_dx_intl_songs(
-    """filter the rows which have to be deleted"""
-    where: dx_intl_songs_bool_exp!
-  ): dx_intl_songs_mutation_response
-
-  """
-  delete single row from the table: "dx_intl_songs"
-  """
-  delete_dx_intl_songs_by_pk(id: String!): dx_intl_songs
-
-  """
-  delete data from the table: "dx_intl_variants"
-  """
-  delete_dx_intl_variants(
-    """filter the rows which have to be deleted"""
-    where: dx_intl_variants_bool_exp!
-  ): dx_intl_variants_mutation_response
-
-  """
-  delete single row from the table: "dx_intl_variants"
-  """
-  delete_dx_intl_variants_by_pk(deluxe: Boolean!, song_id: String!): dx_intl_variants
-
-  """
-  delete data from the table: "finale_charts"
-  """
-  delete_finale_charts(
-    """filter the rows which have to be deleted"""
-    where: finale_charts_bool_exp!
-  ): finale_charts_mutation_response
-
-  """
-  delete single row from the table: "finale_charts"
-  """
-  delete_finale_charts_by_pk(difficulty: smallint!, song_id: smallint!): finale_charts
-
-  """
   delete data from the table: "finale_players"
   """
   delete_finale_players(
@@ -7464,45 +3327,6 @@ type mutation_root {
   delete single row from the table: "finale_players"
   """
   delete_finale_players_by_pk(id: Int!): finale_players
-
-  """
-  delete data from the table: "finale_records"
-  """
-  delete_finale_records(
-    """filter the rows which have to be deleted"""
-    where: finale_records_bool_exp!
-  ): finale_records_mutation_response
-
-  """
-  delete single row from the table: "finale_records"
-  """
-  delete_finale_records_by_pk(id: Int!): finale_records
-
-  """
-  delete data from the table: "finale_scores"
-  """
-  delete_finale_scores(
-    """filter the rows which have to be deleted"""
-    where: finale_scores_bool_exp!
-  ): finale_scores_mutation_response
-
-  """
-  delete single row from the table: "finale_scores"
-  """
-  delete_finale_scores_by_pk(id: bigint!): finale_scores
-
-  """
-  delete data from the table: "finale_songs"
-  """
-  delete_finale_songs(
-    """filter the rows which have to be deleted"""
-    where: finale_songs_bool_exp!
-  ): finale_songs_mutation_response
-
-  """
-  delete single row from the table: "finale_songs"
-  """
-  delete_finale_songs_by_pk(id: smallint!): finale_songs
 
   """
   delete data from the table: "tokens"
@@ -7531,28 +3355,6 @@ type mutation_root {
   delete_users_by_pk(id: String!): users
 
   """
-  insert data into the table: "dx_intl_charts"
-  """
-  insert_dx_intl_charts(
-    """the rows to be inserted"""
-    objects: [dx_intl_charts_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: dx_intl_charts_on_conflict
-  ): dx_intl_charts_mutation_response
-
-  """
-  insert a single row into the table: "dx_intl_charts"
-  """
-  insert_dx_intl_charts_one(
-    """the row to be inserted"""
-    object: dx_intl_charts_insert_input!
-
-    """upsert condition"""
-    on_conflict: dx_intl_charts_on_conflict
-  ): dx_intl_charts
-
-  """
   insert data into the table: "dx_intl_players"
   """
   insert_dx_intl_players(
@@ -7573,204 +3375,6 @@ type mutation_root {
     """upsert condition"""
     on_conflict: dx_intl_players_on_conflict
   ): dx_intl_players
-
-  """
-  insert data into the table: "dx_intl_records"
-  """
-  insert_dx_intl_records(
-    """the rows to be inserted"""
-    objects: [dx_intl_records_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: dx_intl_records_on_conflict
-  ): dx_intl_records_mutation_response
-
-  """
-  insert a single row into the table: "dx_intl_records"
-  """
-  insert_dx_intl_records_one(
-    """the row to be inserted"""
-    object: dx_intl_records_insert_input!
-
-    """upsert condition"""
-    on_conflict: dx_intl_records_on_conflict
-  ): dx_intl_records
-
-  """
-  insert data into the table: "dx_intl_scores"
-  """
-  insert_dx_intl_scores(
-    """the rows to be inserted"""
-    objects: [dx_intl_scores_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: dx_intl_scores_on_conflict
-  ): dx_intl_scores_mutation_response
-
-  """
-  insert a single row into the table: "dx_intl_scores"
-  """
-  insert_dx_intl_scores_one(
-    """the row to be inserted"""
-    object: dx_intl_scores_insert_input!
-
-    """upsert condition"""
-    on_conflict: dx_intl_scores_on_conflict
-  ): dx_intl_scores
-
-  """
-  insert data into the table: "dx_intl_songs"
-  """
-  insert_dx_intl_songs(
-    """the rows to be inserted"""
-    objects: [dx_intl_songs_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: dx_intl_songs_on_conflict
-  ): dx_intl_songs_mutation_response
-
-  """
-  insert a single row into the table: "dx_intl_songs"
-  """
-  insert_dx_intl_songs_one(
-    """the row to be inserted"""
-    object: dx_intl_songs_insert_input!
-
-    """upsert condition"""
-    on_conflict: dx_intl_songs_on_conflict
-  ): dx_intl_songs
-
-  """
-  insert data into the table: "dx_intl_variants"
-  """
-  insert_dx_intl_variants(
-    """the rows to be inserted"""
-    objects: [dx_intl_variants_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: dx_intl_variants_on_conflict
-  ): dx_intl_variants_mutation_response
-
-  """
-  insert a single row into the table: "dx_intl_variants"
-  """
-  insert_dx_intl_variants_one(
-    """the row to be inserted"""
-    object: dx_intl_variants_insert_input!
-
-    """upsert condition"""
-    on_conflict: dx_intl_variants_on_conflict
-  ): dx_intl_variants
-
-  """
-  insert data into the table: "finale_charts"
-  """
-  insert_finale_charts(
-    """the rows to be inserted"""
-    objects: [finale_charts_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: finale_charts_on_conflict
-  ): finale_charts_mutation_response
-
-  """
-  insert a single row into the table: "finale_charts"
-  """
-  insert_finale_charts_one(
-    """the row to be inserted"""
-    object: finale_charts_insert_input!
-
-    """upsert condition"""
-    on_conflict: finale_charts_on_conflict
-  ): finale_charts
-
-  """
-  insert data into the table: "finale_players"
-  """
-  insert_finale_players(
-    """the rows to be inserted"""
-    objects: [finale_players_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: finale_players_on_conflict
-  ): finale_players_mutation_response
-
-  """
-  insert a single row into the table: "finale_players"
-  """
-  insert_finale_players_one(
-    """the row to be inserted"""
-    object: finale_players_insert_input!
-
-    """upsert condition"""
-    on_conflict: finale_players_on_conflict
-  ): finale_players
-
-  """
-  insert data into the table: "finale_records"
-  """
-  insert_finale_records(
-    """the rows to be inserted"""
-    objects: [finale_records_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: finale_records_on_conflict
-  ): finale_records_mutation_response
-
-  """
-  insert a single row into the table: "finale_records"
-  """
-  insert_finale_records_one(
-    """the row to be inserted"""
-    object: finale_records_insert_input!
-
-    """upsert condition"""
-    on_conflict: finale_records_on_conflict
-  ): finale_records
-
-  """
-  insert data into the table: "finale_scores"
-  """
-  insert_finale_scores(
-    """the rows to be inserted"""
-    objects: [finale_scores_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: finale_scores_on_conflict
-  ): finale_scores_mutation_response
-
-  """
-  insert a single row into the table: "finale_scores"
-  """
-  insert_finale_scores_one(
-    """the row to be inserted"""
-    object: finale_scores_insert_input!
-
-    """upsert condition"""
-    on_conflict: finale_scores_on_conflict
-  ): finale_scores
-
-  """
-  insert data into the table: "finale_songs"
-  """
-  insert_finale_songs(
-    """the rows to be inserted"""
-    objects: [finale_songs_insert_input!]!
-
-    """upsert condition"""
-    on_conflict: finale_songs_on_conflict
-  ): finale_songs_mutation_response
-
-  """
-  insert a single row into the table: "finale_songs"
-  """
-  insert_finale_songs_one(
-    """the row to be inserted"""
-    object: finale_songs_insert_input!
-
-    """upsert condition"""
-    on_conflict: finale_songs_on_conflict
-  ): finale_songs
 
   """
   insert data into the table: "tokens"
@@ -7820,46 +3424,9 @@ type mutation_root {
   tokenTransfer(token: String!): TokenTransferOutput
 
   """
-  update data of the table: "dx_intl_charts"
-  """
-  update_dx_intl_charts(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_charts_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: dx_intl_charts_set_input
-
-    """filter the rows which have to be updated"""
-    where: dx_intl_charts_bool_exp!
-  ): dx_intl_charts_mutation_response
-
-  """
-  update single row of the table: "dx_intl_charts"
-  """
-  update_dx_intl_charts_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_charts_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: dx_intl_charts_set_input
-    pk_columns: dx_intl_charts_pk_columns_input!
-  ): dx_intl_charts
-
-  """
-  update multiples rows of table: "dx_intl_charts"
-  """
-  update_dx_intl_charts_many(
-    """updates to execute, in order"""
-    updates: [dx_intl_charts_updates!]!
-  ): [dx_intl_charts_mutation_response]
-
-  """
   update data of the table: "dx_intl_players"
   """
   update_dx_intl_players(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_players_inc_input
-
     """sets the columns of the filtered rows to the given values"""
     _set: dx_intl_players_set_input
 
@@ -7871,9 +3438,6 @@ type mutation_root {
   update single row of the table: "dx_intl_players"
   """
   update_dx_intl_players_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_players_inc_input
-
     """sets the columns of the filtered rows to the given values"""
     _set: dx_intl_players_set_input
     pk_columns: dx_intl_players_pk_columns_input!
@@ -7886,6 +3450,60 @@ type mutation_root {
     """updates to execute, in order"""
     updates: [dx_intl_players_updates!]!
   ): [dx_intl_players_mutation_response]
+
+  """
+  update data of the table: "users"
+  """
+  update_users(
+    """filter the rows which have to be updated"""
+    where: users_bool_exp!
+  ): users_mutation_response
+
+  """
+  update single row of the table: "users"
+  """
+  update_users_by_pk(pk_columns: users_pk_columns_input!): users
+
+  """
+  update multiples rows of table: "users"
+  """
+  update_users_many(
+    """updates to execute, in order"""
+    updates: [users_updates!]!
+  ): [users_mutation_response]
+
+  """
+  insert data into the table: "dx_intl_records"
+  """
+  insert_dx_intl_records(
+    """the rows to be inserted"""
+    objects: [dx_intl_records_insert_input!]!
+
+    """upsert condition"""
+    on_conflict: dx_intl_records_on_conflict
+  ): dx_intl_records_mutation_response
+
+  """
+  insert a single row into the table: "dx_intl_records"
+  """
+  insert_dx_intl_records_one(
+    """the row to be inserted"""
+    object: dx_intl_records_insert_input!
+
+    """upsert condition"""
+    on_conflict: dx_intl_records_on_conflict
+  ): dx_intl_records
+
+  """
+  insert data into the table: "dx_intl_scores"
+  """
+  insert_dx_intl_scores(
+    """the rows to be inserted"""
+    objects: [dx_intl_scores_insert_input!]!
+
+    """upsert condition"""
+    on_conflict: dx_intl_scores_on_conflict
+  ): dx_intl_scores_mutation_response
 
   """
   update data of the table: "dx_intl_records"
@@ -7936,318 +3554,12 @@ type mutation_root {
   ): dx_intl_scores_mutation_response
 
   """
-  update single row of the table: "dx_intl_scores"
-  """
-  update_dx_intl_scores_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_scores_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: dx_intl_scores_set_input
-    pk_columns: dx_intl_scores_pk_columns_input!
-  ): dx_intl_scores
-
-  """
   update multiples rows of table: "dx_intl_scores"
   """
   update_dx_intl_scores_many(
     """updates to execute, in order"""
     updates: [dx_intl_scores_updates!]!
   ): [dx_intl_scores_mutation_response]
-
-  """
-  update data of the table: "dx_intl_songs"
-  """
-  update_dx_intl_songs(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_songs_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: dx_intl_songs_set_input
-
-    """filter the rows which have to be updated"""
-    where: dx_intl_songs_bool_exp!
-  ): dx_intl_songs_mutation_response
-
-  """
-  update single row of the table: "dx_intl_songs"
-  """
-  update_dx_intl_songs_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_songs_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: dx_intl_songs_set_input
-    pk_columns: dx_intl_songs_pk_columns_input!
-  ): dx_intl_songs
-
-  """
-  update multiples rows of table: "dx_intl_songs"
-  """
-  update_dx_intl_songs_many(
-    """updates to execute, in order"""
-    updates: [dx_intl_songs_updates!]!
-  ): [dx_intl_songs_mutation_response]
-
-  """
-  update data of the table: "dx_intl_variants"
-  """
-  update_dx_intl_variants(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_variants_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: dx_intl_variants_set_input
-
-    """filter the rows which have to be updated"""
-    where: dx_intl_variants_bool_exp!
-  ): dx_intl_variants_mutation_response
-
-  """
-  update single row of the table: "dx_intl_variants"
-  """
-  update_dx_intl_variants_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: dx_intl_variants_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: dx_intl_variants_set_input
-    pk_columns: dx_intl_variants_pk_columns_input!
-  ): dx_intl_variants
-
-  """
-  update multiples rows of table: "dx_intl_variants"
-  """
-  update_dx_intl_variants_many(
-    """updates to execute, in order"""
-    updates: [dx_intl_variants_updates!]!
-  ): [dx_intl_variants_mutation_response]
-
-  """
-  update data of the table: "finale_charts"
-  """
-  update_finale_charts(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_charts_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_charts_set_input
-
-    """filter the rows which have to be updated"""
-    where: finale_charts_bool_exp!
-  ): finale_charts_mutation_response
-
-  """
-  update single row of the table: "finale_charts"
-  """
-  update_finale_charts_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_charts_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_charts_set_input
-    pk_columns: finale_charts_pk_columns_input!
-  ): finale_charts
-
-  """
-  update multiples rows of table: "finale_charts"
-  """
-  update_finale_charts_many(
-    """updates to execute, in order"""
-    updates: [finale_charts_updates!]!
-  ): [finale_charts_mutation_response]
-
-  """
-  update data of the table: "finale_players"
-  """
-  update_finale_players(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_players_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_players_set_input
-
-    """filter the rows which have to be updated"""
-    where: finale_players_bool_exp!
-  ): finale_players_mutation_response
-
-  """
-  update single row of the table: "finale_players"
-  """
-  update_finale_players_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_players_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_players_set_input
-    pk_columns: finale_players_pk_columns_input!
-  ): finale_players
-
-  """
-  update multiples rows of table: "finale_players"
-  """
-  update_finale_players_many(
-    """updates to execute, in order"""
-    updates: [finale_players_updates!]!
-  ): [finale_players_mutation_response]
-
-  """
-  update data of the table: "finale_records"
-  """
-  update_finale_records(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_records_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_records_set_input
-
-    """filter the rows which have to be updated"""
-    where: finale_records_bool_exp!
-  ): finale_records_mutation_response
-
-  """
-  update single row of the table: "finale_records"
-  """
-  update_finale_records_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_records_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_records_set_input
-    pk_columns: finale_records_pk_columns_input!
-  ): finale_records
-
-  """
-  update multiples rows of table: "finale_records"
-  """
-  update_finale_records_many(
-    """updates to execute, in order"""
-    updates: [finale_records_updates!]!
-  ): [finale_records_mutation_response]
-
-  """
-  update data of the table: "finale_scores"
-  """
-  update_finale_scores(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_scores_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_scores_set_input
-
-    """filter the rows which have to be updated"""
-    where: finale_scores_bool_exp!
-  ): finale_scores_mutation_response
-
-  """
-  update single row of the table: "finale_scores"
-  """
-  update_finale_scores_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_scores_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_scores_set_input
-    pk_columns: finale_scores_pk_columns_input!
-  ): finale_scores
-
-  """
-  update multiples rows of table: "finale_scores"
-  """
-  update_finale_scores_many(
-    """updates to execute, in order"""
-    updates: [finale_scores_updates!]!
-  ): [finale_scores_mutation_response]
-
-  """
-  update data of the table: "finale_songs"
-  """
-  update_finale_songs(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_songs_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_songs_set_input
-
-    """filter the rows which have to be updated"""
-    where: finale_songs_bool_exp!
-  ): finale_songs_mutation_response
-
-  """
-  update single row of the table: "finale_songs"
-  """
-  update_finale_songs_by_pk(
-    """increments the numeric columns with given value of the filtered values"""
-    _inc: finale_songs_inc_input
-
-    """sets the columns of the filtered rows to the given values"""
-    _set: finale_songs_set_input
-    pk_columns: finale_songs_pk_columns_input!
-  ): finale_songs
-
-  """
-  update multiples rows of table: "finale_songs"
-  """
-  update_finale_songs_many(
-    """updates to execute, in order"""
-    updates: [finale_songs_updates!]!
-  ): [finale_songs_mutation_response]
-
-  """
-  update data of the table: "tokens"
-  """
-  update_tokens(
-    """sets the columns of the filtered rows to the given values"""
-    _set: tokens_set_input
-
-    """filter the rows which have to be updated"""
-    where: tokens_bool_exp!
-  ): tokens_mutation_response
-
-  """
-  update single row of the table: "tokens"
-  """
-  update_tokens_by_pk(
-    """sets the columns of the filtered rows to the given values"""
-    _set: tokens_set_input
-    pk_columns: tokens_pk_columns_input!
-  ): tokens
-
-  """
-  update multiples rows of table: "tokens"
-  """
-  update_tokens_many(
-    """updates to execute, in order"""
-    updates: [tokens_updates!]!
-  ): [tokens_mutation_response]
-
-  """
-  update data of the table: "users"
-  """
-  update_users(
-    """sets the columns of the filtered rows to the given values"""
-    _set: users_set_input
-
-    """filter the rows which have to be updated"""
-    where: users_bool_exp!
-  ): users_mutation_response
-
-  """
-  update single row of the table: "users"
-  """
-  update_users_by_pk(
-    """sets the columns of the filtered rows to the given values"""
-    _set: users_set_input
-    pk_columns: users_pk_columns_input!
-  ): users
-
-  """
-  update multiples rows of table: "users"
-  """
-  update_users_many(
-    """updates to execute, in order"""
-    updates: [users_updates!]!
-  ): [users_mutation_response]
 }
 
 scalar numeric
@@ -8307,24 +3619,6 @@ type query_root {
     where: dx_intl_charts_bool_exp
   ): [dx_intl_charts!]!
 
-  """An aggregate relationship"""
-  dx_intl_charts_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_charts_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_charts_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_charts_bool_exp
-  ): dx_intl_charts_aggregate!
-
   """fetch data from the table: "dx_intl_charts" using primary key columns"""
   dx_intl_charts_by_pk(deluxe: Boolean!, difficulty: smallint!, song_id: String!): dx_intl_charts
 
@@ -8348,26 +3642,6 @@ type query_root {
     where: dx_intl_new_rating_stats_bool_exp
   ): [dx_intl_new_rating_stats!]!
 
-  """
-  fetch aggregated fields from the table: "dx_intl_new_rating_stats"
-  """
-  dx_intl_new_rating_stats_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_new_rating_stats_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_new_rating_stats_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_new_rating_stats_bool_exp
-  ): dx_intl_new_rating_stats_aggregate!
-
   """An array relationship"""
   dx_intl_players(
     """distinct select on columns"""
@@ -8385,24 +3659,6 @@ type query_root {
     """filter the rows returned"""
     where: dx_intl_players_bool_exp
   ): [dx_intl_players!]!
-
-  """An aggregate relationship"""
-  dx_intl_players_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_players_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_players_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_players_bool_exp
-  ): dx_intl_players_aggregate!
 
   """fetch data from the table: "dx_intl_players" using primary key columns"""
   dx_intl_players_by_pk(id: Int!): dx_intl_players
@@ -8428,26 +3684,6 @@ type query_root {
   ): [dx_intl_players_timelines!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_players_timelines"
-  """
-  dx_intl_players_timelines_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_players_timelines_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_players_timelines_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_players_timelines_bool_exp
-  ): dx_intl_players_timelines_aggregate!
-
-  """
   fetch data from the table: "dx_intl_rating_target_stats"
   """
   dx_intl_rating_target_stats(
@@ -8468,26 +3704,6 @@ type query_root {
   ): [dx_intl_rating_target_stats!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_rating_target_stats"
-  """
-  dx_intl_rating_target_stats_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_rating_target_stats_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_rating_target_stats_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_rating_target_stats_bool_exp
-  ): dx_intl_rating_target_stats_aggregate!
-
-  """
   fetch data from the table: "dx_intl_records"
   """
   dx_intl_records(
@@ -8506,26 +3722,6 @@ type query_root {
     """filter the rows returned"""
     where: dx_intl_records_bool_exp
   ): [dx_intl_records!]!
-
-  """
-  fetch aggregated fields from the table: "dx_intl_records"
-  """
-  dx_intl_records_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_records_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_records_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_records_bool_exp
-  ): dx_intl_records_aggregate!
 
   """fetch data from the table: "dx_intl_records" using primary key columns"""
   dx_intl_records_by_pk(player_id: Int!): dx_intl_records
@@ -8551,26 +3747,6 @@ type query_root {
   ): [dx_intl_records_with_history!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_records_with_history"
-  """
-  dx_intl_records_with_history_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_records_with_history_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_records_with_history_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_records_with_history_bool_exp
-  ): dx_intl_records_with_history_aggregate!
-
-  """
   fetch data from the table: "dx_intl_score_per_rating_group"
   """
   dx_intl_score_per_rating_group(
@@ -8590,26 +3766,6 @@ type query_root {
     where: dx_intl_score_per_rating_group_bool_exp
   ): [dx_intl_score_per_rating_group!]!
 
-  """
-  fetch aggregated fields from the table: "dx_intl_score_per_rating_group"
-  """
-  dx_intl_score_per_rating_group_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_score_per_rating_group_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_score_per_rating_group_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_score_per_rating_group_bool_exp
-  ): dx_intl_score_per_rating_group_aggregate!
-
   """An array relationship"""
   dx_intl_scores(
     """distinct select on columns"""
@@ -8627,24 +3783,6 @@ type query_root {
     """filter the rows returned"""
     where: dx_intl_scores_bool_exp
   ): [dx_intl_scores!]!
-
-  """An aggregate relationship"""
-  dx_intl_scores_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_bool_exp
-  ): dx_intl_scores_aggregate!
 
   """fetch data from the table: "dx_intl_scores" using primary key columns"""
   dx_intl_scores_by_pk(deluxe: Boolean!, difficulty: smallint!, player_id: Int!, song_id: String!): dx_intl_scores
@@ -8670,26 +3808,6 @@ type query_root {
   ): [dx_intl_scores_histogram!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_scores_histogram"
-  """
-  dx_intl_scores_histogram_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_histogram_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_histogram_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_histogram_bool_exp
-  ): dx_intl_scores_histogram_aggregate!
-
-  """
   fetch data from the table: "dx_intl_scores_rates"
   """
   dx_intl_scores_rates(
@@ -8708,26 +3826,6 @@ type query_root {
     """filter the rows returned"""
     where: dx_intl_scores_rates_bool_exp
   ): [dx_intl_scores_rates!]!
-
-  """
-  fetch aggregated fields from the table: "dx_intl_scores_rates"
-  """
-  dx_intl_scores_rates_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_rates_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_rates_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_rates_bool_exp
-  ): dx_intl_scores_rates_aggregate!
 
   """
   fetch data from the table: "dx_intl_scores_with_history"
@@ -8750,26 +3848,6 @@ type query_root {
   ): [dx_intl_scores_with_history!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_scores_with_history"
-  """
-  dx_intl_scores_with_history_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_with_history_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_with_history_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_with_history_bool_exp
-  ): dx_intl_scores_with_history_aggregate!
-
-  """
   fetch data from the table: "dx_intl_songs"
   """
   dx_intl_songs(
@@ -8788,26 +3866,6 @@ type query_root {
     """filter the rows returned"""
     where: dx_intl_songs_bool_exp
   ): [dx_intl_songs!]!
-
-  """
-  fetch aggregated fields from the table: "dx_intl_songs"
-  """
-  dx_intl_songs_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_songs_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_songs_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_songs_bool_exp
-  ): dx_intl_songs_aggregate!
 
   """fetch data from the table: "dx_intl_songs" using primary key columns"""
   dx_intl_songs_by_pk(id: String!): dx_intl_songs
@@ -8829,24 +3887,6 @@ type query_root {
     """filter the rows returned"""
     where: dx_intl_variants_bool_exp
   ): [dx_intl_variants!]!
-
-  """An aggregate relationship"""
-  dx_intl_variants_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_variants_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_variants_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_variants_bool_exp
-  ): dx_intl_variants_aggregate!
 
   """
   fetch data from the table: "dx_intl_variants" using primary key columns
@@ -8871,24 +3911,6 @@ type query_root {
     where: finale_charts_bool_exp
   ): [finale_charts!]!
 
-  """An aggregate relationship"""
-  finale_charts_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_charts_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_charts_order_by!]
-
-    """filter the rows returned"""
-    where: finale_charts_bool_exp
-  ): finale_charts_aggregate!
-
   """fetch data from the table: "finale_charts" using primary key columns"""
   finale_charts_by_pk(difficulty: smallint!, song_id: smallint!): finale_charts
 
@@ -8909,24 +3931,6 @@ type query_root {
     """filter the rows returned"""
     where: finale_players_bool_exp
   ): [finale_players!]!
-
-  """An aggregate relationship"""
-  finale_players_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_players_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_players_order_by!]
-
-    """filter the rows returned"""
-    where: finale_players_bool_exp
-  ): finale_players_aggregate!
 
   """fetch data from the table: "finale_players" using primary key columns"""
   finale_players_by_pk(id: Int!): finale_players
@@ -8952,26 +3956,6 @@ type query_root {
   ): [finale_players_timelines!]!
 
   """
-  fetch aggregated fields from the table: "finale_players_timelines"
-  """
-  finale_players_timelines_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_players_timelines_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_players_timelines_order_by!]
-
-    """filter the rows returned"""
-    where: finale_players_timelines_bool_exp
-  ): finale_players_timelines_aggregate!
-
-  """
   fetch data from the table: "finale_records"
   """
   finale_records(
@@ -8990,26 +3974,6 @@ type query_root {
     """filter the rows returned"""
     where: finale_records_bool_exp
   ): [finale_records!]!
-
-  """
-  fetch aggregated fields from the table: "finale_records"
-  """
-  finale_records_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_records_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_records_order_by!]
-
-    """filter the rows returned"""
-    where: finale_records_bool_exp
-  ): finale_records_aggregate!
 
   """fetch data from the table: "finale_records" using primary key columns"""
   finale_records_by_pk(id: Int!): finale_records
@@ -9034,26 +3998,6 @@ type query_root {
     where: finale_records_with_history_bool_exp
   ): [finale_records_with_history!]!
 
-  """
-  fetch aggregated fields from the table: "finale_records_with_history"
-  """
-  finale_records_with_history_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_records_with_history_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_records_with_history_order_by!]
-
-    """filter the rows returned"""
-    where: finale_records_with_history_bool_exp
-  ): finale_records_with_history_aggregate!
-
   """An array relationship"""
   finale_scores(
     """distinct select on columns"""
@@ -9071,24 +4015,6 @@ type query_root {
     """filter the rows returned"""
     where: finale_scores_bool_exp
   ): [finale_scores!]!
-
-  """An aggregate relationship"""
-  finale_scores_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_scores_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_scores_order_by!]
-
-    """filter the rows returned"""
-    where: finale_scores_bool_exp
-  ): finale_scores_aggregate!
 
   """fetch data from the table: "finale_scores" using primary key columns"""
   finale_scores_by_pk(id: bigint!): finale_scores
@@ -9114,26 +4040,6 @@ type query_root {
   ): [finale_scores_with_history!]!
 
   """
-  fetch aggregated fields from the table: "finale_scores_with_history"
-  """
-  finale_scores_with_history_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_scores_with_history_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_scores_with_history_order_by!]
-
-    """filter the rows returned"""
-    where: finale_scores_with_history_bool_exp
-  ): finale_scores_with_history_aggregate!
-
-  """
   fetch data from the table: "finale_songs"
   """
   finale_songs(
@@ -9152,26 +4058,6 @@ type query_root {
     """filter the rows returned"""
     where: finale_songs_bool_exp
   ): [finale_songs!]!
-
-  """
-  fetch aggregated fields from the table: "finale_songs"
-  """
-  finale_songs_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_songs_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_songs_order_by!]
-
-    """filter the rows returned"""
-    where: finale_songs_bool_exp
-  ): finale_songs_aggregate!
 
   """fetch data from the table: "finale_songs" using primary key columns"""
   finale_songs_by_pk(id: smallint!): finale_songs
@@ -9196,26 +4082,6 @@ type query_root {
     where: tokens_bool_exp
   ): [tokens!]!
 
-  """
-  fetch aggregated fields from the table: "tokens"
-  """
-  tokens_aggregate(
-    """distinct select on columns"""
-    distinct_on: [tokens_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [tokens_order_by!]
-
-    """filter the rows returned"""
-    where: tokens_bool_exp
-  ): tokens_aggregate!
-
   """fetch data from the table: "tokens" using primary key columns"""
   tokens_by_pk(id: uuid!): tokens
 
@@ -9238,26 +4104,6 @@ type query_root {
     """filter the rows returned"""
     where: users_bool_exp
   ): [users!]!
-
-  """
-  fetch aggregated fields from the table: "users"
-  """
-  users_aggregate(
-    """distinct select on columns"""
-    distinct_on: [users_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [users_order_by!]
-
-    """filter the rows returned"""
-    where: users_bool_exp
-  ): users_aggregate!
 
   """fetch data from the table: "users" using primary key columns"""
   users_by_pk(id: String!): users
@@ -9299,24 +4145,6 @@ type subscription_root {
     where: dx_intl_charts_bool_exp
   ): [dx_intl_charts!]!
 
-  """An aggregate relationship"""
-  dx_intl_charts_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_charts_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_charts_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_charts_bool_exp
-  ): dx_intl_charts_aggregate!
-
   """fetch data from the table: "dx_intl_charts" using primary key columns"""
   dx_intl_charts_by_pk(deluxe: Boolean!, difficulty: smallint!, song_id: String!): dx_intl_charts
 
@@ -9355,26 +4183,6 @@ type subscription_root {
   ): [dx_intl_new_rating_stats!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_new_rating_stats"
-  """
-  dx_intl_new_rating_stats_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_new_rating_stats_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_new_rating_stats_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_new_rating_stats_bool_exp
-  ): dx_intl_new_rating_stats_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "dx_intl_new_rating_stats"
   """
   dx_intl_new_rating_stats_stream(
@@ -9405,24 +4213,6 @@ type subscription_root {
     """filter the rows returned"""
     where: dx_intl_players_bool_exp
   ): [dx_intl_players!]!
-
-  """An aggregate relationship"""
-  dx_intl_players_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_players_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_players_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_players_bool_exp
-  ): dx_intl_players_aggregate!
 
   """fetch data from the table: "dx_intl_players" using primary key columns"""
   dx_intl_players_by_pk(id: Int!): dx_intl_players
@@ -9462,26 +4252,6 @@ type subscription_root {
   ): [dx_intl_players_timelines!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_players_timelines"
-  """
-  dx_intl_players_timelines_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_players_timelines_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_players_timelines_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_players_timelines_bool_exp
-  ): dx_intl_players_timelines_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "dx_intl_players_timelines"
   """
   dx_intl_players_timelines_stream(
@@ -9516,26 +4286,6 @@ type subscription_root {
   ): [dx_intl_rating_target_stats!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_rating_target_stats"
-  """
-  dx_intl_rating_target_stats_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_rating_target_stats_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_rating_target_stats_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_rating_target_stats_bool_exp
-  ): dx_intl_rating_target_stats_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "dx_intl_rating_target_stats"
   """
   dx_intl_rating_target_stats_stream(
@@ -9568,26 +4318,6 @@ type subscription_root {
     """filter the rows returned"""
     where: dx_intl_records_bool_exp
   ): [dx_intl_records!]!
-
-  """
-  fetch aggregated fields from the table: "dx_intl_records"
-  """
-  dx_intl_records_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_records_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_records_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_records_bool_exp
-  ): dx_intl_records_aggregate!
 
   """fetch data from the table: "dx_intl_records" using primary key columns"""
   dx_intl_records_by_pk(player_id: Int!): dx_intl_records
@@ -9627,26 +4357,6 @@ type subscription_root {
   ): [dx_intl_records_with_history!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_records_with_history"
-  """
-  dx_intl_records_with_history_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_records_with_history_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_records_with_history_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_records_with_history_bool_exp
-  ): dx_intl_records_with_history_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "dx_intl_records_with_history"
   """
   dx_intl_records_with_history_stream(
@@ -9681,26 +4391,6 @@ type subscription_root {
   ): [dx_intl_score_per_rating_group!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_score_per_rating_group"
-  """
-  dx_intl_score_per_rating_group_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_score_per_rating_group_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_score_per_rating_group_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_score_per_rating_group_bool_exp
-  ): dx_intl_score_per_rating_group_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "dx_intl_score_per_rating_group"
   """
   dx_intl_score_per_rating_group_stream(
@@ -9732,24 +4422,6 @@ type subscription_root {
     where: dx_intl_scores_bool_exp
   ): [dx_intl_scores!]!
 
-  """An aggregate relationship"""
-  dx_intl_scores_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_bool_exp
-  ): dx_intl_scores_aggregate!
-
   """fetch data from the table: "dx_intl_scores" using primary key columns"""
   dx_intl_scores_by_pk(deluxe: Boolean!, difficulty: smallint!, player_id: Int!, song_id: String!): dx_intl_scores
 
@@ -9772,26 +4444,6 @@ type subscription_root {
     """filter the rows returned"""
     where: dx_intl_scores_histogram_bool_exp
   ): [dx_intl_scores_histogram!]!
-
-  """
-  fetch aggregated fields from the table: "dx_intl_scores_histogram"
-  """
-  dx_intl_scores_histogram_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_histogram_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_histogram_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_histogram_bool_exp
-  ): dx_intl_scores_histogram_aggregate!
 
   """
   fetch data from the table in a streaming manner: "dx_intl_scores_histogram"
@@ -9826,26 +4478,6 @@ type subscription_root {
     """filter the rows returned"""
     where: dx_intl_scores_rates_bool_exp
   ): [dx_intl_scores_rates!]!
-
-  """
-  fetch aggregated fields from the table: "dx_intl_scores_rates"
-  """
-  dx_intl_scores_rates_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_rates_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_rates_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_rates_bool_exp
-  ): dx_intl_scores_rates_aggregate!
 
   """
   fetch data from the table in a streaming manner: "dx_intl_scores_rates"
@@ -9896,26 +4528,6 @@ type subscription_root {
   ): [dx_intl_scores_with_history!]!
 
   """
-  fetch aggregated fields from the table: "dx_intl_scores_with_history"
-  """
-  dx_intl_scores_with_history_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_scores_with_history_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_scores_with_history_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_scores_with_history_bool_exp
-  ): dx_intl_scores_with_history_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "dx_intl_scores_with_history"
   """
   dx_intl_scores_with_history_stream(
@@ -9948,26 +4560,6 @@ type subscription_root {
     """filter the rows returned"""
     where: dx_intl_songs_bool_exp
   ): [dx_intl_songs!]!
-
-  """
-  fetch aggregated fields from the table: "dx_intl_songs"
-  """
-  dx_intl_songs_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_songs_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_songs_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_songs_bool_exp
-  ): dx_intl_songs_aggregate!
 
   """fetch data from the table: "dx_intl_songs" using primary key columns"""
   dx_intl_songs_by_pk(id: String!): dx_intl_songs
@@ -10003,24 +4595,6 @@ type subscription_root {
     """filter the rows returned"""
     where: dx_intl_variants_bool_exp
   ): [dx_intl_variants!]!
-
-  """An aggregate relationship"""
-  dx_intl_variants_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_variants_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_variants_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_variants_bool_exp
-  ): dx_intl_variants_aggregate!
 
   """
   fetch data from the table: "dx_intl_variants" using primary key columns
@@ -10059,24 +4633,6 @@ type subscription_root {
     where: finale_charts_bool_exp
   ): [finale_charts!]!
 
-  """An aggregate relationship"""
-  finale_charts_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_charts_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_charts_order_by!]
-
-    """filter the rows returned"""
-    where: finale_charts_bool_exp
-  ): finale_charts_aggregate!
-
   """fetch data from the table: "finale_charts" using primary key columns"""
   finale_charts_by_pk(difficulty: smallint!, song_id: smallint!): finale_charts
 
@@ -10111,24 +4667,6 @@ type subscription_root {
     """filter the rows returned"""
     where: finale_players_bool_exp
   ): [finale_players!]!
-
-  """An aggregate relationship"""
-  finale_players_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_players_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_players_order_by!]
-
-    """filter the rows returned"""
-    where: finale_players_bool_exp
-  ): finale_players_aggregate!
 
   """fetch data from the table: "finale_players" using primary key columns"""
   finale_players_by_pk(id: Int!): finale_players
@@ -10168,26 +4706,6 @@ type subscription_root {
   ): [finale_players_timelines!]!
 
   """
-  fetch aggregated fields from the table: "finale_players_timelines"
-  """
-  finale_players_timelines_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_players_timelines_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_players_timelines_order_by!]
-
-    """filter the rows returned"""
-    where: finale_players_timelines_bool_exp
-  ): finale_players_timelines_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "finale_players_timelines"
   """
   finale_players_timelines_stream(
@@ -10220,26 +4738,6 @@ type subscription_root {
     """filter the rows returned"""
     where: finale_records_bool_exp
   ): [finale_records!]!
-
-  """
-  fetch aggregated fields from the table: "finale_records"
-  """
-  finale_records_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_records_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_records_order_by!]
-
-    """filter the rows returned"""
-    where: finale_records_bool_exp
-  ): finale_records_aggregate!
 
   """fetch data from the table: "finale_records" using primary key columns"""
   finale_records_by_pk(id: Int!): finale_records
@@ -10279,26 +4777,6 @@ type subscription_root {
   ): [finale_records_with_history!]!
 
   """
-  fetch aggregated fields from the table: "finale_records_with_history"
-  """
-  finale_records_with_history_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_records_with_history_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_records_with_history_order_by!]
-
-    """filter the rows returned"""
-    where: finale_records_with_history_bool_exp
-  ): finale_records_with_history_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "finale_records_with_history"
   """
   finale_records_with_history_stream(
@@ -10329,24 +4807,6 @@ type subscription_root {
     """filter the rows returned"""
     where: finale_scores_bool_exp
   ): [finale_scores!]!
-
-  """An aggregate relationship"""
-  finale_scores_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_scores_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_scores_order_by!]
-
-    """filter the rows returned"""
-    where: finale_scores_bool_exp
-  ): finale_scores_aggregate!
 
   """fetch data from the table: "finale_scores" using primary key columns"""
   finale_scores_by_pk(id: bigint!): finale_scores
@@ -10386,26 +4846,6 @@ type subscription_root {
   ): [finale_scores_with_history!]!
 
   """
-  fetch aggregated fields from the table: "finale_scores_with_history"
-  """
-  finale_scores_with_history_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_scores_with_history_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_scores_with_history_order_by!]
-
-    """filter the rows returned"""
-    where: finale_scores_with_history_bool_exp
-  ): finale_scores_with_history_aggregate!
-
-  """
   fetch data from the table in a streaming manner: "finale_scores_with_history"
   """
   finale_scores_with_history_stream(
@@ -10438,26 +4878,6 @@ type subscription_root {
     """filter the rows returned"""
     where: finale_songs_bool_exp
   ): [finale_songs!]!
-
-  """
-  fetch aggregated fields from the table: "finale_songs"
-  """
-  finale_songs_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_songs_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_songs_order_by!]
-
-    """filter the rows returned"""
-    where: finale_songs_bool_exp
-  ): finale_songs_aggregate!
 
   """fetch data from the table: "finale_songs" using primary key columns"""
   finale_songs_by_pk(id: smallint!): finale_songs
@@ -10496,26 +4916,6 @@ type subscription_root {
     where: tokens_bool_exp
   ): [tokens!]!
 
-  """
-  fetch aggregated fields from the table: "tokens"
-  """
-  tokens_aggregate(
-    """distinct select on columns"""
-    distinct_on: [tokens_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [tokens_order_by!]
-
-    """filter the rows returned"""
-    where: tokens_bool_exp
-  ): tokens_aggregate!
-
   """fetch data from the table: "tokens" using primary key columns"""
   tokens_by_pk(id: uuid!): tokens
 
@@ -10552,26 +4952,6 @@ type subscription_root {
     """filter the rows returned"""
     where: users_bool_exp
   ): [users!]!
-
-  """
-  fetch aggregated fields from the table: "users"
-  """
-  users_aggregate(
-    """distinct select on columns"""
-    distinct_on: [users_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [users_order_by!]
-
-    """filter the rows returned"""
-    where: users_bool_exp
-  ): users_aggregate!
 
   """fetch data from the table: "users" using primary key columns"""
   users_by_pk(id: String!): users
@@ -10641,23 +5021,6 @@ type tokens {
 }
 
 """
-aggregated selection of "tokens"
-"""
-type tokens_aggregate {
-  aggregate: tokens_aggregate_fields
-  nodes: [tokens!]!
-}
-
-"""
-aggregate fields of "tokens"
-"""
-type tokens_aggregate_fields {
-  count(columns: [tokens_select_column!], distinct: Boolean): Int!
-  max: tokens_max_fields
-  min: tokens_min_fields
-}
-
-"""
 Boolean expression to filter rows from the table "tokens". All fields are combined with a logical 'AND'.
 """
 input tokens_bool_exp {
@@ -10689,24 +5052,7 @@ enum tokens_constraint {
 input type for inserting data into table "tokens"
 """
 input tokens_insert_input {
-  created_at: timestamptz
-  id: uuid
   user: users_obj_rel_insert_input
-  user_id: String
-}
-
-"""aggregate max on columns"""
-type tokens_max_fields {
-  created_at: timestamptz
-  id: uuid
-  user_id: String
-}
-
-"""aggregate min on columns"""
-type tokens_min_fields {
-  created_at: timestamptz
-  id: uuid
-  user_id: String
 }
 
 """
@@ -10747,11 +5093,6 @@ input tokens_order_by {
   user_id: order_by
 }
 
-"""primary key columns input for table: tokens"""
-input tokens_pk_columns_input {
-  id: uuid!
-}
-
 """
 select columns of table "tokens"
 """
@@ -10764,15 +5105,6 @@ enum tokens_select_column {
 
   """column name"""
   user_id
-}
-
-"""
-input type for updating data in table "tokens"
-"""
-input tokens_set_input {
-  created_at: timestamptz
-  id: uuid
-  user_id: String
 }
 
 """
@@ -10794,25 +5126,11 @@ input tokens_stream_cursor_value_input {
 }
 
 """
-update columns of table "tokens"
+placeholder for update columns of table "tokens" (current role has no relevant permissions)
 """
 enum tokens_update_column {
-  """column name"""
-  created_at
-
-  """column name"""
-  id
-
-  """column name"""
-  user_id
-}
-
-input tokens_updates {
-  """sets the columns of the filtered rows to the given values"""
-  _set: tokens_set_input
-
-  """filter the rows which have to be updated"""
-  where: tokens_bool_exp!
+  """placeholder (do not use)"""
+  _PLACEHOLDER
 }
 
 """
@@ -10839,24 +5157,6 @@ type users {
     where: dx_intl_players_bool_exp
   ): [dx_intl_players!]!
 
-  """An aggregate relationship"""
-  dx_intl_players_aggregate(
-    """distinct select on columns"""
-    distinct_on: [dx_intl_players_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [dx_intl_players_order_by!]
-
-    """filter the rows returned"""
-    where: dx_intl_players_bool_exp
-  ): dx_intl_players_aggregate!
-
   """An array relationship"""
   finale_players(
     """distinct select on columns"""
@@ -10874,45 +5174,10 @@ type users {
     """filter the rows returned"""
     where: finale_players_bool_exp
   ): [finale_players!]!
-
-  """An aggregate relationship"""
-  finale_players_aggregate(
-    """distinct select on columns"""
-    distinct_on: [finale_players_select_column!]
-
-    """limit the number of rows returned"""
-    limit: Int
-
-    """skip the first n rows. Use only with order_by"""
-    offset: Int
-
-    """sort the rows by one or more columns"""
-    order_by: [finale_players_order_by!]
-
-    """filter the rows returned"""
-    where: finale_players_bool_exp
-  ): finale_players_aggregate!
   id: String!
 
   """An object relationship"""
   token: tokens
-}
-
-"""
-aggregated selection of "users"
-"""
-type users_aggregate {
-  aggregate: users_aggregate_fields
-  nodes: [users!]!
-}
-
-"""
-aggregate fields of "users"
-"""
-type users_aggregate_fields {
-  count(columns: [users_select_column!], distinct: Boolean): Int!
-  max: users_max_fields
-  min: users_min_fields
 }
 
 """
@@ -10924,9 +5189,7 @@ input users_bool_exp {
   _or: [users_bool_exp!]
   created_at: timestamptz_comparison_exp
   dx_intl_players: dx_intl_players_bool_exp
-  dx_intl_players_aggregate: dx_intl_players_aggregate_bool_exp
   finale_players: finale_players_bool_exp
-  finale_players_aggregate: finale_players_aggregate_bool_exp
   id: String_comparison_exp
   token: tokens_bool_exp
 }
@@ -10945,23 +5208,8 @@ enum users_constraint {
 input type for inserting data into table "users"
 """
 input users_insert_input {
-  created_at: timestamptz
   dx_intl_players: dx_intl_players_arr_rel_insert_input
-  finale_players: finale_players_arr_rel_insert_input
-  id: String
   token: tokens_obj_rel_insert_input
-}
-
-"""aggregate max on columns"""
-type users_max_fields {
-  created_at: timestamptz
-  id: String
-}
-
-"""aggregate min on columns"""
-type users_min_fields {
-  created_at: timestamptz
-  id: String
 }
 
 """
@@ -11020,14 +5268,6 @@ enum users_select_column {
 }
 
 """
-input type for updating data in table "users"
-"""
-input users_set_input {
-  created_at: timestamptz
-  id: String
-}
-
-"""
 Streaming cursor of the table "users"
 """
 input users_stream_cursor_input {
@@ -11045,20 +5285,14 @@ input users_stream_cursor_value_input {
 }
 
 """
-update columns of table "users"
+placeholder for update columns of table "users" (current role has no relevant permissions)
 """
 enum users_update_column {
-  """column name"""
-  created_at
-
-  """column name"""
-  id
+  """placeholder (do not use)"""
+  _PLACEHOLDER
 }
 
 input users_updates {
-  """sets the columns of the filtered rows to the given values"""
-  _set: users_set_input
-
   """filter the rows which have to be updated"""
   where: users_bool_exp!
 }
@@ -11078,4 +5312,217 @@ input uuid_comparison_exp {
   _lte: uuid
   _neq: uuid
   _nin: [uuid!]
+}
+
+"""
+unique or primary key constraints on table "dx_intl_records"
+"""
+enum dx_intl_records_constraint {
+  """
+  unique or primary key constraint on columns "player_id"
+  """
+  dx_intl_records_player_id_key
+}
+
+"""
+input type for incrementing numeric columns in table "dx_intl_records"
+"""
+input dx_intl_records_inc_input {
+  class_rank: smallint
+  course_rank: smallint
+  grade: Int
+  max_rating: smallint
+  rating: smallint
+}
+
+"""
+input type for inserting data into table "dx_intl_records"
+"""
+input dx_intl_records_insert_input {
+  card_name: String
+  class_rank: smallint
+  course_rank: smallint
+  grade: Int
+  max_rating: smallint
+  player_id: Int
+  rating: smallint
+  rating_legacy: Boolean
+  title: String
+  trophy: dx_intl_trophy
+}
+
+"""
+response of any mutation on the table "dx_intl_records"
+"""
+type dx_intl_records_mutation_response {
+  """number of rows affected by the mutation"""
+  affected_rows: Int!
+
+  """data from the rows affected by the mutation"""
+  returning: [dx_intl_records!]!
+}
+
+"""
+on_conflict condition type for table "dx_intl_records"
+"""
+input dx_intl_records_on_conflict {
+  constraint: dx_intl_records_constraint!
+  update_columns: [dx_intl_records_update_column!]! = []
+  where: dx_intl_records_bool_exp
+}
+
+"""primary key columns input for table: dx_intl_records"""
+input dx_intl_records_pk_columns_input {
+  player_id: Int!
+}
+
+"""
+input type for updating data in table "dx_intl_records"
+"""
+input dx_intl_records_set_input {
+  card_name: String
+  class_rank: smallint
+  course_rank: smallint
+  grade: Int
+  max_rating: smallint
+  rating: smallint
+  rating_legacy: Boolean
+  title: String
+  trophy: dx_intl_trophy
+}
+
+"""
+update columns of table "dx_intl_records"
+"""
+enum dx_intl_records_update_column {
+  """column name"""
+  card_name
+
+  """column name"""
+  class_rank
+
+  """column name"""
+  course_rank
+
+  """column name"""
+  grade
+
+  """column name"""
+  max_rating
+
+  """column name"""
+  rating
+
+  """column name"""
+  rating_legacy
+
+  """column name"""
+  title
+
+  """column name"""
+  trophy
+}
+
+input dx_intl_records_updates {
+  """increments the numeric columns with given value of the filtered values"""
+  _inc: dx_intl_records_inc_input
+
+  """sets the columns of the filtered rows to the given values"""
+  _set: dx_intl_records_set_input
+
+  """filter the rows which have to be updated"""
+  where: dx_intl_records_bool_exp!
+}
+
+"""
+unique or primary key constraints on table "dx_intl_scores"
+"""
+enum dx_intl_scores_constraint {
+  """
+  unique or primary key constraint on columns "player_id", "deluxe", "song_id", "difficulty"
+  """
+  dx_intl_scores_player_id_song_id_deluxe_difficulty_key
+}
+
+"""
+input type for incrementing numeric columns in table "dx_intl_scores"
+"""
+input dx_intl_scores_inc_input {
+  dx_score: Int
+  max_dx_score: Int
+  score: numeric
+}
+
+"""
+input type for inserting data into table "dx_intl_scores"
+"""
+input dx_intl_scores_insert_input {
+  combo_flag: dx_intl_combo_flag
+  deluxe: Boolean
+  difficulty: smallint
+  dx_score: Int
+  max_dx_score: Int
+  player_id: Int
+  score: numeric
+  song_id: String
+  sync_flag: dx_intl_sync_flag
+}
+
+"""
+response of any mutation on the table "dx_intl_scores"
+"""
+type dx_intl_scores_mutation_response {
+  """number of rows affected by the mutation"""
+  affected_rows: Int!
+}
+
+"""
+on_conflict condition type for table "dx_intl_scores"
+"""
+input dx_intl_scores_on_conflict {
+  constraint: dx_intl_scores_constraint!
+  update_columns: [dx_intl_scores_update_column!]! = []
+  where: dx_intl_scores_bool_exp
+}
+
+"""
+input type for updating data in table "dx_intl_scores"
+"""
+input dx_intl_scores_set_input {
+  combo_flag: dx_intl_combo_flag
+  dx_score: Int
+  max_dx_score: Int
+  score: numeric
+  sync_flag: dx_intl_sync_flag
+}
+
+"""
+update columns of table "dx_intl_scores"
+"""
+enum dx_intl_scores_update_column {
+  """column name"""
+  combo_flag
+
+  """column name"""
+  dx_score
+
+  """column name"""
+  max_dx_score
+
+  """column name"""
+  score
+
+  """column name"""
+  sync_flag
+}
+
+input dx_intl_scores_updates {
+  """increments the numeric columns with given value of the filtered values"""
+  _inc: dx_intl_scores_inc_input
+
+  """sets the columns of the filtered rows to the given values"""
+  _set: dx_intl_scores_set_input
+
+  """filter the rows which have to be updated"""
+  where: dx_intl_scores_bool_exp!
 }

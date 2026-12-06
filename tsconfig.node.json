@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vite.config.go.ts", "vite"]
+  "include": ["vite.config.ts", "vite.config.go.ts", "vite", "scripts"]
 }
