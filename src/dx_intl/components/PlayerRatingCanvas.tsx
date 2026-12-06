@@ -384,7 +384,7 @@ const QrCode = ({ url, x, y }: { url: string; x: number; y: number }) => {
   return (
     <Group x={x} y={y}>
       <Rect width={QR_SIZE} height={QR_SIZE} fill="#ffffff" cornerRadius={8} />
-      {/* eslint-disable @eslint-react/no-array-index-key */}
+      {/* eslint-disable react/no-array-index-key */}
       {matrix.map((row, r) =>
         row.map((filled, c) =>
           filled ? (
@@ -399,7 +399,7 @@ const QrCode = ({ url, x, y }: { url: string; x: number; y: number }) => {
           ) : null,
         ),
       )}
-      {/* eslint-enable @eslint-react/no-array-index-key */}
+      {/* eslint-enable react/no-array-index-key */}
       <Rect
         x={badgeXY}
         y={badgeXY}
@@ -710,7 +710,7 @@ const ChartBlock = ({
         y={BLOCK_PAD}
         width={BLOCK_W - BLOCK_PAD}
         align="right"
-        text={`${level}`}
+        text={level}
         fontSize={Math.round(BLOCK_H * 0.15)}
         fontStyle="bold"
         fontFamily="M PLUS 2"

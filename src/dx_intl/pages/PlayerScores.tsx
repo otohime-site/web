@@ -291,7 +291,7 @@ const parseValuesCondition = (
   value: string,
 ): Condition | null => {
   const fragments =
-    value === "" ? [] : key === "category" ? [...value] : value.split(".")
+    value === "" ? [] : key === "category" ? value.split("") : value.split(".")
   const values = fragments.map((fragment) => getConditionValue(key, fragment))
   if (values.some((item) => item == null)) return null
   return { key, values: [...new Set(values as number[])] }

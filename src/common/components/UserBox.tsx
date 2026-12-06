@@ -31,7 +31,7 @@ const UserBoxComponent = () => {
       } else {
         await signInWithPopup(firebaseAuth, provider)
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line typescript/no-explicit-any
     } catch (e: any) {
       if (e.code === "auth/popup-blocked") {
         alert("彈出視窗被瀏覽器阻擋。請試著重點一次「登入」。")

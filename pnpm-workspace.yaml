@@ -2,3 +2,16 @@ allowBuilds:
   '@firebase/util': false
   '@parcel/watcher': false
   protobufjs: false
+# Temporary: tsrs RC published 2026-12-06 (<1 day). Provenance checked
+# (GitHub Actions trusted publisher, SLSA v1, same approver as tsrs9).
+# Drop once 7.1.0-rc.1 is older than minimumReleaseAge.
+minimumReleaseAgeExclude:
+  - tsrs@7.1.0-rc.1
+  - '@tsrs/darwin-arm64@7.1.0-rc.1'
+  - '@tsrs/darwin-x64@7.1.0-rc.1'
+  - '@tsrs/linux-arm64-gnu@7.1.0-rc.1'
+  - '@tsrs/linux-arm64-musl@7.1.0-rc.1'
+  - '@tsrs/linux-x64-gnu@7.1.0-rc.1'
+  - '@tsrs/linux-x64-musl@7.1.0-rc.1'
+  - '@tsrs/win32-arm64@7.1.0-rc.1'
+  - '@tsrs/win32-x64@7.1.0-rc.1'

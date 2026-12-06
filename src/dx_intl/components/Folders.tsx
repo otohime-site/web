@@ -124,8 +124,8 @@ const Folders = ({
       const categoryCounts = new Map<number, number>(
         valueOptions.category.map(({ value }) => [value, 0]),
       )
-      const versionCounts = new Array<number>(versions.length).fill(0)
-      const levelCounts = new Array<number>(levels.length).fill(0)
+      const versionCounts = Array.from({ length: versions.length }, () => 0)
+      const levelCounts = Array.from({ length: levels.length }, () => 0)
       const ratingCounts = [0, 0] // [old, latest]
       for (const entry of entries) {
         const levelIndex = levels.indexOf(entry.level)
