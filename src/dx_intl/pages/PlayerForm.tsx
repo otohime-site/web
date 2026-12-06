@@ -12,43 +12,14 @@ import IconPublic from "~icons/mdi/public"
 import { Alert } from "../../common/components/ui/Alert"
 import { RadioGroupItem } from "../../common/components/ui/RadioGroupItem"
 import { useUser } from "../../common/contexts"
-import { graphql } from "../../graphql"
-import { dxIntlPlayersEditableDocument } from "../models/queries"
+import { dxIntlPlayersEditable } from "../models/queries.graphql"
+import {
+  insertDxIntlPlayer,
+  updateDxIntlPlayer,
+  deleteDxIntlPlayer,
+} from "./PlayerForm.graphql"
 
 import classes from "./PlayerForm.module.css"
-
-const insertDxIntlPlayerDocument = graphql(`
-  mutation insertDxIntlPlayer($nickname: String!, $private: Boolean!) {
-    insert_dx_intl_players_one(
-      object: { nickname: $nickname, private: $private }
-    ) {
-      id
-    }
-  }
-`)
-
-const updateDxIntlPlayerDocument = graphql(`
-  mutation updateDxIntlPlayer(
-    $pk: Int!
-    $nickname: String!
-    $private: Boolean!
-  ) {
-    update_dx_intl_players_by_pk(
-      pk_columns: { id: $pk }
-      _set: { nickname: $nickname, private: $private }
-    ) {
-      id
-    }
-  }
-`)
-
-const deleteDxIntlPlayerDocument = graphql(`
-  mutation deleteDxIntlPlayer($pk: Int!) {
-    delete_dx_intl_players_by_pk(id: $pk) {
-      id
-    }
-  }
-`)
 
 interface PlayerFormProps {
   params: { nickname?: string }
@@ -69,11 +40,11 @@ const PlayerForm = ({
   const [, navigate] = useLocation()
   const [localOpen, setLocalOpen] = useState(false)
   const dialogOpen = open ?? localOpen
-  const [, insertPlayer] = useMutation(insertDxIntlPlayerDocument)
-  const [, updatePlayer] = useMutation(updateDxIntlPlayerDocument)
-  const [, deletePlayer] = useMutation(deleteDxIntlPlayerDocument)
+  const [, insertPlayer] = useMutation(insertDxIntlPlayer)
+  const [, updatePlayer] = useMutation(updateDxIntlPlayer)
+  const [, deletePlayer] = useMutation(deleteDxIntlPlayer)
   const [playerResult] = useQuery({
-    query: dxIntlPlayersEditableDocument,
+    query: dxIntlPlayersEditable,
     variables: { userId: user?.uid ?? "", nickname: params.nickname ?? "" },
     pause: user == null || !dialogOpen || params.nickname == null,
   })

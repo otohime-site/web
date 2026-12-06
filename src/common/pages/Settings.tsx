@@ -3,21 +3,13 @@ import { useMutation } from "urql"
 import { useLocation } from "wouter"
 import MdiDeleteAlert from "~icons/mdi/delete-alert"
 
-import { graphql } from "../../graphql"
 import { PageMeta } from "../components/PageMeta"
 import TransferSection from "../components/TransferSection"
 import { Alert } from "../components/ui/Alert"
 import { useUser } from "../contexts"
+import { deleteUser as deleteUserDocument } from "./Settings.graphql"
 
 import classes from "./Settings.module.css"
-
-const deleteUserDocument = graphql(`
-  mutation deleteUser {
-    delete_users(where: {}) {
-      affected_rows
-    }
-  }
-`)
 
 const Settings = () => {
   const [, navigate] = useLocation()

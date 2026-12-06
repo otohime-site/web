@@ -4,5 +4,5 @@
   "printWidth": 80,
   "sortImports": {},
   "sortPackageJson": false,
-  "ignorePatterns": ["src/graphql-env.d.ts", "pnpm-workspace.yaml"]
+  "ignorePatterns": ["schema.graphql", "pnpm-workspace.yaml"]
 }

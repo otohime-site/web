@@ -3,17 +3,8 @@ import { useMutation } from "urql"
 import { useLocation } from "wouter"
 import MdiBriefcaseTransfer from "~icons/mdi/briefcase-transfer"
 
-import { graphql } from "../../graphql"
+import { tokenTransfer as tokenTransferDocument } from "./TransferSection.graphql"
 import { Alert } from "./ui/Alert"
-
-const tokenTransferDocument = graphql(`
-  mutation tokenTransfer($token: String!) {
-    tokenTransfer(token: $token) {
-      finale_players_count
-      dx_intl_players_count
-    }
-  }
-`)
 
 const TransferSection = () => {
   const [, navigate] = useLocation()

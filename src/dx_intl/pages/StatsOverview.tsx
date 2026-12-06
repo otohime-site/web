@@ -8,11 +8,11 @@ import { QueryResult } from "../../common/components/QueryResult"
 import { ScrollableSegmentGroupRoot } from "../../common/components/ui/ScrollableSegmentGroupRoot"
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { Switch } from "../../common/components/ui/Switch"
-import { graphql } from "../../graphql"
 import { ChartBlock, chartBlockClasses } from "../components/ChartBlock"
 import { flatSongsResult } from "../models/aggregation"
 import { versionRewardTitle, versions } from "../models/constants"
-import { dxIntlSongsDocument } from "../models/queries"
+import { dxIntlSongs } from "../models/queries.graphql"
+import { dxIntlNewRatingStats } from "./StatsOverview.graphql"
 
 import classes from "./StatsOverview.module.css"
 
@@ -71,18 +71,9 @@ const rateKeys = Object.keys(rateOptions) as RateKey[]
 const baseAggregateDifficulties = [2, 3]
 const reMasterDifficulty = 4
 
-const dxIntlNewRatingStatsDocument = graphql(`
-  query dxIntlNewRatingStats {
-    dx_intl_new_rating_stats {
-      range
-      count
-    }
-  }
-`)
-
 const StatsOverview = () => {
-  const [baseRatingResult] = useQuery({ query: dxIntlNewRatingStatsDocument })
-  const [songsResult] = useQuery({ query: dxIntlSongsDocument })
+  const [baseRatingResult] = useQuery({ query: dxIntlNewRatingStats })
+  const [songsResult] = useQuery({ query: dxIntlSongs })
   const flattedEntries = useMemo(
     () => flatSongsResult(songsResult.data),
     [songsResult.data],

@@ -7,27 +7,11 @@ import { PageMeta } from "../../common/components/PageMeta"
 import { QueryResult } from "../../common/components/QueryResult"
 import { ScrollableSegmentGroupRoot } from "../../common/components/ui/ScrollableSegmentGroupRoot"
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
-import { graphql } from "../../graphql"
 import { ChartBlock, chartBlockClasses } from "../components/ChartBlock"
 import { flatSongsResult, getChartHash } from "../models/aggregation"
 import { RATING_TARGETS } from "../models/constants"
-import { dxIntlSongsDocument } from "../models/queries"
-
-const dxIntlRatingTargetStatsDocument = graphql(`
-  query dxIntlRatingTargetStats($rating_target: Int!) {
-    dx_intl_rating_target_stats(
-      where: { rating_target: { _eq: $rating_target } }
-      order_by: { count: desc }
-    ) {
-      song_id
-      current_version
-      deluxe
-      difficulty
-      count
-      average_score
-    }
-  }
-`)
+import { dxIntlSongs } from "../models/queries.graphql"
+import { dxIntlRatingTargetStats } from "./StatsRatingTarget.graphql"
 
 type AggregatedRow = {
   chart: ReturnType<typeof flatSongsResult>[number]
@@ -59,10 +43,10 @@ const RatingTargetList = ({ rows }: { rows: AggregatedRow[] }) => (
 const StatsRatingTarget = ({ params }: { params: Params }) => {
   const rating = parseInt(params.rating ?? "", 10)
   const [ratingTargetStatsResult] = useQuery({
-    query: dxIntlRatingTargetStatsDocument,
+    query: dxIntlRatingTargetStats,
     variables: { rating_target: rating },
   })
-  const [songsResult] = useQuery({ query: dxIntlSongsDocument })
+  const [songsResult] = useQuery({ query: dxIntlSongs })
   const chartMap = useMemo(
     () =>
       new Map(

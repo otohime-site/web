@@ -24,7 +24,7 @@ import { useUser } from "../../common/contexts"
 import { groupByKey } from "../../common/utils/grouping"
 import { useTable } from "../../common/utils/table"
 import { levels } from "../../dx_intl/models/constants"
-import { graphql, readFragment } from "../../graphql"
+import { readFragment } from "../../graphql"
 import { PlayerScoreTable } from "../components/PlayerScoreTable"
 import Record from "../components/Record"
 import {
@@ -39,41 +39,16 @@ import {
   difficultyShortNames,
   syncFlags,
 } from "../models/constants"
-import { finaleRecordsFields, finaleScoresFields } from "../models/fragments"
 import {
-  finalePlayersEditableDocument,
-  finaleSongsDocument,
-} from "../models/queries"
+  finaleRecordsFields,
+  finaleScoresFields,
+} from "../models/fragments.graphql"
+import { finalePlayersEditable, finaleSongs } from "../models/queries.graphql"
+import { finaleRecordWithScores, deleteFinalePlayer } from "./Player.graphql"
 
 import layoutClasses from "../../common/components/PlayerLayout.module.css"
 import classes from "./Player.module.css"
 
-const finaleRecordWithScoresDocument = graphql(
-  `
-    query finaleRecordWithScores($nickname: String!) {
-      finale_players(where: { nickname: { _eq: $nickname } }) {
-        id
-        updated_at
-        private
-        finale_record {
-          ...finaleRecordsFields
-        }
-        finale_scores {
-          ...finaleScoresFields
-        }
-      }
-    }
-  `,
-  [finaleRecordsFields, finaleScoresFields],
-)
-
-const deleteFinalePlayerDocument = graphql(`
-  mutation deleteFinalePlayer($pk: Int!) {
-    delete_finale_players_by_pk(id: $pk) {
-      id
-    }
-  }
-`)
 const groupKeyOptions = {
   category: "分類",
   version: "版本",
@@ -83,19 +58,19 @@ const groupKeyOptions = {
 const Player = ({ params }: { params: Params }) => {
   const { user, pending } = useUser()
   const [editableResult] = useQuery({
-    query: finalePlayersEditableDocument,
+    query: finalePlayersEditable,
     variables: { userId: user?.uid ?? "", nickname: params.nickname ?? "" },
     pause: user == null,
   })
   // Private score tables are visible to their owner only, so wait for the
   // sign-in state before asking.
   const [recordResult] = useQuery({
-    query: finaleRecordWithScoresDocument,
+    query: finaleRecordWithScores,
     variables: { nickname: params.nickname ?? "" },
     pause: pending,
   })
-  const [songsResult] = useQuery({ query: finaleSongsDocument })
-  const [, deletePlayer] = useMutation(deleteFinalePlayerDocument)
+  const [songsResult] = useQuery({ query: finaleSongs })
+  const [, deletePlayer] = useMutation(deleteFinalePlayer)
 
   const flattedEntries = useMemo(
     () => flatSongsResult(songsResult.data),

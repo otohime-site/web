@@ -1,0 +1,13 @@
+query dxIntlRatingTargetStats($rating_target: Int!) {
+  dx_intl_rating_target_stats(
+    where: { rating_target: { _eq: $rating_target } }
+    order_by: { count: desc }
+  ) {
+    song_id
+    current_version
+    deluxe
+    difficulty
+    count
+    average_score
+  }
+}

@@ -1,0 +1,23 @@
+query dxIntlScoresHistogram($songId: String!) {
+  dx_intl_scores_histogram(
+    where: { song_id: { _eq: $songId } }
+    order_by: [{ deluxe: asc }, { difficulty: asc }, { score_bucket: asc }]
+  ) {
+    deluxe
+    difficulty
+    score_bucket
+    count
+  }
+}
+
+query dxIntlScorePerRatingGroup($songId: String!) {
+  dx_intl_score_per_rating_group(
+    where: { song_id: { _eq: $songId } }
+    order_by: [{ deluxe: asc }, { difficulty: asc }, { rating_target: asc }]
+  ) {
+    deluxe
+    difficulty
+    rating_target
+    average_score
+  }
+}

@@ -6,9 +6,9 @@ import {
   gradeNames,
   legacyCourseRankNames,
 } from "../../dx_intl/models/constants"
-import { dxIntlPlayersFields } from "../../dx_intl/models/fragments"
+import { dxIntlPlayersFields } from "../../dx_intl/models/fragments.graphql"
 import { classNames } from "../../finale/models/constants"
-import { finalePlayersFields } from "../../finale/models/fragments"
+import { finalePlayersFields } from "../../finale/models/fragments.graphql"
 import { ResultOf } from "../../graphql"
 import { formatRelative } from "../utils/datetime"
 

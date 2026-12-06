@@ -11,7 +11,7 @@
     "build": "tsc -b --runExternalCode && vite build -c vite.config.go.ts && vite build",
     "preview": "vite preview",
     "lint": "TSRS_LINT_RUN_EXTERNAL_CODE=1 oxlint",
-    "graphql:generate": "gql-tada generate output",
+    "graphql:schema": "gql-tada generate schema http://localhost:8580/v1/graphql --header \"X-Hasura-Admin-Secret: development-hasura-secret\" --output ./schema.graphql",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "vitest",
@@ -44,7 +44,7 @@
     "wouter": "^3.13.0"
   },
   "devDependencies": {
-    "@0no-co/graphqlsp": "^1.18.0",
+    "@gql.tada/content-mapper": "0.1.0",
     "@iconify-json/grommet-icons": "^1.2.4",
     "@iconify-json/mdi": "^1.2.3",
     "@svgr/core": "^8.1.0",

@@ -1,0 +1,11 @@
+# import dxIntlPlayersFields from "../models/fragments.graphql"
+# import finalePlayersFields from "../../finale/models/fragments.graphql"
+
+query playersForUser($userId: String!) {
+  dx_intl_players(where: { user_id: { _eq: $userId } }) {
+    ...dxIntlPlayersFields
+  }
+  finale_players(where: { user_id: { _eq: $userId } }) {
+    ...finalePlayersFields
+  }
+}

@@ -1,0 +1,20 @@
+# import dxIntlScoresFields from "../models/fragments.graphql"
+
+query dxIntlScores($nickname: String!) {
+  dx_intl_players(where: { nickname: { _eq: $nickname } }) {
+    dx_intl_scores {
+      ...dxIntlScoresFields
+    }
+  }
+}
+
+query dxIntlPlayerScorePerRatingGroup($ratingTarget: Int!) {
+  dx_intl_score_per_rating_group(
+    where: { rating_target: { _eq: $ratingTarget } }
+  ) {
+    song_id
+    deluxe
+    difficulty
+    average_score
+  }
+}

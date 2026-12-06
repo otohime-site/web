@@ -19,10 +19,11 @@ import { Alert } from "../../common/components/ui/Alert"
 import { useUser } from "../../common/contexts"
 import NotFound from "../../common/pages/NotFound"
 import { formatDateTime, formatRelative } from "../../common/utils/datetime"
-import { graphql, readFragment } from "../../graphql"
+import { readFragment } from "../../graphql"
 import Record from "../components/Record"
-import { dxIntlRecordsFields } from "../models/fragments"
-import { dxIntlPlayersEditableDocument } from "../models/queries"
+import { dxIntlRecordsFields } from "../models/fragments.graphql"
+import { dxIntlPlayersEditable } from "../models/queries.graphql"
+import { dxIntlRecord } from "./Player.graphql"
 import PlayerForm from "./PlayerForm"
 import PlayerScores from "./PlayerScores"
 
@@ -37,22 +38,6 @@ const playerTabRoutes = {
 } as const
 type PlayerTab = keyof typeof playerTabRoutes
 
-// Keep the lightweight record query in the shared player layout. PlayerScores
-// owns the heavier song/score queries and aggregation.
-const dxIntlRecordDocument = graphql(
-  `
-    query dxIntlRecord($nickname: String!) {
-      dx_intl_players(where: { nickname: { _eq: $nickname } }) {
-        updated_at
-        private
-        dx_intl_record {
-          ...dxIntlRecordsFields
-        }
-      }
-    }
-  `,
-  [dxIntlRecordsFields],
-)
 const Player = ({ params }: { params: Params }) => {
   const { user, pending } = useUser()
   const nickname = params.nickname ?? ""
@@ -67,7 +52,7 @@ const Player = ({ params }: { params: Params }) => {
   // This layout owns metadata for both the scores and nested history pages.
   const isHistoryPage = activeTab === "history"
   const [editableResult] = useQuery({
-    query: dxIntlPlayersEditableDocument,
+    query: dxIntlPlayersEditable,
     variables: { userId: user?.uid ?? "", nickname },
     pause: user == null,
   })
@@ -75,7 +60,7 @@ const Player = ({ params }: { params: Params }) => {
   // tables are visible to their owner only), so it waits for the sign-in
   // state instead of answering "not found" to an owner still being resolved.
   const [recordResult] = useQuery({
-    query: dxIntlRecordDocument,
+    query: dxIntlRecord,
     variables: { nickname },
     pause: pending,
   })

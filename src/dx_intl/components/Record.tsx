@@ -2,7 +2,7 @@ import clsx from "clsx"
 import { useLayoutEffect, useRef } from "react"
 
 import { ResultOf } from "../../graphql"
-import { dxIntlRecordsFields } from "../models/fragments"
+import { dxIntlRecordsFields } from "../models/fragments.graphql"
 import Grade from "./Grade"
 import { ClassRank, CourseRank } from "./Ranks"
 import Rating from "./Rating"

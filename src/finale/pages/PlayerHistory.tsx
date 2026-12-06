@@ -14,7 +14,7 @@ import { ScrollableSegmentGroupRoot } from "../../common/components/ui/Scrollabl
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { useUser } from "../../common/contexts"
 import { formatDateTime } from "../../common/utils/datetime"
-import { ResultOf, graphql, readFragment } from "../../graphql"
+import { ResultOf, readFragment } from "../../graphql"
 import { ComboFlag, SyncFlag } from "../components/Flags"
 import { flatSongsResult, getChartHash } from "../models/aggregation"
 import {
@@ -27,71 +27,16 @@ import {
 import {
   finaleRecordsWithHistoryFields,
   finaleScoresWithHistoryFields,
-} from "../models/fragments"
-import { finaleSongsDocument } from "../models/queries"
+} from "../models/fragments.graphql"
+import { finaleSongs } from "../models/queries.graphql"
+import {
+  finalePlayersTimelines,
+  finalePlayerRatingGraph,
+  finalePlayerWithTimeline,
+} from "./PlayerHistory.graphql"
 
 import tableClasses from "../components/PlayerScoreTable.module.css"
 import classes from "./PlayerHistory.module.css"
-
-const finalePlayersTimelinesDocument = graphql(`
-  query finalePlayersTimelines($nickname: String!) {
-    finale_players_timelines(where: { nickname: { _eq: $nickname } }) {
-      timelines
-    }
-  }
-`)
-
-const finalePlayerRatingGraphDocument = graphql(`
-  query finalePlayerRatingGraph($nickname: String!) {
-    finale_records_with_history(
-      where: { finale_player: { nickname: { _eq: $nickname } } }
-      order_by: { start: asc }
-    ) {
-      start
-      rating
-    }
-  }
-`)
-
-const finalePlayerWithTimelineDocument = graphql(
-  `
-    query finalePlayerWithTimeline($nickname: String!, $time: timestamptz!) {
-      beforeRecord: finale_records_with_history(
-        where: {
-          finale_player: { nickname: { _eq: $nickname } }
-          end: { _eq: $time }
-        }
-      ) {
-        ...finaleRecordsWithHistoryFields
-      }
-      afterRecord: finale_records_with_history(
-        where: {
-          finale_player: { nickname: { _eq: $nickname } }
-          start: { _eq: $time }
-        }
-      ) {
-        ...finaleRecordsWithHistoryFields
-      }
-      beforeScores: finale_scores_with_history(
-        where: {
-          finale_player: { nickname: { _eq: $nickname } }
-          end: { _eq: $time }
-        }
-      ) {
-        ...finaleScoresWithHistoryFields
-      }
-      afterScores: finale_scores_with_history(
-        where: {
-          finale_player: { nickname: { _eq: $nickname } }
-          start: { _eq: $time }
-        }
-      ) {
-        ...finaleScoresWithHistoryFields
-      }
-    }
-  `,
-  [finaleRecordsWithHistoryFields, finaleScoresWithHistoryFields],
-)
 
 interface HistoryEntry {
   score: number
@@ -131,21 +76,21 @@ const PlayerHistory = ({ params }: { params: Params }) => {
   // visible to their owner, so the player queries wait for it here.
   const { pending } = useUser()
   const [songsResult] = useQuery({
-    query: finaleSongsDocument,
+    query: finaleSongs,
     pause: params.hash === null,
   })
   const [timelinesResult] = useQuery({
-    query: finalePlayersTimelinesDocument,
+    query: finalePlayersTimelines,
     variables: { nickname: params.nickname ?? "" },
     pause: pending,
   })
   const [ratingGraphResult] = useQuery({
-    query: finalePlayerRatingGraphDocument,
+    query: finalePlayerRatingGraph,
     variables: { nickname: params.nickname ?? "" },
     pause: pending,
   })
   const [timelineResult] = useQuery({
-    query: finalePlayerWithTimelineDocument,
+    query: finalePlayerWithTimeline,
     variables: {
       nickname: params.nickname ?? "",
       time: hashToDateString(params.hash ?? ""),
@@ -272,7 +217,7 @@ const PlayerHistory = ({ params }: { params: Params }) => {
   }
 
   const showTimelineResult = (
-    data: ResultOf<typeof finalePlayerWithTimelineDocument>,
+    data: ResultOf<typeof finalePlayerWithTimeline>,
   ): React.ReactNode => (
     <table className={clsx(classes.table)}>
       <colgroup>

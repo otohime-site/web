@@ -8,40 +8,15 @@ import { ObservablePlot } from "../../common/components/ObservablePlot"
 import { PageMeta } from "../../common/components/PageMeta"
 import { QueryResult } from "../../common/components/QueryResult"
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
-import { graphql } from "../../graphql"
 import { flatSongsResult, getCoverUrl } from "../models/aggregation"
 import { difficulties } from "../models/constants"
-import { dxIntlSongsDocument } from "../models/queries"
+import { dxIntlSongs } from "../models/queries.graphql"
+import {
+  dxIntlScoresHistogram,
+  dxIntlScorePerRatingGroup,
+} from "./StatsSong.graphql"
 
 import classes from "./StatsSong.module.css"
-
-const dxIntlScoresHistogramDocument = graphql(`
-  query dxIntlScoresHistogram($songId: String!) {
-    dx_intl_scores_histogram(
-      where: { song_id: { _eq: $songId } }
-      order_by: [{ deluxe: asc }, { difficulty: asc }, { score_bucket: asc }]
-    ) {
-      deluxe
-      difficulty
-      score_bucket
-      count
-    }
-  }
-`)
-
-const dxIntlScorePerRatingGroupDocument = graphql(`
-  query dxIntlScorePerRatingGroup($songId: String!) {
-    dx_intl_score_per_rating_group(
-      where: { song_id: { _eq: $songId } }
-      order_by: [{ deluxe: asc }, { difficulty: asc }, { rating_target: asc }]
-    ) {
-      deluxe
-      difficulty
-      rating_target
-      average_score
-    }
-  }
-`)
 
 const difficultyColors = ["#43a047", "#f9a825", "#e53935", "#8e24aa", "#b388ff"]
 
@@ -52,7 +27,7 @@ const StatsSong = ({ params }: { params: Params }) => {
   const { variant } = params
   const deluxe = variant === "dx"
   const [songsResult] = useQuery({
-    query: dxIntlSongsDocument,
+    query: dxIntlSongs,
   })
   const songEntries = flatSongsResult(songsResult.data).filter((entry) =>
     entry.song_id.startsWith(songId),
@@ -61,12 +36,12 @@ const StatsSong = ({ params }: { params: Params }) => {
     song.id.startsWith(songId),
   )[0]
   const [histogramResult] = useQuery({
-    query: dxIntlScoresHistogramDocument,
+    query: dxIntlScoresHistogram,
     variables: { songId: song?.id ?? "" },
     pause: song == null,
   })
   const [ratingGroupResult] = useQuery({
-    query: dxIntlScorePerRatingGroupDocument,
+    query: dxIntlScorePerRatingGroup,
     variables: { songId: song?.id ?? "" },
     pause: song == null,
   })

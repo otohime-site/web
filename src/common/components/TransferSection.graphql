@@ -1,0 +1,6 @@
+mutation tokenTransfer($token: String!) {
+  tokenTransfer(token: $token) {
+    finale_players_count
+    dx_intl_players_count
+  }
+}

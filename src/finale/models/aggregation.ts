@@ -1,6 +1,6 @@
 import { ResultOf } from "../../graphql"
 import { categories, versions } from "./constants"
-import { finaleSongsDocument } from "./queries"
+import { finaleSongs } from "./queries.graphql"
 
 export const getChartHash = (instance: {
   // As we cannot restrict null in history tables
@@ -8,7 +8,7 @@ export const getChartHash = (instance: {
   difficulty: number
 }): string => `${instance.song_id}_${instance.difficulty ?? "-1"}`
 
-export const flatSongsResult = (data?: ResultOf<typeof finaleSongsDocument>) =>
+export const flatSongsResult = (data?: ResultOf<typeof finaleSongs>) =>
   (data?.finale_songs ?? []).flatMap((song) =>
     song.finale_charts.map((chart) => ({
       hash: getChartHash({

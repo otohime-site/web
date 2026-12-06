@@ -29,7 +29,7 @@ import { Alert } from "../../common/components/ui/Alert"
 import { SelectContainer } from "../../common/components/ui/SelectContainer"
 import { Switch } from "../../common/components/ui/Switch"
 import { useTable } from "../../common/utils/table"
-import { graphql, readFragment } from "../../graphql"
+import { readFragment } from "../../graphql"
 import AdvancedFilter from "../components/AdvancedFilter"
 import { ComboFlag, DxStarFlag, SyncFlag } from "../components/Flags"
 import Folders, { DifficultyFolders } from "../components/Folders"
@@ -84,8 +84,12 @@ import {
   matchesSongSearch,
   valueOptions,
 } from "../models/filter"
-import { dxIntlScoresFields } from "../models/fragments"
-import { dxIntlSongsDocument } from "../models/queries"
+import { dxIntlScoresFields } from "../models/fragments.graphql"
+import { dxIntlSongs } from "../models/queries.graphql"
+import {
+  dxIntlScores,
+  dxIntlPlayerScorePerRatingGroup,
+} from "./PlayerScores.graphql"
 
 import layoutClasses from "../../common/components/PlayerLayout.module.css"
 import playerClasses from "./Player.module.css"
@@ -126,32 +130,6 @@ const ratingGroupOrderings: readonly Ordering[] = [
   "rating_group_average",
   "rating_group_difference",
 ]
-
-const dxIntlScoresDocument = graphql(
-  `
-    query dxIntlScores($nickname: String!) {
-      dx_intl_players(where: { nickname: { _eq: $nickname } }) {
-        dx_intl_scores {
-          ...dxIntlScoresFields
-        }
-      }
-    }
-  `,
-  [dxIntlScoresFields],
-)
-
-const dxIntlScorePerRatingGroupDocument = graphql(`
-  query dxIntlPlayerScorePerRatingGroup($ratingTarget: Int!) {
-    dx_intl_score_per_rating_group(
-      where: { rating_target: { _eq: $ratingTarget } }
-    ) {
-      song_id
-      deluxe
-      difficulty
-      average_score
-    }
-  }
-`)
 
 const DEFAULT_FOLDER: FolderQuery = "rating-new"
 const DEFAULT_FOLDER_DIFFICULTY = difficulties.indexOf("Master")
@@ -483,17 +461,17 @@ const PlayerScores = memo(function PlayerScores({
   ratingImage,
 }: PlayerScoresProps) {
   const [scoresResult] = useQuery({
-    query: dxIntlScoresDocument,
+    query: dxIntlScores,
     variables: { nickname },
   })
-  const [songsResult] = useQuery({ query: dxIntlSongsDocument })
+  const [songsResult] = useQuery({ query: dxIntlSongs })
   const ratingGroupTarget = getClosestRatingTarget(rating)
   const orderingCollection = useMemo(
     () => getOrderingCollection(ratingLegacy ? undefined : ratingGroupTarget),
     [ratingGroupTarget, ratingLegacy],
   )
   const [ratingGroupResult] = useQuery({
-    query: dxIntlScorePerRatingGroupDocument,
+    query: dxIntlPlayerScorePerRatingGroup,
     variables: { ratingTarget: ratingGroupTarget },
     pause: ratingLegacy,
   })

@@ -12,7 +12,7 @@ import {
   versionTitles,
   versions,
 } from "./constants"
-import { dxIntlSongsDocument } from "./queries"
+import { dxIntlSongs } from "./queries.graphql"
 
 export const getChartHash = (instance: {
   // As we cannot restrict null in history tables
@@ -142,7 +142,7 @@ export const getRating = (
     : 0
 }
 
-export const flatSongsResult = (data?: ResultOf<typeof dxIntlSongsDocument>) =>
+export const flatSongsResult = (data?: ResultOf<typeof dxIntlSongs>) =>
   (data?.dx_intl_songs ?? []).flatMap((song) =>
     song.dx_intl_variants.flatMap((variant) =>
       variant.dx_intl_charts.map((chart) => ({

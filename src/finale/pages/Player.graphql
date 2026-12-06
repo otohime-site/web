@@ -1,0 +1,21 @@
+# import finaleRecordsFields, finaleScoresFields from "../models/fragments.graphql"
+
+query finaleRecordWithScores($nickname: String!) {
+  finale_players(where: { nickname: { _eq: $nickname } }) {
+    id
+    updated_at
+    private
+    finale_record {
+      ...finaleRecordsFields
+    }
+    finale_scores {
+      ...finaleScoresFields
+    }
+  }
+}
+
+mutation deleteFinalePlayer($pk: Int!) {
+  delete_finale_players_by_pk(id: $pk) {
+    id
+  }
+}

@@ -3,7 +3,7 @@ import IconPublic from "~icons/mdi/public"
 
 import { formatDate } from "../../common/utils/datetime"
 import { ResultOf } from "../../graphql"
-import { finaleRecordsFields } from "../models/fragments"
+import { finaleRecordsFields } from "../models/fragments.graphql"
 import Class from "./Class"
 import Rating from "./Rating"
 

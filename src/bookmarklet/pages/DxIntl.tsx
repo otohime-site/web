@@ -13,61 +13,14 @@ import { useClient, useQuery } from "urql"
 import PlayerItem from "../../common/components/PlayerItem"
 import { QueryResult } from "../../common/components/QueryResult"
 import { Alert } from "../../common/components/ui/Alert"
-import { dxIntlPlayersFields } from "../../dx_intl/models/fragments"
-import { graphql, readFragment } from "../../graphql"
+import { dxIntlPlayersFields } from "../../dx_intl/models/fragments.graphql"
+import { readFragment } from "../../graphql"
 import host from "../../host"
+import { dxIntlPlayers, InsertDxIntlRecordWithScores } from "./DxIntl.graphql"
 
 import classes from "./DxIntl.module.css"
 
 const DIFFICULTIES = [0, 1, 2, 3, 4]
-
-// Needed as bookmarklet will not know user ID
-const dxIntlPlayersDocument = graphql(
-  `
-    query dxIntlPlayers {
-      dx_intl_players {
-        ...dxIntlPlayersFields
-      }
-    }
-  `,
-  [dxIntlPlayersFields],
-)
-
-const insertDxIntlRecordWithScoresDocument = graphql(`
-  mutation InsertDxIntlRecordWithScores(
-    $record: dx_intl_records_insert_input!
-    $scores: [dx_intl_scores_insert_input!]!
-  ) {
-    insert_dx_intl_records_one(
-      object: $record
-      on_conflict: {
-        constraint: dx_intl_records_player_id_key
-        update_columns: [
-          card_name
-          title
-          trophy
-          rating
-          rating_legacy
-          max_rating
-          grade
-          course_rank
-          class_rank
-        ]
-      }
-    ) {
-      __typename
-    }
-    insert_dx_intl_scores(
-      objects: $scores
-      on_conflict: {
-        constraint: dx_intl_scores_player_id_song_id_deluxe_difficulty_key
-        update_columns: [score, combo_flag, sync_flag, dx_score, max_dx_score]
-      }
-    ) {
-      affected_rows
-    }
-  }
-`)
 
 const fetchNetPlayer = async () => {
   const resp = await window.parent.fetch(`/maimai-mobile/home/`)
@@ -96,7 +49,7 @@ const Book = () => {
     string[] | undefined
   >()
   const client = useClient()
-  const [dxIntlPlayersResult] = useQuery({ query: dxIntlPlayersDocument })
+  const [dxIntlPlayersResult] = useQuery({ query: dxIntlPlayers })
   const players = readFragment(
     dxIntlPlayersFields,
     dxIntlPlayersResult.data?.dx_intl_players ?? [],
@@ -180,7 +133,7 @@ const Book = () => {
     )
 
     const mutation = await client
-      .mutation(insertDxIntlRecordWithScoresDocument, {
+      .mutation(InsertDxIntlRecordWithScores, {
         record: {
           player_id: selectedPlayerId,
           max_rating: -1,

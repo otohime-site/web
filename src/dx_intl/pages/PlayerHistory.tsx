@@ -10,7 +10,7 @@ import { Alert } from "../../common/components/ui/Alert"
 import { ScrollableSegmentGroupRoot } from "../../common/components/ui/ScrollableSegmentGroupRoot"
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { formatDateTime } from "../../common/utils/datetime"
-import { ResultOf, graphql, readFragment } from "../../graphql"
+import { ResultOf, readFragment } from "../../graphql"
 import { ComboFlag, SyncFlag } from "../components/Flags"
 import Variant from "../components/Variant"
 import {
@@ -29,72 +29,17 @@ import {
 import {
   dxIntlRecordsWithHistoryFields,
   dxIntlScoresWithHistoryFields,
-} from "../models/fragments"
-import { dxIntlSongsDocument } from "../models/queries"
+} from "../models/fragments.graphql"
+import { dxIntlSongs } from "../models/queries.graphql"
 import { getDifficultyClassName } from "../utils/styling"
+import {
+  dxIntlPlayersTimelines,
+  dxIntlPlayerRatingGraph,
+  dxIntlPlayerWithTimeline,
+} from "./PlayerHistory.graphql"
 
 import tableClasses from "../components/PlayerScoreTable.module.css"
 import classes from "./PlayerHistory.module.css"
-
-const dxIntlPlayersTimelinesDocument = graphql(`
-  query dxIntlPlayersTimelines($nickname: String!) {
-    dx_intl_players_timelines(where: { nickname: { _eq: $nickname } }) {
-      timelines
-    }
-  }
-`)
-
-const dxIntlPlayerRatingGraphDocument = graphql(`
-  query dxIntlPlayerRatingGraph($nickname: String!) {
-    dx_intl_records_with_history(
-      where: { dx_intl_player: { nickname: { _eq: $nickname } } }
-      order_by: { start: asc }
-    ) {
-      start
-      rating
-    }
-  }
-`)
-
-const dxIntlPlayerWithTimelineDocument = graphql(
-  `
-    query dxIntlPlayerWithTimeline($nickname: String!, $time: timestamptz!) {
-      beforeRecord: dx_intl_records_with_history(
-        where: {
-          dx_intl_player: { nickname: { _eq: $nickname } }
-          end: { _eq: $time }
-        }
-      ) {
-        ...dxIntlRecordsWithHistoryFields
-      }
-      afterRecord: dx_intl_records_with_history(
-        where: {
-          dx_intl_player: { nickname: { _eq: $nickname } }
-          start: { _eq: $time }
-        }
-      ) {
-        ...dxIntlRecordsWithHistoryFields
-      }
-      beforeScores: dx_intl_scores_with_history(
-        where: {
-          dx_intl_player: { nickname: { _eq: $nickname } }
-          end: { _eq: $time }
-        }
-      ) {
-        ...dxIntlScoresWithHistoryFields
-      }
-      afterScores: dx_intl_scores_with_history(
-        where: {
-          dx_intl_player: { nickname: { _eq: $nickname } }
-          start: { _eq: $time }
-        }
-      ) {
-        ...dxIntlScoresWithHistoryFields
-      }
-    }
-  `,
-  [dxIntlRecordsWithHistoryFields, dxIntlScoresWithHistoryFields],
-)
 
 interface HistoryEntry {
   score: number
@@ -228,19 +173,19 @@ const hashToDateString = (hash: string): string => {
 
 const PlayerHistory = ({ params }: { params: Params }) => {
   const [songsResult] = useQuery({
-    query: dxIntlSongsDocument,
+    query: dxIntlSongs,
     pause: params.hash === null,
   })
   const [timelinesResult] = useQuery({
-    query: dxIntlPlayersTimelinesDocument,
+    query: dxIntlPlayersTimelines,
     variables: { nickname: params.nickname ?? "" },
   })
   const [ratingGraphResult] = useQuery({
-    query: dxIntlPlayerRatingGraphDocument,
+    query: dxIntlPlayerRatingGraph,
     variables: { nickname: params.nickname ?? "" },
   })
   const [timelineResult] = useQuery({
-    query: dxIntlPlayerWithTimelineDocument,
+    query: dxIntlPlayerWithTimeline,
     variables: {
       nickname: params.nickname ?? "",
       time: hashToDateString(params.hash ?? ""),
@@ -390,7 +335,7 @@ const PlayerHistory = ({ params }: { params: Params }) => {
   }
 
   const showTimelineResult = (
-    data: ResultOf<typeof dxIntlPlayerWithTimelineDocument>,
+    data: ResultOf<typeof dxIntlPlayerWithTimeline>,
   ): React.ReactNode => {
     const recordChanges = getRecordChanges(
       readFragment(dxIntlRecordsWithHistoryFields, data.beforeRecord[0]),

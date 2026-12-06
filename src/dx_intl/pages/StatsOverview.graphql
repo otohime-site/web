@@ -1,0 +1,6 @@
+query dxIntlNewRatingStats {
+  dx_intl_new_rating_stats {
+    range
+    count
+  }
+}
