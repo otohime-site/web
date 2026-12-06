@@ -8,7 +8,8 @@
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "start": "vite",
-    "build": "tsc -b --runExternalCode && vite build -c vite.config.go.ts && vite build",
+    "build": "pnpm typecheck && vite build -c vite.config.go.ts && vite build",
+    "typecheck": "tsc -b --runExternalCode",
     "preview": "vite preview",
     "lint": "TSRS_LINT_RUN_EXTERNAL_CODE=1 oxlint",
     "graphql:schema": "node scripts/generate-schema.ts",
