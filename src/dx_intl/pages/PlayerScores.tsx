@@ -558,7 +558,7 @@ const PlayerScores = memo(function PlayerScores({
           dx_score: score?.dx_score ?? undefined,
           max_dx_score: score?.max_dx_score ?? undefined,
         }),
-        updated_at: score?.start,
+        updated_at: score?.updated_at ?? undefined,
         rating_group_average: ratingGroupAverage,
         rating_group_difference:
           score?.score != null && ratingGroupAverage != null
