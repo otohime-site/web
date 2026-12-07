@@ -42,6 +42,7 @@ export const dxIntlScoresFields = graphql(`
     dx_score
     max_dx_score
     start
+    updated_at
   }
 `)
 
