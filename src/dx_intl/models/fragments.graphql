@@ -35,6 +35,7 @@ fragment dxIntlScoresFields on dx_intl_scores {
   dx_score
   max_dx_score
   start
+  updated_at
 }
 
 fragment dxIntlRecordsWithHistoryFields on dx_intl_records_with_history {

@@ -536,7 +536,7 @@ const PlayerScores = memo(function PlayerScores({
           dx_score: score?.dx_score ?? undefined,
           max_dx_score: score?.max_dx_score ?? undefined,
         }),
-        updated_at: score?.start,
+        updated_at: score?.updated_at ?? undefined,
         rating_group_average: ratingGroupAverage,
         rating_group_difference:
           score?.score != null && ratingGroupAverage != null
@@ -754,6 +754,31 @@ const PlayerScores = memo(function PlayerScores({
     filter.rating_latest == null
       ? filterTitle
       : `Rating 組成 (${filter.rating_latest ? "新曲" : "舊曲"})`
+  // Search stays scoped to the current folder; count the matching songs that
+  // the folder hides so the user can widen the search to every song.
+  const searchActive = songSearch.trim() !== ""
+  const hiddenSearchSongCount = useMemo(() => {
+    if (!searchActive || showAll) return 0
+    const shownSongs = new Set(table.entries.map((entry) => entry.song_id))
+    const hiddenSongs = new Set<string>()
+    for (const entry of allEntries) {
+      if (
+        (includeInactive || entry.active) &&
+        !shownSongs.has(entry.song_id) &&
+        matchesSongSearch(entry, songSearch)
+      ) {
+        hiddenSongs.add(entry.song_id)
+      }
+    }
+    return hiddenSongs.size
+  }, [
+    allEntries,
+    includeInactive,
+    searchActive,
+    showAll,
+    songSearch,
+    table.entries,
+  ])
   const statsUseAllSongs = showAll || allSongs
   const statsEntries = useMemo(
     () =>
@@ -1293,6 +1318,23 @@ const PlayerScores = memo(function PlayerScores({
           ) : null}
         </div>
         <div>
+          {hiddenSearchSongCount > 0 ? (
+            <section
+              aria-label="搜尋範圍提示"
+              className={classes["search-scope-notice"]}
+            >
+              <Alert severity="info">
+                <p>
+                  {table.entries.length === 0
+                    ? `「${filterTitle}」中找不到符合「${songSearch.trim()}」的譜面，全曲中有 ${hiddenSearchSongCount} 首符合。`
+                    : `「${filterTitle}」之外還有 ${hiddenSearchSongCount} 首符合「${songSearch.trim()}」的歌曲。`}
+                </p>
+                <button type="button" onClick={() => handleShowAllChange(true)}>
+                  <IconMagnify aria-hidden /> 在全曲中搜尋
+                </button>
+              </Alert>
+            </section>
+          ) : null}
           <PlayerScoreTable
             table={table.entries}
             showCover={showCover}

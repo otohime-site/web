@@ -1221,6 +1221,11 @@ type dx_intl_scores {
   song_id: String!
   start: timestamptz!
   sync_flag: dx_intl_sync_flag!
+
+  """
+  A computed field, executes function "dx_intl_scores_updated_at"
+  """
+  updated_at: timestamptz
 }
 
 """
@@ -1271,6 +1276,7 @@ input dx_intl_scores_bool_exp {
   song_id: String_comparison_exp
   start: timestamptz_comparison_exp
   sync_flag: dx_intl_sync_flag_comparison_exp
+  updated_at: timestamptz_comparison_exp
 }
 
 """
@@ -1394,6 +1400,7 @@ input dx_intl_scores_order_by {
   song_id: order_by
   start: order_by
   sync_flag: order_by
+  updated_at: order_by
 }
 
 """
@@ -1646,6 +1653,11 @@ type dx_intl_scores_with_history {
   song_id: String
   start: timestamptz
   sync_flag: dx_intl_sync_flag
+
+  """
+  A computed field, executes function "dx_intl_scores_with_history_updated_at"
+  """
+  updated_at: timestamptz
 }
 
 """
@@ -1668,6 +1680,7 @@ input dx_intl_scores_with_history_bool_exp {
   song_id: String_comparison_exp
   start: timestamptz_comparison_exp
   sync_flag: dx_intl_sync_flag_comparison_exp
+  updated_at: timestamptz_comparison_exp
 }
 
 """
@@ -1687,6 +1700,7 @@ input dx_intl_scores_with_history_order_by {
   song_id: order_by
   start: order_by
   sync_flag: order_by
+  updated_at: order_by
 }
 
 """
