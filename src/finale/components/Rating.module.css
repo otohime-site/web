@@ -8,67 +8,69 @@
   gap: 0.5rem;
   font-size: 1.2rem;
   border-radius: var(--radius-2);
-  border: 1px solid var(--stone-7);
+  border: 1px solid var(--c-border);
   padding: 0 var(--size-2);
   & span {
     font-size: 0.9rem;
   }
   &.normal {
-    background: white;
-    border-color: var(--stone-7);
-    color: var(--stone-11);
+    background: var(--c-control-bg);
+    border-color: var(--c-border);
+    color: var(--c-text-muted);
   }
   &.blue {
-    background-color: var(--blue-1);
-    border-color: var(--blue-7);
-    color: var(--blue-11);
+    background-color: var(--rx-blue-3);
+    border-color: var(--rx-blue-7);
+    color: var(--rx-blue-11);
   }
   &.green {
-    background-color: var(--green-1);
-    border-color: var(--green-7);
-    color: var(--green-11);
+    background-color: var(--rx-green-3);
+    border-color: var(--rx-green-7);
+    color: var(--rx-green-11);
   }
   &.orange {
-    background-color: var(--orange-1);
-    border-color: var(--orange-7);
-    color: var(--orange-11);
+    background-color: var(--rx-orange-3);
+    border-color: var(--rx-orange-7);
+    color: var(--rx-orange-11);
   }
   &.red {
-    background-color: var(--red-1);
-    border-color: var(--red-7);
-    color: var(--red-11);
+    background-color: var(--rx-red-3);
+    border-color: var(--rx-red-7);
+    color: var(--rx-red-11);
   }
   &.purple {
-    background-color: var(--purple-1);
-    border-color: var(--purple-7);
-    color: var(--purple-11);
+    background-color: var(--rx-purple-3);
+    border-color: var(--rx-purple-7);
+    color: var(--rx-purple-11);
   }
+  /* Metal and rainbow plates copy the game's artwork: fixed colors, the
+     same in both themes. */
   &.bronze {
     background: linear-gradient(90deg, #aa6666 0%, #ffcc99 50%, #aa6666 100%);
-    border-color: var(--choco-7);
-    color: var(--choco-11);
+    border-color: #bd5f1b;
+    color: #572f12;
   }
 
   &.silver {
     background: linear-gradient(90deg, #669999 0%, #cceeff 50%, #669999 100%);
-    border-color: var(--cyan-7);
-    color: var(--cyan-11);
+    border-color: #1098ad;
+    color: #074652;
   }
   &.gold {
     background: linear-gradient(90deg, #ffbb00 0%, #ffee99 50%, #ffbb00 100%);
-    border-color: var(--yellow-7);
-    color: var(--yellow-11);
+    border-color: #f59f00;
+    color: #804200;
   }
   &.rainbow {
     background: linear-gradient(
       90deg,
-      var(--red-8) 0%,
-      var(--yellow-8) 25%,
-      var(--green-8) 50%,
-      var(--blue-8) 75%,
-      var(--red-8) 100%
+      #e03131 0%,
+      #f08c00 25%,
+      #2f9e44 50%,
+      #1971c2 75%,
+      #e03131 100%
     );
-    border-color: var(--yellow-7);
-    color: var(--yellow-0);
+    border-color: #f59f00;
+    color: #fff9db;
   }
 }

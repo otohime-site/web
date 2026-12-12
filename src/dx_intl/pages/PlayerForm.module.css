@@ -41,7 +41,7 @@
   }
 
   & [data-part="error-text"] {
-    color: var(--red-8);
+    color: var(--rx-red-11);
     font-size: var(--font-size-0);
   }
 }

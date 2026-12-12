@@ -1,6 +1,6 @@
 .popover {
   padding: var(--size-5);
-  border: 1px solid var(--stone-5);
+  border: 1px solid var(--c-border);
   border-radius: var(--radius-2);
   background: var(--surface-1);
 }

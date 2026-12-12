@@ -62,7 +62,7 @@
     flex: 1;
   }
   & [data-part="item"][data-state="checked"] {
-    --border-color: var(--otohime-6);
+    --border-color: var(--c-accent);
   }
 }
 

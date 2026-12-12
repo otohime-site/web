@@ -43,7 +43,7 @@
   }
 
   &.active {
-    border-left-color: var(--otohime-7);
+    border-left-color: var(--c-accent);
     background: var(--surface-2);
     color: var(--text-1);
     font-weight: var(--font-weight-6);
@@ -94,7 +94,7 @@
   }
 
   &:hover strong {
-    color: var(--otohime-8);
+    color: var(--c-accent-text);
   }
 }
 
@@ -311,15 +311,5 @@
 @media (max-width: 720px) {
   .record-change {
     grid-template-columns: minmax(4.5rem, 0.3fr) minmax(0, 1fr);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .timeline-link.active {
-    border-left-color: var(--otohime-4);
-  }
-
-  .song-summary:hover strong {
-    color: var(--otohime-3);
   }
 }

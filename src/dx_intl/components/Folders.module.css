@@ -60,9 +60,9 @@
 
   /* Selected item reads as a filled brand button (mirrors global .btn.primary). */
   [data-part="item"]:is([data-state="checked"], [data-state="on"]) {
-    border-color: var(--otohime-7);
-    background: var(--otohime-7);
-    color: #fff;
+    border-color: var(--c-accent);
+    background: var(--c-accent);
+    color: var(--c-accent-fg);
   }
 
   [data-scope="radio-group"][data-part="item-control"] {
@@ -92,8 +92,8 @@
   padding: 2px var(--size-1) 3px;
   border-radius: 0 0 calc(var(--radius-2) - var(--border-size-1))
     calc(var(--radius-2) - var(--border-size-1));
-  background: var(--otohime-0);
-  color: var(--otohime-9);
+  background: var(--c-accent-subtle);
+  color: var(--c-accent-text);
 }
 
 .versionTitle {
@@ -109,46 +109,61 @@
 }
 
 .group [data-part="item"]:is([data-state="checked"], [data-state="on"]) .meta {
-  background: var(--otohime-8);
-  color: var(--otohime-0);
+  background: var(--c-accent-hover);
+  color: var(--c-accent-fg);
 }
 
 .difficulty-all {
-  --difficulty-color: var(--otohime-7);
+  --difficulty-text: var(--c-accent-text);
+  --difficulty-border: var(--c-accent-border);
+  --difficulty-solid: var(--c-accent);
 }
 
 .difficulty-0 {
-  --difficulty-color: var(--green-8);
+  --difficulty-text: var(--rx-green-11);
+  --difficulty-border: var(--rx-green-7);
+  --difficulty-solid: var(--rx-green-9);
 }
 
 .difficulty-1 {
-  --difficulty-color: var(--orange-8);
+  --difficulty-text: var(--rx-amber-11);
+  --difficulty-border: var(--rx-amber-7);
+  --difficulty-solid: var(--rx-amber-9);
+  --difficulty-fg: #21201c;
 }
 
 .difficulty-2 {
-  --difficulty-color: var(--red-8);
+  --difficulty-text: var(--rx-red-11);
+  --difficulty-border: var(--rx-red-7);
+  --difficulty-solid: var(--rx-red-9);
 }
 
 .difficulty-3 {
-  --difficulty-color: var(--violet-8);
+  --difficulty-text: var(--rx-violet-11);
+  --difficulty-border: var(--rx-violet-7);
+  --difficulty-solid: var(--rx-violet-9);
 }
 
 .difficulty-4 {
-  --difficulty-color: var(--purple-8);
+  --difficulty-text: var(--rx-purple-11);
+  --difficulty-border: var(--rx-purple-7);
+  --difficulty-solid: var(--rx-purple-9);
 }
 
+/* Radix steps: text 11, border 7, solid fill 9 with white text (amber,
+   whose step 9 is light, sets a dark --difficulty-fg). */
 .difficultyGroup [data-part="item"] {
-  border-color: color-mix(in oklab, var(--difficulty-color), transparent 50%);
-  color: var(--difficulty-color);
+  border-color: var(--difficulty-border);
+  color: var(--difficulty-text);
 
   &:hover {
-    background: color-mix(in oklab, var(--difficulty-color), transparent 90%);
+    background: color-mix(in oklab, var(--difficulty-solid), transparent 90%);
   }
 
   &:is([data-state="checked"], [data-state="on"]) {
-    border-color: var(--difficulty-color);
-    background: var(--difficulty-color);
-    color: #fff;
+    border-color: var(--difficulty-solid);
+    background: var(--difficulty-solid);
+    color: var(--difficulty-fg, #fff);
   }
 }
 
@@ -159,66 +174,5 @@
   }
   &[data-scope="toggle-group"] {
     grid-template-columns: repeat(auto-fit, minmax(5em, 1fr));
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .difficulty-all {
-    --difficulty-color: var(--otohime-4);
-  }
-
-  .difficulty-0 {
-    --difficulty-color: var(--green-5);
-  }
-
-  .difficulty-1 {
-    --difficulty-color: var(--orange-5);
-  }
-
-  .difficulty-2 {
-    --difficulty-color: var(--red-5);
-  }
-
-  .difficulty-3 {
-    --difficulty-color: var(--violet-5);
-  }
-
-  .difficulty-4 {
-    --difficulty-color: var(--purple-5);
-  }
-
-  .group [data-part="item"] {
-    border-color: var(--gray-7);
-    color: var(--gray-2);
-  }
-
-  .group [data-part="item"]:is([data-state="checked"], [data-state="on"]) {
-    border-color: var(--otohime-5);
-    background: var(--otohime-5);
-    color: var(--otohime-12);
-  }
-
-  .meta {
-    background: var(--otohime-12);
-    color: var(--otohime-3);
-  }
-
-  .group
-    [data-part="item"]:is([data-state="checked"], [data-state="on"])
-    .meta {
-    background: var(--otohime-11);
-    color: var(--otohime-1);
-  }
-
-  .difficultyGroup [data-part="item"] {
-    border-color: color-mix(in oklab, var(--difficulty-color), transparent 45%);
-    color: var(--difficulty-color);
-  }
-
-  .difficultyGroup
-    [data-part="item"]:is([data-state="checked"], [data-state="on"]) {
-    border-color: var(--difficulty-color);
-    background: var(--difficulty-color);
-    color: var(--gray-12);
   }
 }

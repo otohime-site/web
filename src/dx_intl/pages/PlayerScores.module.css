@@ -19,8 +19,8 @@
   font-family: "M PLUS 2";
 
   &:focus-within {
-    border-color: var(--otohime-5);
-    outline: 2px solid var(--otohime-5);
+    border-color: var(--c-focus);
+    outline: 2px solid var(--c-focus);
     outline-offset: -1px;
   }
 
@@ -157,18 +157,19 @@
   }
 }
 
+/* Game-styled rank lettering: fixed colors, the same in both themes. */
 .rank-label {
-  color: var(--yellow-3);
+  color: #ffe066;
   font-size: 90%;
   font-weight: 900;
-  text-shadow: 0 2px 0 var(--yellow-6);
-  -webkit-text-stroke: 2px var(--orange-9);
+  text-shadow: 0 2px 0 #fab005;
+  -webkit-text-stroke: 2px #d9480f;
   paint-order: stroke fill;
 }
 
 .stats-list li:first-of-type .rank-label {
-  color: var(--red-2);
-  -webkit-text-stroke: 1px var(--red-8);
+  color: #ffc9c9;
+  -webkit-text-stroke: 1px #e03131;
 }
 
 .reward-list {
@@ -259,7 +260,7 @@
       padding: 0.125rem var(--size-2);
       border-radius: var(--radius-2);
       background: var(--difficulty-color);
-      color: #fff;
+      color: var(--difficulty-fg, #fff);
       content: attr(data-tooltip);
       font-size: var(--font-size-0);
       font-variant-numeric: tabular-nums;
@@ -281,19 +282,20 @@
 }
 
 .reward-segment-0 {
-  --difficulty-color: var(--green-6);
+  --difficulty-color: var(--rx-green-9);
 }
 
 .reward-segment-1 {
-  --difficulty-color: var(--orange-6);
+  --difficulty-color: var(--rx-amber-9);
+  --difficulty-fg: #21201c;
 }
 
 .reward-segment-2 {
-  --difficulty-color: var(--red-6);
+  --difficulty-color: var(--rx-red-9);
 }
 
 .reward-segment-3 {
-  --difficulty-color: var(--violet-6);
+  --difficulty-color: var(--rx-violet-9);
 }
 
 .reward-count {
@@ -310,36 +312,11 @@
   }
 
   li[data-complete] & {
-    color: var(--yellow-9);
+    color: var(--rx-amber-12);
     font-weight: var(--font-weight-7);
     padding: 0 var(--size-1);
     border-radius: var(--radius-2);
-    background: color-mix(in oklab, var(--yellow-3), transparent 70%);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .reward-segment-0 {
-    --difficulty-color: var(--green-5);
-  }
-
-  .reward-segment-1 {
-    --difficulty-color: var(--orange-5);
-  }
-
-  .reward-segment-2 {
-    --difficulty-color: var(--red-5);
-  }
-
-  .reward-segment-3 {
-    --difficulty-color: var(--violet-5);
-  }
-
-  .reward-count {
-    li[data-complete] & {
-      color: var(--yellow-3);
-      background: color-mix(in oklab, var(--yellow-7), transparent 75%);
-    }
+    background: var(--rx-amber-3);
   }
 }
 

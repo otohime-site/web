@@ -6,7 +6,7 @@
   cursor: pointer;
   border-radius: var(--radius-round);
   &:focus-visible {
-    outline: 2px solid var(--otohime-5);
+    outline: 2px solid var(--c-focus);
     outline-offset: 2px;
   }
 }
@@ -25,7 +25,7 @@
 }
 
 .item {
-  --_highlight: var(--otohime-1);
+  --_highlight: var(--c-accent-subtle);
   padding: var(--size-2) var(--size-3);
   border-radius: var(--radius-2);
   cursor: pointer;
@@ -40,11 +40,5 @@
   &[data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .item {
-    --_highlight: var(--otohime-11);
   }
 }

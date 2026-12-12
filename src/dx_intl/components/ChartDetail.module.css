@@ -238,7 +238,7 @@
   top: calc(0.75rem + 1px);
   transform: translateX(-50%);
   border: 0.22rem solid transparent;
-  border-top-color: var(--otohime-6);
+  border-top-color: var(--c-accent);
 }
 
 .track {
@@ -253,7 +253,7 @@
 .fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--otohime-6);
+  background: var(--c-accent);
 }
 
 /* The compressed 0→S lead-in, on a visibly different ground. */
@@ -377,16 +377,6 @@
   justify-self: end;
 }
 
-@media (prefers-color-scheme: dark) {
-  .fill {
-    background: var(--otohime-7);
-  }
-
-  .marker-pointer {
-    border-top-color: var(--otohime-7);
-  }
-}
-
 /* Same height as the rank line in the Rating stops, so the two gauges'
    labels line up. Stars not reached yet are muted, like the AP icon. */
 .dx-stop-icon {
@@ -410,21 +400,13 @@ li:not([data-achieved]) > .dx-stop-icon {
   height: 2.6em;
 }
 
-/* The brand colour two steps lighter than the Rating gauge's fill
-   (otohime-6, or otohime-7 in dark mode), so the two gauges read as one
-   family without looking like the same measure. */
+/* A lighter brand tint than the Rating gauge's --c-accent fill, so the two
+   gauges read as one family without looking like the same measure. No single
+   step is lighter than step 9 in both themes, so pair two. */
 .dx-fill {
-  background: var(--otohime-4);
-
-  @media (prefers-color-scheme: dark) {
-    background: var(--otohime-5);
-  }
+  background: light-dark(var(--brand-8), var(--brand-11));
 }
 
 .dx-pointer {
-  border-top-color: var(--otohime-4);
-
-  @media (prefers-color-scheme: dark) {
-    border-top-color: var(--otohime-5);
-  }
+  border-top-color: light-dark(var(--brand-8), var(--brand-11));
 }

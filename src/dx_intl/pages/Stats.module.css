@@ -34,8 +34,8 @@
 }
 
 .active {
-  background: var(--otohime-2);
-  color: var(--otohime-11) !important;
+  background: var(--c-accent-subtle-hover);
+  color: var(--c-accent-text-strong) !important;
   font-weight: var(--font-weight-7);
 }
 
@@ -68,12 +68,5 @@
       flex: 0 0 auto;
       white-space: nowrap;
     }
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .active {
-    background: var(--otohime-11);
-    color: var(--otohime-2) !important;
   }
 }

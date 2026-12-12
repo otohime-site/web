@@ -26,17 +26,13 @@
 
 /* Slightly tinted so it reads as a note without shouting like an Alert. */
 .hint {
-  color: var(--yellow-11);
+  color: var(--rx-amber-11);
   font-size: var(--font-size-1);
   line-height: 1.5;
 
   a {
     color: inherit;
     font-weight: var(--font-weight-6);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    color: var(--yellow-4);
   }
 }
 
@@ -77,17 +73,13 @@
   align-items: center;
   gap: var(--size-1);
   margin: 0;
-  color: var(--green-9);
+  color: var(--rx-green-11);
   font-size: var(--font-size-1);
   font-weight: var(--font-weight-6);
 
   > svg {
     flex: 0 0 auto;
     font-size: var(--font-size-3);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    color: var(--green-5);
   }
 }
 
@@ -98,7 +90,7 @@
 
   h5 {
     margin: 0;
-    color: var(--otohime-8);
+    color: var(--c-accent-text);
     font-size: var(--font-size-2);
     font-weight: var(--font-weight-7);
     letter-spacing: 0.02em;
@@ -108,12 +100,6 @@
     margin: 0;
     font-size: var(--font-size-1);
     line-height: 1.6;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    h5 {
-      color: var(--otohime-4);
-    }
   }
 }
 
@@ -142,8 +128,8 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: var(--radius-round);
-    background: var(--gray-5);
-    color: var(--gray-0);
+    background: var(--c-surface-active);
+    color: var(--c-text);
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-7);
     font-variant-numeric: tabular-nums;
@@ -165,12 +151,5 @@
     color: var(--text-2);
     font-size: var(--font-size-1);
     line-height: 1.5;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    li::before {
-      background: var(--gray-6);
-      color: var(--gray-12);
-    }
   }
 }

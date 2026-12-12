@@ -6,16 +6,13 @@
     max-width: initial;
     font-size: var(--font-size-4);
     font-weight: var(--font-weight-7);
-    background: linear-gradient(100deg, var(--otohime-7), var(--otohime-pink));
+    background: linear-gradient(
+      100deg,
+      light-dark(var(--c-accent), var(--c-accent-text)),
+      light-dark(var(--otohime-pink), var(--otohime-pink-light))
+    );
     background-clip: text;
     color: transparent;
-    @media (prefers-color-scheme: dark) {
-      background-image: linear-gradient(
-        100deg,
-        var(--otohime-4),
-        var(--otohime-pink-light)
-      );
-    }
   }
   p {
     margin: var(--size-4) auto 0;

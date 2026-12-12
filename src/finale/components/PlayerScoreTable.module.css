@@ -25,16 +25,16 @@
   }
   tbody tr td {
     padding: 0.5rem 0;
-    border-bottom: 1px solid var(--stone-2);
+    border-bottom: 1px solid var(--c-border-subtle);
     word-break: break-all;
   }
 
   tr.used td {
-    background: var(--red-2);
+    background: var(--rx-red-3);
   }
 
   tr.inactive {
-    color: var(--stone-6);
+    color: var(--c-text-disabled);
     .col-title {
       text-decoration: line-through;
     }
@@ -51,12 +51,12 @@
   a {
     color: inherit;
     &:hover {
-      text-decoration-color: var(--stone-6);
+      text-decoration-color: var(--c-border-hover);
     }
   }
   & > span {
     margin-left: var(--size-2);
-    color: var(--stone-6);
+    color: var(--c-text-muted);
     font-size: 75%;
   }
 }
@@ -97,42 +97,23 @@ td.col-difficulty.non-plus {
 }
 
 .difficulty-0 {
-  color: var(--blue-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--blue-3);
-  }
+  color: var(--rx-blue-11);
 }
 .difficulty-1 {
-  color: var(--green-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--green-3);
-  }
+  color: var(--rx-green-11);
 }
 .difficulty-2 {
-  color: var(--yellow-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--yellow-3);
-  }
+  color: var(--rx-amber-11);
 }
 .difficulty-3 {
-  color: var(--red-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--red-3);
-  }
+  color: var(--rx-red-11);
 }
 .difficulty-4 {
-  color: var(--violet-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--violet-3);
-  }
+  color: var(--rx-violet-11);
 }
 .difficulty-5 {
-  color: var(--purple-7);
-  -webkit-text-stroke: 0.15rem var(--purple-1);
-  @media (prefers-color-scheme: dark) {
-    color: var(--purple-2);
-    -webkit-text-stroke: 0.15rem var(--purple-8);
-  }
+  color: var(--rx-purple-11);
+  -webkit-text-stroke: 0.15rem var(--rx-purple-3);
   paint-order: stroke fill;
 }
 

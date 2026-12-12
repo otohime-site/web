@@ -1,41 +1,111 @@
 /*
- * Otohime brand palette: an open-props-compatible 13-step scale.
- * Light steps lean pink (hue ~340), dark steps settle into violet (~298),
- * with chroma peaking around steps 7-8 for the vivid mid-range.
- * Game-semantic colors (difficulty green/orange/red/violet/purple, rank and
- * combo badges) intentionally keep using the stock open-props scales.
+ * Otohime color system, in three layers:
+ *
+ * 1. Raw scales (--brand-*, --neutral-*): Radix-style 12-step scales from the
+ *    Radix custom palette generator (accent oklch(57% 0.24 318), gray
+ *    oklch(55% 0.02 318), backgrounds #fff / oklch(17.5% 0.012 318)). Every
+ *    step holds both themes via light-dark(), so the step number keeps the
+ *    same role in light and dark mode:
+ *      1-2 backgrounds, 3-5 component backgrounds (rest/hover/active),
+ *      6-8 borders (subtle/default/strong), 9-10 solid fills (rest/hover),
+ *      11 low-contrast text, 12 high-contrast text.
+ * 2. Semantic tokens (--c-*): what components should use. Defined once;
+ *    components never check prefers-color-scheme themselves.
+ *
+ * Colors without a theme role (difficulty, alert severity, rewards, the pink
+ * accent) use the Radix hue scales in colors.css, by the same step roles.
+ * Fixed game artwork colors (rating tiers, FC/AP flags, rank labels) stay as
+ * literal values in their components, identical in both themes.
  */
 :root {
-  --otohime-0: oklch(98.2% 0.012 340);
-  --otohime-1: oklch(95.5% 0.03 338);
-  --otohime-2: oklch(91.5% 0.055 336);
-  --otohime-3: oklch(86% 0.095 333);
-  --otohime-4: oklch(79% 0.14 330);
-  --otohime-5: oklch(71.5% 0.185 326);
-  --otohime-6: oklch(64% 0.22 322);
-  --otohime-7: oklch(57% 0.24 318);
-  --otohime-8: oklch(50.5% 0.245 314);
-  --otohime-9: oklch(44.5% 0.23 310);
-  --otohime-10: oklch(39% 0.2 306);
-  --otohime-11: oklch(33% 0.16 302);
-  --otohime-12: oklch(26.5% 0.11 298);
+  color-scheme: light dark;
 
-  /* A pink counterpart for the few gradient accents. */
+  --brand-1: light-dark(oklch(99.3% 0.006 318), oklch(17.5% 0.0229 318));
+  --brand-2: light-dark(oklch(98.3% 0.0117 318), oklch(20.8% 0.0398 318));
+  --brand-3: light-dark(oklch(95.7% 0.0348 318), oklch(26.4% 0.0791 318));
+  --brand-4: light-dark(oklch(93% 0.0554 318), oklch(30.6% 0.1125 318));
+  --brand-5: light-dark(oklch(89.9% 0.0732 318), oklch(34.3% 0.1217 318));
+  --brand-6: light-dark(oklch(86% 0.0925 318), oklch(38.9% 0.1243 318));
+  --brand-7: light-dark(oklch(80.9% 0.1173 318), oklch(45.6% 0.1364 318));
+  --brand-8: light-dark(oklch(74.1% 0.154 318), oklch(54.5% 0.1644 318));
+  --brand-9: light-dark(oklch(57% 0.24 318), oklch(57% 0.24 318));
+  --brand-10: light-dark(oklch(52.5% 0.2215 318), oklch(52.5% 0.24 318));
+  --brand-11: light-dark(oklch(52.1% 0.2215 318), oklch(78.6% 0.1976 318));
+  --brand-12: light-dark(oklch(33.6% 0.1583 318), oklch(90.7% 0.0699 318));
+  /* Text on --brand-9/10 fills. */
+  --brand-contrast: #fff;
+
+  --neutral-1: light-dark(oklch(99.2% 0.0023 318), oklch(17.5% 0.005 318));
+  --neutral-2: light-dark(oklch(98.3% 0.0041 318), oklch(21.4% 0.0048 318));
+  --neutral-3: light-dark(oklch(95.6% 0.0074 318), oklch(25.5% 0.0065 318));
+  --neutral-4: light-dark(oklch(93.2% 0.0098 318), oklch(28.4% 0.009 318));
+  --neutral-5: light-dark(oklch(90.9% 0.0126 318), oklch(31.4% 0.0106 318));
+  --neutral-6: light-dark(oklch(88.6% 0.0145 318), oklch(35% 0.0119 318));
+  --neutral-7: light-dark(oklch(85.4% 0.0178 318), oklch(40.2% 0.0144 318));
+  --neutral-8: light-dark(oklch(79.4% 0.0241 318), oklch(49.2% 0.0188 318));
+  --neutral-9: light-dark(oklch(64.6% 0.0243 318), oklch(54% 0.02 318));
+  --neutral-10: light-dark(oklch(61.1% 0.0231 318), oklch(58.6% 0.0197 318));
+  --neutral-11: light-dark(oklch(50.5% 0.02 318), oklch(77% 0.0165 318));
+  --neutral-12: light-dark(oklch(24.5% 0.0167 318), oklch(94.9% 0.0031 318));
+}
+
+/* Semantic tokens: components should reach for these, not raw steps. */
+:root {
+  --c-bg: var(--neutral-1);
+  --c-surface: var(--neutral-2);
+  --c-surface-hover: var(--neutral-3);
+  --c-surface-active: var(--neutral-4);
+  --c-border-subtle: var(--neutral-6);
+  --c-border: var(--neutral-7);
+  --c-border-hover: var(--neutral-8);
+  --c-text: var(--neutral-12);
+  --c-text-muted: var(--neutral-11);
+
+  --c-text-disabled: var(--neutral-9);
+  /* Outlines of radios and similar controls; step 9 keeps 3:1 contrast. */
+  --c-control-border: var(--neutral-9);
+  /* Resting fill of plain buttons. */
+  --c-control-bg: light-dark(#fff, var(--neutral-3));
+  --c-backdrop: light-dark(rgb(255 255 255 / 0.3), rgb(0 0 0 / 0.45));
+
+  --c-accent-subtle: var(--brand-3);
+  --c-accent-subtle-hover: var(--brand-4);
+  --c-accent-subtle-active: var(--brand-5);
+  --c-accent-border-subtle: var(--brand-6);
+  --c-accent-border: var(--brand-7);
+  --c-accent-border-hover: var(--brand-8);
+  --c-accent: var(--brand-9);
+  --c-accent-hover: var(--brand-10);
+  --c-accent-fg: var(--brand-contrast);
+  --c-accent-text: var(--brand-11);
+  --c-accent-text-strong: var(--brand-12);
+  --c-focus: var(--brand-8);
+
+  /* Destructive actions, from the Radix red scale in colors.css. */
+  --c-danger-text: var(--rx-red-11);
+  --c-danger-accent: var(--rx-red-11);
+  --c-danger-border: var(--rx-red-7);
+  --c-danger-border-hover: var(--rx-red-8);
+
+  /* Open-props normalize hooks, re-pointed at the neutral scale so its
+     page, table, input and dialog styles follow both themes. */
+  --surface-1: var(--neutral-1);
+  --surface-2: var(--neutral-3);
+  --surface-3: var(--neutral-6);
+  --surface-4: var(--neutral-7);
+  --text-1: var(--neutral-12);
+  --text-2: var(--neutral-11);
+  --scrollthumb-color: var(--neutral-8);
+
+  /* Hooks read by open-props normalize, native controls and components. */
+  --accent-color: var(--c-accent-text);
+  --link: var(--c-accent-text);
+  /* Darker than links in light mode, paler and less saturated in dark. */
+  --link-visited: var(--c-accent-text-strong);
+}
+
+/* Pink partners for the few brand gradients (home title, avatar). */
+:root {
   --otohime-pink: oklch(63% 0.24 355);
   --otohime-pink-light: oklch(78% 0.17 350);
-}
-
-/* Re-point open-props normalize semantic hooks at the brand scale. */
-:root {
-  /* Shared brand accent for components and native form controls. */
-  --accent-color: var(--otohime-8);
-  --link: var(--accent-color);
-  --link-visited: var(--otohime-10);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent-color: var(--otohime-3);
-    --link: var(--accent-color);
-    --link-visited: var(--otohime-5);
-  }
 }
