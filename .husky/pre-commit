@@ -1,2 +1,5 @@
 # Lets oxlint's tsrs-lint run tsconfig contentMappers.
+# Track oxc-project/oxc#31011 (PR) and #30721 (issue). Once --run-external-code
+# ships, verify CSS and GraphQL imports with the flag in both lint and lint-staged
+# before removing the environment variable here and in package.json.
 TSRS_LINT_RUN_EXTERNAL_CODE=1 pnpm lint-staged
