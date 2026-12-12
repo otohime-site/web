@@ -2,7 +2,6 @@
   display: grid;
   gap: var(--size-2);
   margin: 0 var(--size-4) var(--size-3) 0;
-  font-family: "M PLUS 2";
 }
 
 .song-search {
@@ -16,7 +15,6 @@
   border: var(--border-size-1) solid var(--c-border);
   border-radius: var(--radius-2);
   background: var(--c-surface-1);
-  font-family: "M PLUS 2";
 
   &:focus-within {
     border-color: var(--c-focus);
@@ -62,12 +60,10 @@
 
 .difficulty-folders {
   margin: 0 var(--size-4) var(--size-3) 0;
-  font-family: "M PLUS 2";
 }
 
 .rating-notice {
   margin: 0 var(--size-4) var(--size-3) 0;
-  font-family: "M PLUS 2";
 
   > [data-severity] {
     margin: 0;
@@ -76,7 +72,6 @@
 
 .search-scope-notice {
   margin-bottom: var(--size-3);
-  font-family: "M PLUS 2";
 
   > [data-severity] {
     margin: 0;
@@ -99,7 +94,6 @@
   border: var(--border-size-1) solid var(--c-border-subtle);
   border-radius: var(--radius-2);
   background: var(--c-surface-1);
-  font-family: "M PLUS 2";
 }
 
 .reward-block {
@@ -135,6 +129,7 @@
 }
 
 .stats-list {
+  font-family: var(--font-game);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr));
   gap: var(--size-1);

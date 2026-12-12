@@ -4,7 +4,6 @@
   align-items: flex-start;
   gap: var(--size-2);
   padding: 0 var(--size-2) var(--size-2);
-  font-family: "M PLUS 2";
 }
 
 .showAll {

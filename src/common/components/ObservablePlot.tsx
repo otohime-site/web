@@ -33,7 +33,7 @@ const ObservablePlot = ({
         width,
         style:
           "background: transparent; color: var(--text-1); " +
-          'font-family: "M PLUS 2", sans-serif; ' +
+          "font-family: inherit; " +
           "--plot-background: var(--c-surface-2);",
       })
       container.replaceChildren(plot)

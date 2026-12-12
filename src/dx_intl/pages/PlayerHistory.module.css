@@ -19,7 +19,6 @@
   gap: var(--size-1);
   padding-right: var(--size-2);
   overflow-y: auto;
-  font-family: "M PLUS 2";
 
   > strong {
     padding: var(--size-2);
@@ -74,7 +73,7 @@
   border: var(--border-size-1) solid var(--c-border-subtle);
   border-radius: var(--radius-2);
   background: var(--c-surface-1);
-  font-family: "M PLUS 2";
+  font-family: var(--font-game);
 }
 
 .song-summary {
@@ -271,7 +270,6 @@
     display: block;
     margin: 0 0 var(--size-3);
     color: var(--text-2);
-    font-family: "M PLUS 2";
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-6);
   }

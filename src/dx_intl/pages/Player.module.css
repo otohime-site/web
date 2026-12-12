@@ -40,7 +40,6 @@
   justify-content: flex-end;
   gap: var(--size-2) var(--size-4);
   margin-left: auto;
-  font-family: "M PLUS 2";
 }
 
 .player-meta {
@@ -97,7 +96,6 @@
   padding: var(--size-1);
   border-radius: var(--radius-3);
   background: transparent;
-  font-family: "M PLUS 2";
 }
 
 .tab-trigger[data-scope="tabs"][data-part="trigger"] {
@@ -170,7 +168,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--size-2);
-  font-family: "M PLUS 2";
 }
 
 .filter-controls {

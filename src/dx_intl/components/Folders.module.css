@@ -1,6 +1,5 @@
 .folders {
   padding: 0 var(--size-2) var(--size-2);
-  font-family: "M PLUS 2";
   h4 {
     margin: var(--size-2) 0 var(--size-1);
     font-size: var(--font-size-1);
@@ -42,7 +41,8 @@
     box-shadow: none;
     background: none;
     cursor: pointer;
-    font-family: inherit;
+    /* Genre, version, level and difficulty: game data. */
+    font-family: var(--font-game);
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-4);
     text-align: center;

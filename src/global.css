@@ -17,6 +17,12 @@
   /* Applied to Ark floating content; Zag mirrors it to the positioner. */
   --z-index-floating: 120;
   --z-index-toast: 200;
+  /* Game data: song titles, artists, version names, in-game plates, and
+     score data (difficulty, levels, achievements, ratings, counts). The
+     level column's + offset is measured on this font. UI chrome (labels,
+     toolbars, notices, filters) keeps the system font so it can follow
+     the page language. */
+  --font-game: "M PLUS 2", var(--font-system-ui);
 }
 
 html {

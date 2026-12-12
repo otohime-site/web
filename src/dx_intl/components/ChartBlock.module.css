@@ -24,7 +24,7 @@
   border: 1px solid var(--c-border-subtle);
   border-radius: var(--radius-2);
   background-color: var(--c-surface-1);
-  font-family: "M PLUS 2";
+  font-family: var(--font-game);
   color: inherit;
   text-decoration: none;
   &:hover {

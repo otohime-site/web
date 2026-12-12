@@ -17,8 +17,10 @@
     width: 0.8em;
     height: 0.8em;
   }
+  /* Score rows: titles, levels (the .non-plus offset is measured on this
+     font), achievements and ratings. */
   tbody {
-    font-family: "M PLUS 2";
+    font-family: var(--font-game);
   }
   tbody tr {
     height: 2em;
