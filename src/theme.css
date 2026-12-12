@@ -87,8 +87,8 @@
   --c-danger-border: var(--rx-red-7);
   --c-danger-border-hover: var(--rx-red-8);
 
-  /* Open-props normalize hooks, re-pointed at the neutral scale so its
-     page, table, input and dialog styles follow both themes. */
+  /* Legacy surface and text names (from open-props normalize), still used by
+     reset.css and many components; on the neutral scale. */
   --surface-1: var(--neutral-1);
   --surface-2: var(--neutral-3);
   --surface-3: var(--neutral-6);
@@ -97,7 +97,7 @@
   --text-2: var(--neutral-11);
   --scrollthumb-color: var(--neutral-8);
 
-  /* Hooks read by open-props normalize, native controls and components. */
+  /* Hooks read by reset.css, native controls and components. */
   --accent-color: var(--c-accent-text);
   --link: var(--c-accent-text);
   /* Darker than links in light mode, paler and less saturated in dark. */

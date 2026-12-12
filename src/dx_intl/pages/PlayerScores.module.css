@@ -209,7 +209,7 @@
     height: 1.5rem;
     padding: 0;
     border: none;
-    /* Drop the open-props button shadow, border and hover ring. */
+    /* Drop the global button shadow and border. */
     appearance: none;
     box-shadow: none;
     background: none;

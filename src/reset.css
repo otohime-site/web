@@ -1,0 +1,297 @@
+/*
+ * Element defaults, replacing open-props/normalize. Every selector is wrapped
+ * in :where() so any class wins without a specificity fight. Colors come from
+ * the tokens in theme.css.
+ */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+:where(:not(dialog)) {
+  margin: 0;
+}
+
+/* Zero-width but solid borders, so a component can set only a width or a
+   color. */
+:where(:not(fieldset, progress, meter)) {
+  border-width: 0;
+  border-style: solid;
+  background-origin: border-box;
+  background-repeat: no-repeat;
+}
+
+:where(html) {
+  block-size: 100%;
+  font-family: var(--font-system-ui);
+  line-height: var(--font-lineheight-3);
+  -webkit-text-size-adjust: none;
+  color: var(--text-1);
+  background-color: var(--surface-1);
+  caret-color: var(--accent-color);
+  scrollbar-color: var(--scrollthumb-color) transparent;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+:where(body) {
+  min-block-size: 100%;
+}
+
+:focus-visible {
+  outline-color: var(--link);
+}
+
+:where(:focus-visible) {
+  outline-offset: 0;
+}
+
+/* Type */
+
+:where(h1, h2, h3, h4, h5, h6) {
+  line-height: var(--font-lineheight-1);
+  font-weight: var(--font-weight-9);
+  text-wrap: balance;
+}
+
+:where(h1) {
+  font-size: var(--font-size-8);
+}
+:where(h2) {
+  font-size: var(--font-size-6);
+}
+:where(h3) {
+  font-size: var(--font-size-5);
+}
+:where(h4) {
+  font-size: var(--font-size-4);
+}
+:where(h5) {
+  font-size: var(--font-size-3);
+}
+:where(h6) {
+  font-size: var(--font-size-2);
+}
+
+:where(p, ul, ol, dl) {
+  font-size: var(--font-size-1);
+}
+
+:where(p) {
+  text-wrap: pretty;
+}
+
+:where(small) {
+  font-size: max(0.5em, var(--font-size-0));
+}
+
+:where(ol, ul) {
+  padding-inline-start: var(--size-8);
+}
+
+:where(li) {
+  padding-inline-start: var(--size-2);
+}
+
+:where(dt, summary) {
+  font-weight: var(--font-weight-7);
+}
+
+:where(dt:not(:first-of-type)) {
+  margin-block-start: var(--size-5);
+}
+
+:where(code, kbd, samp, pre) {
+  font-family: var(--font-monospace-code), monospace;
+}
+
+/* Links: colored, underlined only on hover. */
+
+:where(a[href]) {
+  color: var(--link);
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+
+  &:where(:visited) {
+    color: var(--link-visited);
+  }
+}
+
+:where(a) {
+  text-underline-offset: 2px;
+
+  &:where(:not(:hover)) {
+    text-decoration: inherit;
+  }
+}
+
+/* Interaction */
+
+:where(
+  a[href],
+  area,
+  button,
+  input:not(
+    [type="text"],
+    [type="email"],
+    [type="number"],
+    [type="password"],
+    [type="search"],
+    [type="tel"],
+    [type="url"],
+    [type=""]
+  ),
+  label[for],
+  select,
+  summary
+) {
+  cursor: pointer;
+}
+
+:where(
+  a[href],
+  area,
+  button,
+  input,
+  label[for],
+  select,
+  summary,
+  textarea,
+  [tabindex]:not([tabindex*="-"])
+) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Media */
+
+:where(img, svg, video, canvas, audio, iframe, embed, object) {
+  display: block;
+}
+
+/* Form fields */
+
+:where(input, button, textarea, select) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+::placeholder {
+  color: var(--text-2);
+  opacity: 0.75;
+}
+
+:where(input:not([type="range"]), textarea) {
+  padding-inline: var(--size-2);
+  padding-block: var(--size-1);
+}
+
+:where(select) {
+  padding-inline: var(--size-relative-4) 0;
+  padding-block: 0.75ch;
+  field-sizing: content;
+}
+
+:where(
+  textarea,
+  select,
+  input:not([type="button"], [type="submit"], [type="reset"])
+) {
+  background-color: var(--surface-2);
+  border-radius: var(--radius-2);
+}
+
+:where(textarea) {
+  resize: block;
+  field-sizing: content;
+  min-inline-size: var(--size-content-1);
+  min-block-size: 2lh;
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  block-size: var(--size-3);
+  inline-size: var(--size-3);
+}
+
+/* Disclosure */
+
+:where(details) {
+  padding-inline: var(--size-3);
+  padding-block: var(--size-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-2);
+}
+
+:where(summary) {
+  background: var(--surface-3);
+  padding: var(--size-2) var(--size-3);
+  margin: calc(var(--size-2) * -1) calc(var(--size-3) * -1);
+  border-radius: var(--radius-2);
+}
+
+:where(details[open] > summary) {
+  margin-bottom: var(--size-2);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* Tables: rounded, with a header band and row hover. */
+
+:where(table) {
+  --nice-inner-radius: calc(var(--radius-3) - 2px);
+  width: fit-content;
+  border: 1px solid var(--surface-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-3);
+}
+
+:where(table:not(:has(tfoot)) tr:last-child td:first-child) {
+  border-end-start-radius: var(--nice-inner-radius);
+}
+
+:where(table:not(:has(tfoot)) tr:last-child td:last-child) {
+  border-end-end-radius: var(--nice-inner-radius);
+}
+
+:where(table thead tr:first-child th:first-child) {
+  border-start-start-radius: var(--nice-inner-radius);
+}
+
+:where(table thead tr:first-child th:last-child) {
+  border-start-end-radius: var(--nice-inner-radius);
+}
+
+:where(th) {
+  color: var(--text-1);
+  background-color: var(--surface-2);
+}
+
+:where(td) {
+  background: var(--surface-1);
+  text-wrap: pretty;
+}
+
+:where(td, th) {
+  text-align: left;
+  padding: var(--size-2);
+}
+
+:where(:is(td, th):not([align])) {
+  text-align: center;
+}
+
+:where(thead) {
+  border-collapse: collapse;
+}
+
+:where(table tr:hover td) {
+  background-color: var(--surface-3);
+}
+
+:where(table :is(a, button, [contenteditable]):is(:focus-visible)) {
+  outline-offset: -2px;
+}
