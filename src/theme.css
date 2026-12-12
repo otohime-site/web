@@ -51,10 +51,21 @@
 
 /* Semantic tokens: components should reach for these, not raw steps. */
 :root {
-  --c-bg: var(--neutral-1);
-  --c-surface: var(--neutral-2);
-  --c-surface-hover: var(--neutral-3);
-  --c-surface-active: var(--neutral-4);
+  /* Three surface levels. Light mode lifts by going white on a grey page;
+     dark mode by getting one step lighter, since shadows barely show there.
+     0: the page, and bars stuck over it.
+     1: cards, panels, table bodies.
+     2: overlays (dialogs, menus, popovers, listboxes); add a shadow. */
+  --c-surface-0: light-dark(var(--neutral-2), var(--neutral-1));
+  --c-surface-1: light-dark(#fff, var(--neutral-2));
+  --c-surface-2: light-dark(#fff, var(--neutral-3));
+  /* A quiet band inside a level-1 surface: table headers, expanded rows,
+     nested panels. */
+  --c-surface-muted: light-dark(var(--neutral-2), var(--neutral-3));
+  --c-surface-hover: light-dark(var(--neutral-3), var(--neutral-4));
+  --c-surface-active: light-dark(var(--neutral-4), var(--neutral-5));
+  /* Borderless text fields. */
+  --c-field: var(--neutral-3);
   --c-border-subtle: var(--neutral-6);
   --c-border: var(--neutral-7);
   --c-border-hover: var(--neutral-8);
@@ -87,12 +98,7 @@
   --c-danger-border: var(--rx-red-7);
   --c-danger-border-hover: var(--rx-red-8);
 
-  /* Legacy surface and text names (from open-props normalize), still used by
-     reset.css and many components; on the neutral scale. */
-  --surface-1: var(--neutral-1);
-  --surface-2: var(--neutral-3);
-  --surface-3: var(--neutral-6);
-  --surface-4: var(--neutral-7);
+  /* Legacy text names (from open-props normalize), still used widely. */
   --text-1: var(--neutral-12);
   --text-2: var(--neutral-11);
   --scrollthumb-color: var(--neutral-8);

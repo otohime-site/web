@@ -18,7 +18,7 @@
       align-items: center;
       gap: var(--size-1);
       height: auto;
-      border-bottom: 1px solid var(--surface-3);
+      border-bottom: 1px solid var(--c-border-subtle);
       padding: var(--size-1) 0;
     }
     tbody tr td {

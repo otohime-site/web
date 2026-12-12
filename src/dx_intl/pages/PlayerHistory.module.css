@@ -38,13 +38,13 @@
   text-decoration: none;
 
   &:hover {
-    background: var(--surface-2);
+    background: var(--c-surface-hover);
     color: var(--text-1);
   }
 
   &.active {
     border-left-color: var(--c-accent);
-    background: var(--surface-2);
+    background: var(--c-surface-hover);
     color: var(--text-1);
     font-weight: var(--font-weight-6);
   }
@@ -71,9 +71,9 @@
   gap: var(--size-1);
   min-width: 0;
   padding: var(--size-2);
-  border: var(--border-size-1) solid var(--surface-3);
+  border: var(--border-size-1) solid var(--c-border-subtle);
   border-radius: var(--radius-2);
-  background: var(--surface-1);
+  background: var(--c-surface-1);
   font-family: "M PLUS 2";
 }
 
@@ -171,7 +171,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: var(--size-1);
-  border-top: var(--border-size-1) solid var(--surface-3);
+  border-top: var(--border-size-1) solid var(--c-border-subtle);
   font-variant-numeric: tabular-nums;
 }
 
@@ -241,7 +241,7 @@
 .flag-divider {
   grid-column: 2;
   height: 1.5rem;
-  border-left: var(--border-size-1) solid var(--surface-3);
+  border-left: var(--border-size-1) solid var(--c-border-subtle);
   justify-self: center;
 }
 
@@ -304,7 +304,7 @@
     padding-top: 0;
     padding-left: var(--size-3);
     border-top: 0;
-    border-left: var(--border-size-1) solid var(--surface-3);
+    border-left: var(--border-size-1) solid var(--c-border-subtle);
   }
 }
 

@@ -29,7 +29,7 @@
   line-height: var(--font-lineheight-3);
   -webkit-text-size-adjust: none;
   color: var(--text-1);
-  background-color: var(--surface-1);
+  background-color: var(--c-surface-0);
   caret-color: var(--accent-color);
   scrollbar-color: var(--scrollthumb-color) transparent;
 
@@ -201,7 +201,7 @@
   select,
   input:not([type="button"], [type="submit"], [type="reset"])
 ) {
-  background-color: var(--surface-2);
+  background-color: var(--c-field);
   border-radius: var(--radius-2);
 }
 
@@ -222,12 +222,12 @@
 :where(details) {
   padding-inline: var(--size-3);
   padding-block: var(--size-2);
-  background: var(--surface-2);
+  background: var(--c-surface-muted);
   border-radius: var(--radius-2);
 }
 
 :where(summary) {
-  background: var(--surface-3);
+  background: var(--c-surface-hover);
   padding: var(--size-2) var(--size-3);
   margin: calc(var(--size-2) * -1) calc(var(--size-3) * -1);
   border-radius: var(--radius-2);
@@ -244,8 +244,8 @@
 :where(table) {
   --nice-inner-radius: calc(var(--radius-3) - 2px);
   width: fit-content;
-  border: 1px solid var(--surface-2);
-  background: var(--surface-2);
+  border: 1px solid var(--c-surface-muted);
+  background: var(--c-surface-muted);
   border-radius: var(--radius-3);
 }
 
@@ -267,11 +267,11 @@
 
 :where(th) {
   color: var(--text-1);
-  background-color: var(--surface-2);
+  background-color: var(--c-surface-muted);
 }
 
 :where(td) {
-  background: var(--surface-1);
+  background: var(--c-surface-1);
   text-wrap: pretty;
 }
 
@@ -289,7 +289,7 @@
 }
 
 :where(table tr:hover td) {
-  background-color: var(--surface-3);
+  background-color: var(--c-surface-hover);
 }
 
 :where(table :is(a, button, [contenteditable]):is(:focus-visible)) {

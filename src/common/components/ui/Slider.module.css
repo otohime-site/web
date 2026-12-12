@@ -33,7 +33,7 @@
     height: 1.125rem;
     border-radius: var(--radius-round);
     border: var(--border-size-2) solid var(--c-accent);
-    background: var(--surface-1);
+    background: var(--c-control-bg);
     cursor: grab;
     &[data-dragging] {
       cursor: grabbing;

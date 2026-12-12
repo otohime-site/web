@@ -26,12 +26,12 @@
   }
   tbody tr td {
     padding: 0.5rem 0;
-    border-bottom: 1px solid var(--surface-3);
+    border-bottom: 1px solid var(--c-border-subtle);
   }
 
   /* The expanded row and its detail row read as one card. */
   tr.expanded td {
-    background: var(--surface-2);
+    background: var(--c-surface-1);
     border-bottom: 0;
   }
   tr.detail-row {
@@ -39,7 +39,7 @@
   }
   tr.detail-row td {
     padding: 0;
-    background: var(--surface-2);
+    background: var(--c-surface-1);
   }
 
   tr.inactive {
@@ -188,7 +188,7 @@ td.col-difficulty.non-plus {
     column-gap: var(--size-2);
     height: auto;
     padding: var(--size-1) 0;
-    border-bottom: 1px solid var(--surface-3);
+    border-bottom: 1px solid var(--c-border-subtle);
   }
 
   .table tbody tr td {
@@ -232,7 +232,7 @@ td.col-difficulty.non-plus {
      background onto the rows, which cover the whole grid area. */
   .table tbody tr.expanded,
   .table tbody tr.detail-row {
-    background: var(--surface-2);
+    background: var(--c-surface-1);
   }
 
   .table tbody tr.expanded td,

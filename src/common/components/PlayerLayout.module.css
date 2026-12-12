@@ -52,7 +52,7 @@
 .sticky-header {
   position: sticky;
   top: calc(var(--app-header-height) + var(--player-top-bar-height, 0px));
-  background: var(--surface-1);
+  background: var(--c-surface-0);
   font-size: var(--font-size-2);
   font-family: "M PLUS 2";
 }

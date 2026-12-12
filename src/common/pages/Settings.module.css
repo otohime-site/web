@@ -8,7 +8,8 @@
 }
 
 .section {
-  border: var(--border-size-1) solid var(--surface-3);
+  border: var(--border-size-1) solid var(--c-border-subtle);
+  background: var(--c-surface-1);
   border-radius: var(--radius-3);
   padding: var(--size-4);
   margin-bottom: var(--size-4);

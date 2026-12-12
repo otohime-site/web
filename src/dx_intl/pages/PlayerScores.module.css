@@ -13,9 +13,9 @@
   gap: var(--size-2);
   margin: 0;
   padding: 0 var(--size-3);
-  border: var(--border-size-1) solid var(--surface-4);
+  border: var(--border-size-1) solid var(--c-border);
   border-radius: var(--radius-2);
-  background: var(--surface-1);
+  background: var(--c-surface-1);
   font-family: "M PLUS 2";
 
   &:focus-within {
@@ -96,8 +96,9 @@
 .score-stats-block {
   margin: 0 var(--size-4) 0 0;
   padding: var(--size-3);
-  border: var(--border-size-1) solid var(--surface-3);
+  border: var(--border-size-1) solid var(--c-border-subtle);
   border-radius: var(--radius-2);
+  background: var(--c-surface-1);
   font-family: "M PLUS 2";
 }
 
@@ -248,7 +249,7 @@
     /* A background-colored gap keeps the ring visible on a full bar. */
     &[aria-pressed="true"]::before {
       box-shadow:
-        0 0 0 1px var(--surface-1),
+        0 0 0 1px var(--c-surface-0),
         0 0 0 2px var(--difficulty-color);
     }
 

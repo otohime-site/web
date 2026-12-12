@@ -34,7 +34,7 @@ const ObservablePlot = ({
         style:
           "background: transparent; color: var(--text-1); " +
           'font-family: "M PLUS 2", sans-serif; ' +
-          "--plot-background: var(--surface-1);",
+          "--plot-background: var(--c-surface-2);",
       })
       container.replaceChildren(plot)
       renderedWidth = width

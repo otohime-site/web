@@ -16,9 +16,9 @@
   flex-direction: column;
   min-width: 9rem;
   padding: var(--size-1);
-  border: 1px solid var(--surface-3);
+  border: 1px solid var(--c-border-subtle);
   border-radius: var(--radius-2);
-  background: var(--surface-1);
+  background: var(--c-surface-2);
   color: var(--text-1);
   box-shadow: var(--shadow-3);
   z-index: 1;

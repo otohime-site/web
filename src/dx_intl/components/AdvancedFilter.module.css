@@ -33,10 +33,10 @@
    cards spells out that all of them are AND-ed. */
 .condition {
   padding: var(--size-2) var(--size-3);
-  border: var(--border-size-1) solid var(--surface-3);
+  border: var(--border-size-1) solid var(--c-border-subtle);
   border-left: var(--border-size-3) solid var(--c-accent);
   border-radius: var(--radius-2);
-  background: var(--surface-2);
+  background: var(--c-surface-muted);
 }
 
 .and {

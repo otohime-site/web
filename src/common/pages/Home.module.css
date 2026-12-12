@@ -37,7 +37,8 @@
 
   section {
     padding: var(--size-4);
-    background: var(--surface-2);
+    border: var(--border-size-1) solid var(--c-border-subtle);
+    background: var(--c-surface-1);
     border-radius: var(--radius-3);
     h2 {
       font-size: var(--font-size-3);
@@ -86,7 +87,8 @@
 }
 
 .my-players {
-  border: var(--border-size-1) solid var(--surface-3);
+  border: var(--border-size-1) solid var(--c-border-subtle);
+  background: var(--c-surface-1);
   border-radius: var(--radius-3);
   padding: var(--size-4);
   h4 {
@@ -101,7 +103,7 @@
 .my-tips {
   padding: var(--size-4);
   border-radius: var(--radius-3);
-  background: var(--surface-2);
+  background: var(--c-surface-muted);
   color: var(--text-2);
   h6 {
     color: var(--text-1);
@@ -117,7 +119,8 @@
 }
 
 .update-link {
-  border: var(--border-size-1) solid var(--surface-3);
+  border: var(--border-size-1) solid var(--c-border-subtle);
+  background: var(--c-surface-1);
   border-radius: var(--radius-3);
   padding: var(--size-4);
   h4 {

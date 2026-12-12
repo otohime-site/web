@@ -62,7 +62,7 @@ input:is([type="button"], [type="submit"], [type="reset"]) {
   --_text: var(--c-accent-text-strong);
   --_border: var(--c-accent-border-subtle);
   border: var(--border-size-1) solid var(--_border);
-  box-shadow: 0 1px 0 var(--surface-3);
+  box-shadow: 0 1px 0 var(--c-border-subtle);
   transition:
     border-color 150ms,
     box-shadow 150ms;
@@ -115,7 +115,7 @@ input:is([type="button"], [type="submit"], [type="reset"]) {
   &:disabled {
     --_bg: none;
     --_text: var(--c-text-disabled);
-    --_border: var(--surface-3);
+    --_border: var(--c-border-subtle);
     cursor: not-allowed;
   }
 }
@@ -166,8 +166,8 @@ a.btn {
     z-index: var(--z-index-dialog);
     outline: none;
     padding: var(--size-4);
-    background: var(--surface-1);
-    border: var(--border-size-1) solid var(--surface-3);
+    background: var(--c-surface-2);
+    border: var(--border-size-1) solid var(--c-border-subtle);
     border-radius: var(--radius-3);
     box-shadow: var(--shadow-4);
     &[data-state="open"] {
@@ -190,7 +190,7 @@ a.btn {
   &[data-part="positioner"] {
     /* Although listbox should not have this... */
     display: block;
-    background: var(--surface-1);
+    background: var(--c-surface-2);
     width: var(--reference-width);
     max-height: var(--available-height);
     overflow: auto;
@@ -212,7 +212,7 @@ a.btn {
     z-index: var(--z-index-floating);
     padding: var(--size-1) 0;
     border-radius: var(--radius-2);
-    border: var(--border-size-1) solid var(--surface-4);
+    border: var(--border-size-1) solid var(--c-border);
     outline: none;
   }
   &[data-part="item"] {
