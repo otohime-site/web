@@ -4,8 +4,10 @@
   table-layout: fixed;
   background: transparent;
   border: none;
+  /* Rows carry the background and cells take it on, so hover and the
+     open row read the same in the table and in the phones' grid rows. */
   td {
-    background: transparent;
+    background: inherit;
   }
   img {
     max-inline-size: none;
@@ -62,17 +64,23 @@
     border-bottom: 1px solid var(--c-border-subtle);
   }
 
-  /* The expanded row and its detail row read as one card. */
+  /* Hover marks the row a click opens. The open row takes the accent
+     tint, and its detail row hangs under it, muted. */
+  tbody tr:not(.detail-row, .expanded):hover {
+    background: var(--c-surface-muted);
+  }
+  tr.expanded {
+    background: var(--c-accent-subtle);
+  }
   tr.expanded td {
-    background: var(--c-surface-1);
     border-bottom: 0;
   }
   tr.detail-row {
     cursor: auto;
+    background: var(--c-surface-muted);
   }
   tr.detail-row td {
     padding: 0;
-    background: var(--c-surface-1);
   }
 
   tr.inactive {
@@ -196,6 +204,17 @@ td.col-difficulty.non-plus {
 
 .estimated {
   font-style: italic;
+}
+
+/* Clear of the achievement's % sign: the flags column grows by the gap.
+   Phones' grid rows have a column gap instead. */
+@media (min-width: 481px) {
+  .col-flags {
+    width: 5.3rem;
+  }
+  .table :is(td, th).col-flags {
+    padding-left: 0.5rem;
+  }
 }
 
 @media (max-width: 480px) {

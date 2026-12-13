@@ -8,9 +8,9 @@
     border-bottom: 0;
   }
 
-  /* The expanded row still stands out on the card. */
-  tbody tr:is([data-expanded], [data-detail]) td {
-    background: var(--c-surface-muted);
+  /* An accent bar on the card's edge beside the open row and its detail. */
+  tbody tr:is([data-expanded], [data-detail]) td:first-child::before {
+    box-shadow: inset 3px 0 var(--c-accent);
   }
 }
 
