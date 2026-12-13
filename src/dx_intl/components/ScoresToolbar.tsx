@@ -16,6 +16,7 @@ import IconTune from "~icons/mdi/tune-variant"
 
 import { SelectContainer } from "../../common/components/ui/SelectContainer"
 import { Switch } from "../../common/components/ui/Switch"
+import { useMediaQuery } from "../../common/utils/browser"
 import { ScoreTableEntry } from "../models/aggregation"
 import { Condition, ScoreFilter } from "../models/filter"
 import AdvancedFilter from "./AdvancedFilter"
@@ -104,6 +105,10 @@ const ScoresToolbar = ({
   onDownloadCSV,
   onOpenRatingImage,
 }: ScoresToolbarProps) => {
+  // Phones keep sorting in the settings popover (the row has no room), so
+  // there the trigger reads as sorting first, with the sort control's icon.
+  const sortInPopover = useMediaQuery("(max-width: 720px)") && sortable
+  const settingsLabel = sortInPopover ? "排序與顯示" : "顯示設定"
   const [foldersOpen, setFoldersOpen] = useState(false)
 
   const sortControl = (
@@ -235,16 +240,20 @@ const ScoresToolbar = ({
         <Popover.Root positioning={{ placement: "bottom-end" }}>
           <Popover.Trigger
             className={playerClasses["icon-button"]}
-            aria-label="顯示設定"
-            title="顯示設定"
+            aria-label={settingsLabel}
+            title={settingsLabel}
           >
-            <IconTune aria-hidden />
+            {sortInPopover ? (
+              <IconSortVariant aria-hidden />
+            ) : (
+              <IconTune aria-hidden />
+            )}
           </Popover.Trigger>
           <Portal>
             <Popover.Positioner>
               <Popover.Content className={playerClasses["settings-popover"]}>
                 <Popover.Title className={playerClasses["popover-title"]}>
-                  顯示設定
+                  {settingsLabel}
                 </Popover.Title>
                 {/* On phones sorting lives here rather than in the row. */}
                 {sortable ? (
