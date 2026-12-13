@@ -1,63 +1,3 @@
-.sidebar-tools {
-  display: grid;
-  gap: var(--size-2);
-  margin: 0 var(--size-4) var(--size-3) 0;
-}
-
-.song-search {
-  display: flex;
-  height: 2.75rem;
-  min-width: 0;
-  align-items: center;
-  gap: var(--size-2);
-  margin: 0;
-  padding: 0 var(--size-3);
-  border: var(--border-size-1) solid var(--c-border);
-  border-radius: var(--radius-2);
-  background: var(--c-surface-1);
-
-  &:focus-within {
-    border-color: var(--c-focus);
-    outline: 2px solid var(--c-focus);
-    outline-offset: -1px;
-  }
-
-  > svg {
-    flex: 0 0 auto;
-    color: var(--text-2);
-    font-size: var(--font-size-3);
-  }
-
-  > input {
-    min-width: 0;
-    height: 100%;
-    flex: 1 1 auto;
-    padding: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-1);
-    font-family: inherit;
-    font-size: 16px;
-
-    &::placeholder {
-      color: var(--text-2);
-      font-size: var(--font-size-1);
-      opacity: 1;
-    }
-  }
-}
-
-.view-settings {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--size-2) var(--size-4);
-  margin: 0;
-  font-family: inherit;
-}
-
 .difficulty-folders {
   margin: 0 var(--size-4) var(--size-3) 0;
 }
@@ -89,17 +29,6 @@
 }
 
 @media (max-width: 480px) {
-  .sidebar-tools {
-    gap: var(--size-1);
-    margin-bottom: var(--size-2);
-  }
-
-  .view-settings {
-    justify-content: space-between;
-    gap: var(--size-1) var(--size-2);
-    padding: var(--size-1);
-  }
-
   .rating-notice {
     margin-bottom: var(--size-2);
 
@@ -117,21 +46,11 @@
 }
 
 @media (max-width: 960px) {
-  .sidebar-tools {
-    margin-right: 0;
-  }
-
   .difficulty-folders {
     margin-right: 0;
   }
 
   .rating-notice {
     margin-right: 0;
-  }
-}
-
-@media (max-width: 720px) {
-  .song-search {
-    height: 2.5rem;
   }
 }

@@ -1,4 +1,6 @@
 import { Dialog } from "@ark-ui/react/dialog"
+import { Menu } from "@ark-ui/react/menu"
+import { Popover } from "@ark-ui/react/popover"
 import { Portal } from "@ark-ui/react/portal"
 import { type ListCollection, Select } from "@ark-ui/react/select"
 import { Toggle } from "@ark-ui/react/toggle"
@@ -6,10 +8,11 @@ import { useState } from "react"
 import IconArrowDown from "~icons/mdi/arrow-down"
 import IconArrowUp from "~icons/mdi/arrow-up"
 import IconClose from "~icons/mdi/close"
-import IconFileDownload from "~icons/mdi/file-download"
+import IconDownload from "~icons/mdi/download"
 import IconFolder from "~icons/mdi/folder"
-import IconImage from "~icons/mdi/image"
+import IconMagnify from "~icons/mdi/magnify"
 import IconSortVariant from "~icons/mdi/sort-variant"
+import IconTune from "~icons/mdi/tune-variant"
 
 import { SelectContainer } from "../../common/components/ui/SelectContainer"
 import { Switch } from "../../common/components/ui/Switch"
@@ -45,6 +48,10 @@ interface ScoresToolbarProps {
   onConditionsChange: (conditions: Condition[]) => void
   onShowAllChange: (showAll: boolean) => void
 
+  // Song search, within the folder.
+  search: string
+  onSearchChange: (search: string) => void
+
   // Sorting; hidden where the folder fixes the order (Rating folders).
   sortable: boolean
   orderingCollection: ListCollection<OrderingItem>
@@ -53,12 +60,20 @@ interface ScoresToolbarProps {
   onOrderingChange: (ordering: string) => void
   onOrderingDescChange: (desc: boolean) => void
 
+  // View settings, behind the settings icon.
+  showCover: boolean
+  onShowCoverChange: (showCover: boolean) => void
+  includeInactive: boolean
+  onIncludeInactiveChange: (includeInactive: boolean) => void
+
   onDownloadCSV: () => void
-  // Owner only: leave out to hide the Rating 圖片 button.
+  // Owner only: with it, the download icon opens a menu that also offers
+  // the Rating image.
   onOpenRatingImage?: () => void
 }
 
-// The scores page's controls, portaled into the player page's sticky bar.
+// The scores page's controls, portaled into the player page's sticky bar:
+// everything that changes the table, in one row.
 const ScoresToolbar = ({
   filterTitle,
   count,
@@ -74,142 +89,224 @@ const ScoresToolbar = ({
   showAll,
   onConditionsChange,
   onShowAllChange,
+  search,
+  onSearchChange,
   sortable,
   orderingCollection,
   ordering,
   orderingDesc,
   onOrderingChange,
   onOrderingDescChange,
+  showCover,
+  onShowCoverChange,
+  includeInactive,
+  onIncludeInactiveChange,
   onDownloadCSV,
   onOpenRatingImage,
 }: ScoresToolbarProps) => {
   const [foldersOpen, setFoldersOpen] = useState(false)
 
+  const sortControl = (
+    <div className={playerClasses["sort-control"]}>
+      <IconSortVariant className={playerClasses["sort-icon"]} />
+      <SelectContainer
+        label="排序"
+        collection={orderingCollection}
+        value={[ordering]}
+        onValueChange={(event) => onOrderingChange(event.items[0].value)}
+      >
+        {orderingCollection.group().map(([type, group]) => (
+          <Select.ItemGroup key={type}>
+            <Select.ItemGroupLabel>{type}</Select.ItemGroupLabel>
+            {group.map((item) => (
+              <Select.Item key={item.value} item={item}>
+                <Select.ItemText>{item.label}</Select.ItemText>
+              </Select.Item>
+            ))}
+          </Select.ItemGroup>
+        ))}
+      </SelectContainer>
+      <Toggle.Root
+        className={playerClasses["sort-direction"]}
+        pressed={orderingDesc}
+        onPressedChange={onOrderingDescChange}
+        aria-label={`排序方向：${orderingDesc ? "降冪" : "升冪"}`}
+        title={orderingDesc ? "目前為降冪排序" : "目前為升冪排序"}
+      >
+        {orderingDesc ? <IconArrowDown /> : <IconArrowUp />}
+        <span>{orderingDesc ? "降冪" : "升冪"}</span>
+      </Toggle.Root>
+    </div>
+  )
+
   return (
-    <>
-      <div
-        role="group"
-        aria-label="篩選與排序"
-        className={playerClasses["filter-controls"]}
+    <div className={playerClasses["scores-toolbar"]}>
+      <Dialog.Root
+        lazyMount
+        unmountOnExit
+        open={foldersOpen}
+        onOpenChange={({ open }) => setFoldersOpen(open)}
       >
-        <Dialog.Root
-          lazyMount
-          unmountOnExit
-          open={foldersOpen}
-          onOpenChange={({ open }) => setFoldersOpen(open)}
-        >
-          <Dialog.Trigger asChild>
-            <button className={playerClasses["folders-trigger"]}>
-              <IconFolder />
-              <span className={playerClasses["filter-label"]}>篩選</span>
-              <span
-                className={playerClasses["filter-summary"]}
-                title={filterTitle}
-              >
-                {filterTitle}
-              </span>
-              <span
-                className={playerClasses["filter-count"]}
-                title={`${count} 譜面`}
-              >
-                {count}
-              </span>
-            </button>
-          </Dialog.Trigger>
-          <Portal>
-            <Dialog.Backdrop />
-            <Dialog.Positioner>
-              <Dialog.Content className={playerClasses["folders-dialog"]}>
-                <div className={playerClasses["folders-dialog-header"]}>
-                  <Dialog.Title>
-                    {advanced ? "進階篩選" : "資料夾篩選"}
-                  </Dialog.Title>
-                  <Switch
-                    checked={advanced}
-                    onCheckedChange={({ checked }) => onAdvancedChange(checked)}
-                  >
-                    進階模式
-                  </Switch>
-                  <Dialog.CloseTrigger asChild>
-                    <button aria-label="關閉">
-                      <IconClose />
-                    </button>
-                  </Dialog.CloseTrigger>
-                </div>
-                {advanced ? (
-                  <AdvancedFilter
-                    conditions={conditions}
-                    hasEffectiveConditions={hasEffectiveConditions}
-                    showAll={showAll}
-                    onConditionsChange={onConditionsChange}
-                    onShowAllChange={onShowAllChange}
-                  />
-                ) : (
-                  <Folders
-                    entries={folderEntries}
-                    filter={filter}
-                    difficulty={folderDifficulty}
-                    maxVersion={maxVersion}
-                    onFilterChange={(nextFilter) => {
-                      onFolderChange(nextFilter)
-                      // Picking a folder is the whole interaction in
-                      // non-advanced mode.
-                      setFoldersOpen(false)
-                    }}
-                  />
-                )}
-              </Dialog.Content>
-            </Dialog.Positioner>
-          </Portal>
-        </Dialog.Root>
-        {sortable ? (
-          <div className={playerClasses["sort-control"]}>
-            <IconSortVariant className={playerClasses["sort-icon"]} />
-            <SelectContainer
-              label="排序"
-              collection={orderingCollection}
-              value={[ordering]}
-              onValueChange={(event) => onOrderingChange(event.items[0].value)}
+        <Dialog.Trigger asChild>
+          <button className={playerClasses["folders-trigger"]}>
+            <IconFolder />
+            <span className={playerClasses["filter-label"]}>篩選</span>
+            <span
+              className={playerClasses["filter-summary"]}
+              title={filterTitle}
             >
-              {orderingCollection.group().map(([type, group]) => (
-                <Select.ItemGroup key={type}>
-                  <Select.ItemGroupLabel>{type}</Select.ItemGroupLabel>
-                  {group.map((item) => (
-                    <Select.Item key={item.value} item={item}>
-                      <Select.ItemText>{item.label}</Select.ItemText>
-                    </Select.Item>
-                  ))}
-                </Select.ItemGroup>
-              ))}
-            </SelectContainer>
-            <Toggle.Root
-              className={playerClasses["sort-direction"]}
-              pressed={orderingDesc}
-              onPressedChange={onOrderingDescChange}
-              aria-label={`排序方向：${orderingDesc ? "降冪" : "升冪"}`}
-              title={orderingDesc ? "目前為降冪排序" : "目前為升冪排序"}
+              {filterTitle}
+            </span>
+            <span
+              className={playerClasses["filter-count"]}
+              title={`${count} 譜面`}
             >
-              {orderingDesc ? <IconArrowDown /> : <IconArrowUp />}
-              <span>{orderingDesc ? "降冪" : "升冪"}</span>
-            </Toggle.Root>
-          </div>
-        ) : null}
-      </div>
-      <div
-        role="group"
-        aria-label="匯出"
-        className={`${playerClasses["toolbar-actions"]} ${playerClasses["hide-condensed"]}`}
-      >
-        <button className={playerClasses["csv-button"]} onClick={onDownloadCSV}>
-          <IconFileDownload /> 下載 CSV
-        </button>
-        {onOpenRatingImage != null ? (
-          <button onClick={onOpenRatingImage}>
-            <IconImage /> Rating 圖片
+              {count}
+            </span>
           </button>
-        ) : null}
+        </Dialog.Trigger>
+        <Portal>
+          <Dialog.Backdrop />
+          <Dialog.Positioner>
+            <Dialog.Content className={playerClasses["folders-dialog"]}>
+              <div className={playerClasses["folders-dialog-header"]}>
+                <Dialog.Title>
+                  {advanced ? "進階篩選" : "資料夾篩選"}
+                </Dialog.Title>
+                <Switch
+                  checked={advanced}
+                  onCheckedChange={({ checked }) => onAdvancedChange(checked)}
+                >
+                  進階模式
+                </Switch>
+                <Dialog.CloseTrigger asChild>
+                  <button aria-label="關閉">
+                    <IconClose />
+                  </button>
+                </Dialog.CloseTrigger>
+              </div>
+              {advanced ? (
+                <AdvancedFilter
+                  conditions={conditions}
+                  hasEffectiveConditions={hasEffectiveConditions}
+                  showAll={showAll}
+                  onConditionsChange={onConditionsChange}
+                  onShowAllChange={onShowAllChange}
+                />
+              ) : (
+                <Folders
+                  entries={folderEntries}
+                  filter={filter}
+                  difficulty={folderDifficulty}
+                  maxVersion={maxVersion}
+                  onFilterChange={(nextFilter) => {
+                    onFolderChange(nextFilter)
+                    // Picking a folder is the whole interaction in
+                    // non-advanced mode.
+                    setFoldersOpen(false)
+                  }}
+                />
+              )}
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+
+      {/* On phones it shrinks to its icon until focused or filled. */}
+      <label
+        className={playerClasses["song-search"]}
+        data-filled={search.trim() !== "" || undefined}
+      >
+        <IconMagnify aria-hidden />
+        <input
+          type="search"
+          aria-label="搜尋歌曲名稱或演出者"
+          placeholder="搜尋歌曲名稱或演出者"
+          value={search}
+          onChange={(event) => onSearchChange(event.currentTarget.value)}
+        />
+      </label>
+
+      {sortable ? (
+        <div className={playerClasses["sort-inline"]}>{sortControl}</div>
+      ) : null}
+
+      <div className={playerClasses["toolbar-icons"]}>
+        <Popover.Root positioning={{ placement: "bottom-end" }}>
+          <Popover.Trigger
+            className={playerClasses["icon-button"]}
+            aria-label="顯示設定"
+            title="顯示設定"
+          >
+            <IconTune aria-hidden />
+          </Popover.Trigger>
+          <Portal>
+            <Popover.Positioner>
+              <Popover.Content className={playerClasses["settings-popover"]}>
+                <Popover.Title className={playerClasses["popover-title"]}>
+                  顯示設定
+                </Popover.Title>
+                {/* On phones sorting lives here rather than in the row. */}
+                {sortable ? (
+                  <div className={playerClasses["sort-in-popover"]}>
+                    {sortControl}
+                  </div>
+                ) : null}
+                <Switch
+                  checked={showCover}
+                  onCheckedChange={({ checked }) => onShowCoverChange(checked)}
+                >
+                  顯示封面
+                </Switch>
+                <Switch
+                  checked={includeInactive}
+                  onCheckedChange={({ checked }) =>
+                    onIncludeInactiveChange(checked)
+                  }
+                >
+                  顯示已刪除樂曲
+                </Switch>
+              </Popover.Content>
+            </Popover.Positioner>
+          </Portal>
+        </Popover.Root>
+
+        {onOpenRatingImage == null ? (
+          <button
+            className={playerClasses["icon-button"]}
+            aria-label="下載 CSV"
+            title="下載 CSV"
+            onClick={onDownloadCSV}
+          >
+            <IconDownload aria-hidden />
+          </button>
+        ) : (
+          <Menu.Root
+            positioning={{ placement: "bottom-end" }}
+            onSelect={({ value }) => {
+              if (value === "csv") onDownloadCSV()
+              if (value === "rating-image") onOpenRatingImage()
+            }}
+          >
+            <Menu.Trigger
+              className={playerClasses["icon-button"]}
+              aria-label="下載"
+              title="下載"
+            >
+              <IconDownload aria-hidden />
+            </Menu.Trigger>
+            <Portal>
+              <Menu.Positioner>
+                <Menu.Content className={playerClasses["download-menu"]}>
+                  <Menu.Item value="csv">下載 CSV</Menu.Item>
+                  <Menu.Item value="rating-image">Rating 圖片</Menu.Item>
+                </Menu.Content>
+              </Menu.Positioner>
+            </Portal>
+          </Menu.Root>
+        )}
       </div>
-    </>
+    </div>
   )
 }
 

@@ -8,7 +8,6 @@ import { useQuery } from "urql"
 import IconMagnify from "~icons/mdi/magnify"
 
 import { Alert } from "../../common/components/ui/Alert"
-import { Switch } from "../../common/components/ui/Switch"
 import { useTable } from "../../common/utils/table"
 import { graphql, readFragment } from "../../graphql"
 import { DifficultyFolders } from "../components/Folders"
@@ -915,12 +914,23 @@ const PlayerScores = memo(function PlayerScores({
       showAll={showAll}
       onConditionsChange={handleConditionsChange}
       onShowAllChange={handleShowAllChange}
+      search={songSearch}
+      onSearchChange={(search) =>
+        void setScoreQuery(
+          { search: search.trim() === "" ? null : search },
+          { history: "replace" },
+        )
+      }
       sortable={!ratingFolder}
       orderingCollection={orderingCollection}
       ordering={ordering}
       orderingDesc={orderingDesc}
       onOrderingChange={(key) => setOrdering(key as Ordering)}
       onOrderingDescChange={setOrderingDesc}
+      showCover={showCover}
+      onShowCoverChange={setShowCover}
+      includeInactive={includeInactive}
+      onIncludeInactiveChange={setIncludeInactive}
       onDownloadCSV={downloadCSV}
       onOpenRatingImage={
         ownsScoreTable ? () => setRatingImageOpen(true) : undefined
@@ -954,41 +964,6 @@ const PlayerScores = memo(function PlayerScores({
         )}
       >
         <div>
-          <section
-            aria-label="搜尋與顯示設定"
-            className={classes["sidebar-tools"]}
-          >
-            <label className={classes["song-search"]}>
-              <IconMagnify aria-hidden />
-              <input
-                type="search"
-                aria-label="搜尋歌曲名稱或演出者"
-                placeholder="搜尋歌曲名稱或演出者"
-                value={songSearch}
-                onChange={(event) => {
-                  const search = event.currentTarget.value
-                  void setScoreQuery(
-                    { search: search.trim() === "" ? null : search },
-                    { history: "replace" },
-                  )
-                }}
-              />
-            </label>
-            <div className={classes["view-settings"]}>
-              <Switch
-                checked={includeInactive}
-                onCheckedChange={({ checked }) => setIncludeInactive(checked)}
-              >
-                顯示已刪除樂曲
-              </Switch>
-              <Switch
-                checked={showCover}
-                onCheckedChange={({ checked }) => setShowCover(checked)}
-              >
-                顯示封面
-              </Switch>
-            </div>
-          </section>
           {difficultyFolderActive ? (
             <section
               aria-label="分類／版本難易度"

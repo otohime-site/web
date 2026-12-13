@@ -170,10 +170,10 @@
   gap: var(--size-2);
 }
 
-.filter-controls {
+.scores-toolbar {
   display: flex;
+  width: 100%;
   min-width: 0;
-  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--size-2);
@@ -181,7 +181,7 @@
 
 .folders-trigger {
   display: flex;
-  flex: 1 1 32rem;
+  flex: 2 1 12rem;
   height: 2.75rem;
   min-width: 0;
   align-items: center;
@@ -273,21 +273,139 @@
   font: inherit;
 }
 
-.toolbar-actions {
+.song-search {
   display: flex;
+  flex: 1 1 9rem;
+  max-width: 20rem;
+  height: 2.75rem;
+  min-width: 8rem;
   align-items: center;
+  gap: var(--size-2);
+  margin: 0;
+  padding: 0 var(--size-3);
+  border: var(--border-size-1) solid var(--c-border);
+  border-radius: var(--radius-2);
+  background: var(--c-surface-1);
+  cursor: text;
+
+  &:focus-within {
+    border-color: var(--c-focus);
+    outline: 2px solid var(--c-focus);
+    outline-offset: -1px;
+  }
+
+  > svg {
+    flex: 0 0 auto;
+    color: var(--text-2);
+    font-size: var(--font-size-3);
+  }
+
+  > input {
+    min-width: 0;
+    height: 100%;
+    flex: 1 1 auto;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-1);
+    font-family: inherit;
+    font-size: 16px;
+
+    &::placeholder {
+      color: var(--text-2);
+      font-size: var(--font-size-1);
+      opacity: 1;
+    }
+  }
+}
+
+/* The sort control shows in the row, or (on phones) in the settings
+   popover; both copies share the same state. */
+.sort-in-popover {
+  display: none;
+}
+
+.toolbar-icons {
+  display: flex;
   gap: var(--size-2);
   margin-left: auto;
 }
 
-.csv-button {
+.icon-button {
+  width: 2.75rem;
   height: 2.75rem;
+  padding: 0;
   box-shadow: none;
-  font: inherit;
+  font-size: var(--font-size-3);
+
+  &[data-state="open"] {
+    border-color: var(--c-accent-border);
+    background: var(--c-accent-subtle);
+    color: var(--c-accent-text-strong);
+  }
+}
+
+.settings-popover,
+.download-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 14rem;
+  padding: var(--size-2);
+  border: var(--border-size-1) solid var(--c-border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--c-surface-2);
+  color: var(--text-1);
+  box-shadow: var(--shadow-3);
+}
+
+.settings-popover {
+  gap: var(--size-3);
+  padding: var(--size-3);
+
+  /* Label first, switches lined up on the right. */
+  [data-scope="switch"][data-part="root"] {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+}
+
+.popover-title {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--font-size-0);
+  font-weight: var(--font-weight-6);
+}
+
+.download-menu [data-part="item"] {
+  padding: var(--size-2) var(--size-3);
+  border-radius: var(--radius-2);
+  cursor: pointer;
   white-space: nowrap;
+
+  &[data-highlighted] {
+    background: var(--c-accent-subtle);
+  }
 }
 
 @media (max-width: 960px) {
+  /* Sorting keeps its icons; the labels make room for the row. */
+  .sort-inline {
+    [data-scope="select"][data-part="label"],
+    .sort-direction > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .sort-direction[data-scope="toggle"][data-part="root"] {
+      min-width: 2.75rem;
+    }
+  }
+
   /* Bleed across the page gutter so the sticky background spans the
      full viewport, while the content stays on the page's edge. */
   .top-bar,
@@ -330,34 +448,68 @@
     padding-inline: var(--size-2);
   }
 
-  .filter-controls {
-    width: 100%;
+  .scores-toolbar {
     gap: var(--size-1);
   }
 
   .folders-trigger {
-    flex: 1 1 100%;
+    flex: 1 1 0;
+    max-width: none;
   }
 
-  .sort-control {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .sort-control [data-scope="select"][data-part="root"],
-  .sort-control [data-scope="select"][data-part="control"] {
-    flex: 1 1 auto;
+  /* Search shrinks to its icon; focused or filled, it takes its own row. */
+  .song-search {
+    flex: 0 0 2.75rem;
     min-width: 0;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+
+    > input {
+      position: absolute;
+      width: 1px;
+      opacity: 0;
+    }
+
+    &:focus-within,
+    &[data-filled] {
+      order: 1;
+      flex: 1 1 100%;
+      max-width: none;
+      justify-content: flex-start;
+      padding: 0 var(--size-3);
+      cursor: text;
+
+      > input {
+        position: static;
+        width: auto;
+        opacity: 1;
+      }
+    }
   }
 
-  .sort-control [data-scope="select"][data-part="trigger"] {
-    width: 100%;
-    min-width: 7rem;
+  .toolbar-icons {
+    gap: var(--size-1);
+    margin-left: 0;
   }
 
-  .toolbar-actions {
-    width: 100%;
-    justify-content: flex-end;
+  .sort-inline {
+    display: none;
+  }
+
+  .sort-in-popover {
+    display: block;
+
+    .sort-control [data-scope="select"][data-part="root"],
+    .sort-control [data-scope="select"][data-part="control"] {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .sort-control [data-scope="select"][data-part="trigger"] {
+      width: 100%;
+      min-width: 7rem;
+    }
   }
 }
 
@@ -378,32 +530,12 @@
     gap: var(--size-1);
   }
 
-  .folders-trigger,
-  .csv-button {
+  .folders-trigger {
     height: 2.5rem;
   }
 
   .filter-summary {
     padding-left: var(--size-1);
-  }
-
-  .toolbar-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--size-1);
-    padding-top: var(--size-1);
-    border-top: var(--border-size-1) solid var(--c-border-subtle);
-  }
-
-  .toolbar-actions > button {
-    width: 100%;
-    height: 2.5rem;
-    justify-content: center;
-    padding-inline: var(--size-2);
-  }
-
-  .toolbar-actions > button:only-of-type {
-    grid-column: 1 / -1;
   }
 }
 
