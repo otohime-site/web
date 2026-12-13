@@ -61,7 +61,10 @@ interface ScoresToolbarProps {
   onOrderingChange: (ordering: string) => void
   onOrderingDescChange: (desc: boolean) => void
 
-  // View settings, behind the settings icon.
+  // View settings, behind the settings icon. Open state is the page's, so
+  // the table caption can open the popover too.
+  settingsOpen: boolean
+  onSettingsOpenChange: (open: boolean) => void
   showCover: boolean
   onShowCoverChange: (showCover: boolean) => void
   includeInactive: boolean
@@ -98,6 +101,8 @@ const ScoresToolbar = ({
   orderingDesc,
   onOrderingChange,
   onOrderingDescChange,
+  settingsOpen,
+  onSettingsOpenChange,
   showCover,
   onShowCoverChange,
   includeInactive,
@@ -237,7 +242,11 @@ const ScoresToolbar = ({
       ) : null}
 
       <div className={playerClasses["toolbar-icons"]}>
-        <Popover.Root positioning={{ placement: "bottom-end" }}>
+        <Popover.Root
+          positioning={{ placement: "bottom-end" }}
+          open={settingsOpen}
+          onOpenChange={({ open }) => onSettingsOpenChange(open)}
+        >
           <Popover.Trigger
             className={playerClasses["icon-button"]}
             aria-label={settingsLabel}

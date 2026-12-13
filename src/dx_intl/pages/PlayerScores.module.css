@@ -33,6 +33,15 @@
   }
 }
 
+/* Phones: the sort in force, which opens the settings popover. */
+.sort-hint button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-1);
+  padding-block: var(--size-1);
+  font-size: var(--font-size-0);
+}
+
 .search-scope {
   display: flex;
   flex-wrap: wrap;

@@ -6,8 +6,10 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 import { useQuery } from "urql"
 import IconMagnify from "~icons/mdi/magnify"
+import IconSortVariant from "~icons/mdi/sort-variant"
 
 import { Alert } from "../../common/components/ui/Alert"
+import { useMediaQuery } from "../../common/utils/browser"
 import { useTable } from "../../common/utils/table"
 import { graphql, readFragment } from "../../graphql"
 import { DifficultyFolders } from "../components/Folders"
@@ -609,6 +611,7 @@ const PlayerScores = memo(function PlayerScores({
   const ordering: Ordering =
     ratingLegacy && ratingGroupOrderings.includes(sort.key) ? "index" : sort.key
   const orderingDesc = sort.desc
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const setOrdering = useCallback(
     (key: Ordering) =>
       void setScoreQuery(
@@ -644,6 +647,17 @@ const PlayerScores = memo(function PlayerScores({
   const hasEffectiveConditions = conditions.some(isEffectiveCondition)
   const conditionsActive = hasEffectiveConditions || showAll
   const ratingFolder = !advanced && filter.rating_latest != null
+  // Phones keep the sort control in the settings popover, out of sight; a
+  // sort other than the default is spelled out above the table instead,
+  // and opens the popover.
+  const sortInPopover = useMediaQuery("(max-width: 720px)")
+  const sortHint =
+    sortInPopover && !ratingFolder && (ordering !== "index" || orderingDesc)
+      ? `依 ${
+          orderingCollection.items.find((item) => item.value === ordering)
+            ?.label ?? ordering
+        } ${orderingDesc ? "降冪" : "升冪"}排序`
+      : null
   const ratingCount = ratingFolder
     ? filter.rating_latest
       ? RATING_NEW_COUNT
@@ -927,6 +941,8 @@ const PlayerScores = memo(function PlayerScores({
       orderingCollection={orderingCollection}
       ordering={ordering}
       orderingDesc={orderingDesc}
+      settingsOpen={settingsOpen}
+      onSettingsOpenChange={setSettingsOpen}
       onOrderingChange={(key) => setOrdering(key as Ordering)}
       onOrderingDescChange={setOrderingDesc}
       showCover={showCover}
@@ -1004,6 +1020,7 @@ const PlayerScores = memo(function PlayerScores({
           >
             {difficultyFolderActive ||
             ratingCount != null ||
+            sortHint != null ||
             hiddenSearchSongCount > 0 ? (
               <div className={classes["table-caption"]}>
                 {difficultyFolderActive ? (
@@ -1018,6 +1035,17 @@ const PlayerScores = memo(function PlayerScores({
                       採計前 {ratingCount} / 顯示前 {ratingCount * 2}
                     </strong>
                     {` · 「新曲」為近兩代曲目（${latestRatingVersions.join("、")}）`}
+                  </p>
+                ) : null}
+                {sortHint != null ? (
+                  <p className={classes["sort-hint"]}>
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => setSettingsOpen(true)}
+                    >
+                      <IconSortVariant aria-hidden /> {sortHint}
+                    </button>
                   </p>
                 ) : null}
                 {hiddenSearchSongCount > 0 ? (
