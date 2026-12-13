@@ -963,7 +963,7 @@ const PlayerScores = memo(function PlayerScores({
           classes["scores-layout"],
         )}
       >
-        <div>
+        <div className={classes.sidebar}>
           <ScoreStats
             title={statsUseAllSongs ? "全曲" : filterTitle}
             count={statsEntries.length}

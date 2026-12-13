@@ -1,3 +1,5 @@
+import clsx from "clsx"
+
 import { Switch } from "../../common/components/ui/Switch"
 import { getScoreStats } from "../models/aggregation"
 import {
@@ -31,7 +33,7 @@ const ScoreStats = ({
 }: ScoreStatsProps) => (
   <section
     aria-labelledby="player-score-stats-title"
-    className={classes["score-stats-block"]}
+    className={clsx("card", classes["score-stats-block"])}
   >
     <div className={classes["stats-header"]}>
       <strong id="player-score-stats-title">

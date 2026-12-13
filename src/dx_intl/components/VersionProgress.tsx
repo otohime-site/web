@@ -1,3 +1,4 @@
+import clsx from "clsx"
 import { type CSSProperties, useMemo } from "react"
 import IconCheckCircle from "~icons/mdi/check-circle"
 
@@ -71,7 +72,7 @@ const VersionProgress = ({
   return (
     <section
       aria-labelledby="player-version-rewards-title"
-      className={`${classes["score-stats-block"]} ${classes["reward-block"]}`}
+      className={clsx("card", classes["score-stats-block"])}
     >
       <div className={classes["stats-header"]}>
         <strong id="player-version-rewards-title">
