@@ -48,11 +48,6 @@
   }
 }
 
-/* Clear of the sticky top bar's bottom edge. */
-.scores-layout {
-  margin-top: var(--size-2);
-}
-
 /* The sidebar holds only cards: stats, then version rewards. Narrow
    screens fold them behind the summary strip. */
 .sidebar,

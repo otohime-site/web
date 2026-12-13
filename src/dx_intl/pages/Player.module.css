@@ -178,7 +178,9 @@
   background: var(--c-accent);
 }
 
+/* Both tabs start clear of the sticky top bar's bottom edge. */
 .tab-content {
+  padding-top: var(--size-2);
   outline: none;
 }
 
