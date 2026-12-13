@@ -1,7 +1,7 @@
 import clsx from "clsx"
 import { useMemo } from "react"
 import { useQuery } from "urql"
-import { Link, Params } from "wouter"
+import { Link, Params, useLocation } from "wouter"
 import IconNavigateNext from "~icons/mdi/navigate-next"
 
 import { RatingHistoryPlot } from "../../common/components/RatingHistoryPlot"
@@ -23,6 +23,7 @@ import {
   gradeNames,
   legacyCourseRankNames,
   syncFlags,
+  versionReleases,
 } from "../models/constants"
 import {
   dxIntlRecordsWithHistoryFields,
@@ -33,6 +34,12 @@ import { getDifficultyClassName } from "../utils/styling"
 
 import tableClasses from "../components/PlayerScoreTable.module.css"
 import classes from "./PlayerHistory.module.css"
+
+const versionMarkers = versionReleases.map(({ version, start }) => ({
+  date: start,
+  label: version,
+  shortLabel: version.replace(/ PLUS$/, "+"),
+}))
 
 const dxIntlPlayersTimelinesDocument = graphql(`
   query dxIntlPlayersTimelines($nickname: String!) {
@@ -225,6 +232,7 @@ const hashToDateString = (hash: string): string => {
 }
 
 const PlayerHistory = ({ params }: { params: Params }) => {
+  const [, navigate] = useLocation()
   const [songsResult] = useQuery({
     query: dxIntlSongsDocument,
     pause: params.hash === null,
@@ -245,6 +253,18 @@ const PlayerHistory = ({ params }: { params: Params }) => {
     },
     pause: params.hash == null || params.hash.length === 0,
   })
+
+  // Memoized so the chart only redraws when the history itself changes.
+  const ratingPoints = useMemo(
+    () =>
+      (ratingGraphResult.data?.dx_intl_records_with_history ?? [])
+        .filter((record) => record.start != null && record.rating != null)
+        .map((record) => ({
+          date: new Date(record.start!),
+          rating: record.rating!,
+        })),
+    [ratingGraphResult.data],
+  )
 
   const flattedEntries = useMemo(
     () => flatSongsResult(songsResult.data),
@@ -479,25 +499,54 @@ const PlayerHistory = ({ params }: { params: Params }) => {
   const historyHref = (hash: string): string =>
     `/dxi/p/${params.nickname}/history/${hash}`
 
+  // A click on the chart opens the history entry nearest the upload under
+  // the pointer.
+  const openNearest = ({ date }: { date: Date }) => {
+    const nearest = timelines.reduce<(typeof timelines)[number] | undefined>(
+      (best, entry) =>
+        best == null ||
+        Math.abs(new Date(entry.time).getTime() - date.getTime()) <
+          Math.abs(new Date(best.time).getTime() - date.getTime())
+          ? entry
+          : best,
+      undefined,
+    )
+    if (nearest != null) navigate(`~${historyHref(nearest.hash)}`)
+  }
+
+  const ratingChart = (selected?: Date) =>
+    ratingPoints.length > 0 ? (
+      <RatingHistoryPlot
+        className={clsx(
+          classes["rating-chart"],
+          selected != null && classes.compact,
+        )}
+        compact={selected != null}
+        data={ratingPoints}
+        markers={versionMarkers}
+        maxRating={16750}
+        selected={selected}
+        onSelect={openNearest}
+      />
+    ) : null
+
   const historyContent =
     params.hash == null ? (
       <div>
         <p>請選擇一個時間檢視該時間的歷程。</p>
-        {ratingGraphResult.data?.dx_intl_records_with_history != null ? (
-          <RatingHistoryPlot
-            className={classes["rating-chart"]}
-            data={ratingGraphResult.data.dx_intl_records_with_history
-              .filter((record) => record.start != null)
-              .map((record) => ({
-                date: new Date(record.start!),
-                rating: record.rating ?? 0,
-              }))}
-            maxRating={16750}
-          />
-        ) : null}
+        {ratingChart()}
       </div>
-    ) : timelineResult.data == null ? null : (
-      showTimelineResult(timelineResult.data)
+    ) : (
+      <>
+        {ratingChart(
+          selectedTimeline != null
+            ? new Date(selectedTimeline.time)
+            : undefined,
+        )}
+        {timelineResult.data == null
+          ? null
+          : showTimelineResult(timelineResult.data)}
+      </>
     )
 
   return (

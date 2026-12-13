@@ -11,4 +11,8 @@
   > :is(figure, svg) {
     display: block;
   }
+
+  &[data-clickable] svg {
+    cursor: pointer;
+  }
 }

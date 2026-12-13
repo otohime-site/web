@@ -1,0 +1,47 @@
+/* Plot writes constant colors as SVG attributes on each mark's group; these
+   rules win over them, so the chart follows the theme tokens. */
+.line {
+  stroke: var(--c-accent);
+}
+
+.pointer-dot {
+  fill: var(--c-accent);
+  stroke: var(--c-surface-1);
+  stroke-width: 2;
+}
+
+.area {
+  fill: var(--c-accent);
+  fill-opacity: 0.08;
+}
+
+.baseline {
+  stroke: var(--c-border);
+}
+
+.marker {
+  stroke: var(--c-border);
+}
+
+/* Version names are game strings. */
+.marker-label {
+  font-family: var(--font-game);
+  fill: var(--c-text-muted);
+}
+
+.selected-rule {
+  stroke: var(--c-accent-border);
+  stroke-dasharray: 3 3;
+}
+
+.selected-dot {
+  fill: var(--c-surface-1);
+  stroke: var(--c-accent);
+}
+
+/* Range buttons sit at the chart's top right, above the plot. */
+.ranges {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--size-2);
+}

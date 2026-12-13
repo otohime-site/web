@@ -43,6 +43,30 @@ export const versions = [
   "MAGiCAL",
 ] as const
 
+// When each international version went live, at the 06:00 (UTC+8) daily
+// reset. Static until the server provides these; add the next one when its
+// date is announced. A date in the future is fine: charts only show the
+// releases inside their window.
+const release = (version: (typeof versions)[number], date: string) => ({
+  version,
+  start: new Date(`${date}T06:00:00+08:00`),
+})
+export const versionReleases = [
+  release("Splash", "2021-01-29"),
+  release("Splash PLUS", "2021-07-30"),
+  release("UNiVERSE", "2022-01-27"),
+  release("UNiVERSE PLUS", "2022-07-28"),
+  release("FESTiVAL", "2023-01-19"),
+  release("FESTiVAL PLUS", "2023-07-27"),
+  release("BUDDiES", "2024-01-18"),
+  release("BUDDiES PLUS", "2024-07-25"),
+  release("PRiSM", "2025-01-16"),
+  release("PRiSM PLUS", "2025-07-24"),
+  release("CiRCLE", "2026-01-22"),
+  release("CiRCLE PLUS", "2026-07-23"),
+  release("MAGiCAL", "2027-01-21"), // planned
+]
+
 export const levels = [
   // Used as lookups
   "1",

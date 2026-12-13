@@ -219,6 +219,11 @@
 
 .rating-chart {
   min-height: 18rem;
+
+  &.compact {
+    min-height: 10rem;
+    margin-bottom: var(--size-3);
+  }
 }
 
 @media (max-width: 960px) {
