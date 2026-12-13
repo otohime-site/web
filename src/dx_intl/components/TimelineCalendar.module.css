@@ -1,0 +1,221 @@
+/* Fills its container (the sticky rail on wide screens); only the month
+   list scrolls, so the year buttons stay put. */
+.calendar {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--size-2);
+}
+
+.years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-1);
+
+  > button {
+    min-inline-size: auto;
+    padding: var(--size-1) var(--size-2);
+    border-color: var(--c-border-subtle);
+    box-shadow: none;
+    font-size: var(--font-size-0);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Month paging is for the side-by-side layout only. */
+.pager {
+  display: none;
+}
+
+.scroller {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--size-3);
+  padding-right: var(--size-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* No content-visibility here: its placeholder heights would throw off
+   jumpToYear's measurements, and a few dozen small grids render cheaply. */
+.month {
+  > h3 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0;
+    padding: var(--size-1) var(--size-2);
+    background: var(--c-surface-0);
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-6);
+  }
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekdays {
+  color: var(--text-2);
+  font-size: var(--font-size-0);
+}
+
+.days {
+  row-gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 0;
+  }
+
+  > li:first-child {
+    grid-column-start: var(--first-column);
+  }
+}
+
+.day {
+  position: relative;
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-round);
+  color: var(--text-2);
+  font-size: var(--font-size-1);
+  opacity: 0.6;
+}
+
+.active {
+  background: var(--c-accent-subtle);
+  color: var(--c-accent-text-strong);
+  font-weight: var(--font-weight-6);
+  opacity: 1;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--c-accent-subtle-hover);
+  }
+
+  &[aria-current] {
+    background: var(--c-accent);
+    color: var(--c-accent-fg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 1px;
+  }
+}
+
+/* Uploads on that day, when there is more than one. */
+.count {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.3rem;
+  min-width: 1rem;
+  padding: 0 0.2rem;
+  border-radius: var(--radius-round);
+  background: var(--c-surface-1);
+  box-shadow: 0 0 0 1px var(--c-accent-border);
+  color: var(--c-accent-text);
+  font-size: 0.65rem;
+  line-height: 1rem;
+}
+
+/* The times on the selected day, when it has more than one. */
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-1);
+  margin-top: var(--size-2);
+
+  > a {
+    padding: var(--size-1) var(--size-2);
+    border: var(--border-size-1) solid var(--c-border-subtle);
+    border-radius: var(--radius-round);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--c-accent-border);
+    }
+
+    &[aria-current] {
+      border-color: var(--c-accent);
+      background: var(--c-accent-subtle);
+      color: var(--c-accent-text-strong);
+      font-weight: var(--font-weight-6);
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .calendar {
+    position: relative;
+  }
+
+  /* Swipe through months instead of jumping by year. */
+  .years {
+    display: none;
+  }
+
+  .pager {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    gap: var(--size-1);
+
+    > button {
+      display: inline-flex;
+      min-inline-size: auto;
+      width: 2.75rem;
+      height: 2.25rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* One month per screen, newest on the right where scrolling starts. */
+  .scroller {
+    flex-direction: row-reverse;
+    gap: 0;
+    padding-right: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .month {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+
+    > h3 {
+      position: static;
+      padding: var(--size-2) 0;
+      line-height: 2.25rem;
+      background: none;
+    }
+  }
+
+  .day {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

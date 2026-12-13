@@ -5,6 +5,7 @@
   gap: var(--size-4);
 }
 
+/* The calendar inside scrolls; the rail only sizes it to the viewport. */
 .timeline-rail {
   position: sticky;
   top: calc(
@@ -16,44 +17,12 @@
       var(--size-6)
   );
   flex-direction: column;
-  gap: var(--size-1);
-  padding-right: var(--size-2);
-  overflow-y: auto;
-
-  > strong {
-    padding: var(--size-2);
-    color: var(--text-2);
-    font-size: var(--font-size-1);
-  }
-}
-
-.timeline-link {
-  display: block;
-  padding: var(--size-2) var(--size-3);
-  border-left: var(--border-size-2) solid transparent;
-  border-radius: var(--radius-2);
-  color: var(--text-2);
-  font-size: var(--font-size-1);
-  text-decoration: none;
-
-  &:hover {
-    background: var(--c-surface-hover);
-    color: var(--text-1);
-  }
-
-  &.active {
-    border-left-color: var(--c-accent);
-    background: var(--c-surface-hover);
-    color: var(--text-1);
-    font-weight: var(--font-weight-6);
-  }
 }
 
 .history-content {
   min-width: 0;
 }
 
-.mobile-timeline,
 .mobile-selected-time {
   display: none;
 }
@@ -257,12 +226,10 @@
     display: block;
   }
 
+  /* Above the content, one month at a time. */
   .timeline-rail {
-    display: none;
-  }
-
-  .mobile-timeline {
-    display: block;
+    position: static;
+    max-height: none;
     margin-bottom: var(--size-3);
   }
 

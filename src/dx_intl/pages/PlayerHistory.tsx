@@ -2,16 +2,14 @@ import clsx from "clsx"
 import { useMemo } from "react"
 import { useQuery } from "urql"
 import { Link, Params } from "wouter"
-import { navigate } from "wouter/use-browser-location"
 import IconNavigateNext from "~icons/mdi/navigate-next"
 
 import { RatingHistoryPlot } from "../../common/components/RatingHistoryPlot"
 import { Alert } from "../../common/components/ui/Alert"
-import { ScrollableSegmentGroupRoot } from "../../common/components/ui/ScrollableSegmentGroupRoot"
-import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { formatDateTime } from "../../common/utils/datetime"
 import { ResultOf, graphql, readFragment } from "../../graphql"
 import { ComboFlag, SyncFlag } from "../components/Flags"
+import TimelineCalendar from "../components/TimelineCalendar"
 import Variant from "../components/Variant"
 import {
   flatSongsResult,
@@ -506,36 +504,13 @@ const PlayerHistory = ({ params }: { params: Params }) => {
     <>
       <div className={classes["history-layout"]}>
         <nav aria-label="歷史紀錄時間" className={classes["timeline-rail"]}>
-          <strong>時間</strong>
-          {timelines.map(({ time, hash, label }) => (
-            <Link
-              key={time}
-              aria-current={hash === params.hash ? "page" : undefined}
-              className={clsx(
-                classes["timeline-link"],
-                hash === params.hash && classes.active,
-              )}
-              href={`~${historyHref(hash)}`}
-            >
-              <time dateTime={time}>{label}</time>
-            </Link>
-          ))}
+          <TimelineCalendar
+            entries={timelines}
+            hrefFor={historyHref}
+            selectedHash={params.hash}
+          />
         </nav>
         <div className={classes["history-content"]}>
-          <div className={classes["mobile-timeline"]}>
-            <ScrollableSegmentGroupRoot
-              value={params.hash ?? ""}
-              onValueChange={({ value }) => {
-                if (value != null) navigate(historyHref(value))
-              }}
-            >
-              {timelines.map(({ time, hash, label }) => (
-                <SegmentGroupItem key={time} value={hash}>
-                  {label}
-                </SegmentGroupItem>
-              ))}
-            </ScrollableSegmentGroupRoot>
-          </div>
           {selectedTimeline != null ? (
             <time
               className={classes["mobile-selected-time"]}

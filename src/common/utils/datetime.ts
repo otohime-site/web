@@ -24,6 +24,17 @@ const numericDf = new Intl.DateTimeFormat("zh-TW", {
   month: "2-digit",
   day: "2-digit",
 })
+const monthDf = new Intl.DateTimeFormat("zh-TW", {
+  year: "numeric",
+  month: "long",
+})
+const timeDf = new Intl.DateTimeFormat("zh-TW", {
+  hour: "numeric",
+  minute: "numeric",
+})
+const weekdayNarrowDf = new Intl.DateTimeFormat("zh-TW", {
+  weekday: "narrow",
+})
 const rtf = new Intl.RelativeTimeFormat("zh-TW", { style: "short" })
 
 export const formatDate = (input: Date): string => {
@@ -34,6 +45,16 @@ export const formatNumericDate = (input: Date): string => {
 }
 export const formatDateTime = (input: Date): string => {
   return dtf.format(input)
+}
+
+export const formatMonth = (input: Date): string => {
+  return monthDf.format(input)
+}
+export const formatTime = (input: Date): string => {
+  return timeDf.format(input)
+}
+export const formatWeekdayNarrow = (input: Date): string => {
+  return weekdayNarrowDf.format(input)
 }
 
 export const formatRelative = (input: Date): string => {
