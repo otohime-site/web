@@ -1,44 +1,26 @@
-import { Dialog } from "@ark-ui/react/dialog"
-import { Portal } from "@ark-ui/react/portal"
-import { Select, createListCollection } from "@ark-ui/react/select"
-import { Toggle } from "@ark-ui/react/toggle"
+import { createListCollection } from "@ark-ui/react/select"
 import clsx from "clsx"
 import saveAs from "file-saver"
 import { createMultiParser, createParser, useQueryStates } from "nuqs"
-import {
-  type CSSProperties,
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
+import { memo, useCallback, useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 import { useQuery } from "urql"
-import IconArrowDown from "~icons/mdi/arrow-down"
-import IconArrowUp from "~icons/mdi/arrow-up"
-import IconCheckCircle from "~icons/mdi/check-circle"
-import IconClose from "~icons/mdi/close"
-import IconFileDownload from "~icons/mdi/file-download"
-import IconFolder from "~icons/mdi/folder"
-import IconImage from "~icons/mdi/image"
 import IconMagnify from "~icons/mdi/magnify"
-import IconSortVariant from "~icons/mdi/sort-variant"
 
 import { Alert } from "../../common/components/ui/Alert"
-import { SelectContainer } from "../../common/components/ui/SelectContainer"
 import { Switch } from "../../common/components/ui/Switch"
 import { useTable } from "../../common/utils/table"
 import { graphql, readFragment } from "../../graphql"
-import AdvancedFilter from "../components/AdvancedFilter"
-import { ComboFlag, DxStarFlag, SyncFlag } from "../components/Flags"
-import Folders, { DifficultyFolders } from "../components/Folders"
+import { DifficultyFolders } from "../components/Folders"
 import type { RatingImageInfo } from "../components/PlayerRatingCanvas"
 import PlayerRatingImage from "../components/PlayerRatingImage"
 import {
   PlayerScoreTable,
   getValueColumn,
 } from "../components/PlayerScoreTable"
+import ScoreStats from "../components/ScoreStats"
+import ScoresToolbar from "../components/ScoresToolbar"
+import VersionProgress from "../components/VersionProgress"
 import {
   ESTIMATED_INTERNAL_LV,
   ScoreTableEntry,
@@ -47,23 +29,17 @@ import {
   getDxScoreFields,
   getRating,
   getScoreStats,
-  getVersionRewardProgress,
 } from "../models/aggregation"
 import {
-  DX_STAR_BORDERS,
-  type Difficulty,
-  RANK_SCORES,
   RATING_NEW_COUNT,
   RATING_OLD_COUNT,
   categories,
   comboFlags,
   difficulties,
-  difficultyShortNames,
   getClosestRatingTarget,
   levelCompareKey,
   levels,
   syncFlags,
-  versionTitleExcludes,
   versions,
 } from "../models/constants"
 import {
@@ -88,7 +64,6 @@ import { dxIntlScoresFields } from "../models/fragments"
 import { dxIntlSongsDocument } from "../models/queries"
 
 import layoutClasses from "../../common/components/PlayerLayout.module.css"
-import playerClasses from "./Player.module.css"
 import classes from "./PlayerScores.module.css"
 
 type FolderQuery =
@@ -656,7 +631,6 @@ const PlayerScores = memo(function PlayerScores({
   const [allSongs, setAllSongs] = useState(false)
   const [expandedHash, setExpandedHash] = useState<string | null>(null)
   const [ratingImageOpen, setRatingImageOpen] = useState(false)
-  const [foldersOpen, setFoldersOpen] = useState(false)
 
   // Old or hand-edited URLs can combine mutually exclusive states. Remove
   // stale conditions so normal folders and folder=all stay deterministic.
@@ -816,44 +790,6 @@ const PlayerScores = memo(function PlayerScores({
     !advanced && folder.startsWith("version-")
       ? Number(folder.slice("version-".length))
       : null
-  const versionRewards = useMemo(
-    () =>
-      rewardVersion == null
-        ? []
-        : getVersionRewardProgress(allEntries, rewardVersion),
-    [allEntries, rewardVersion],
-  )
-  // Titles of the selected version's songs that never count for rewards.
-  const rewardExcludedTitles = useMemo(
-    () =>
-      rewardVersion == null
-        ? []
-        : [
-            ...new Set(
-              allEntries
-                .filter(
-                  (entry) =>
-                    (rewardVersion <= 1
-                      ? entry.version <= 1
-                      : entry.version === rewardVersion) &&
-                    versionTitleExcludes.includes(entry.song_id),
-                )
-                .map((entry) => entry.title),
-            ),
-          ],
-    [allEntries, rewardVersion],
-  )
-  const rewardNotices = [
-    rewardVersion === maxVersion
-      ? "此為最新版本，名牌將在下次版本更新時彙整發放。"
-      : null,
-    rewardVersion != null && rewardVersion <= 1
-      ? `數字為兩版本合計，但表格只會顯示篩選的版本。`
-      : null,
-    rewardExcludedTitles.length > 0
-      ? `${rewardExcludedTitles.map((title) => `《${title}》`).join("")}不算。`
-      : null,
-  ].filter((notice) => notice != null)
 
   const clearConditionsConfirmed = useCallback(
     (message: string) => conditions.length === 0 || window.confirm(message),
@@ -908,8 +844,6 @@ const PlayerScores = memo(function PlayerScores({
         folder: getFolderQuery(nextFilter),
         filter: null,
       })
-      // Picking a folder is the whole interaction in non-advanced mode.
-      setFoldersOpen(false)
     },
     [setScoreQuery],
   )
@@ -966,129 +900,32 @@ const PlayerScores = memo(function PlayerScores({
   }
 
   const toolbar = (
-    <>
-      <div
-        role="group"
-        aria-label="篩選與排序"
-        className={playerClasses["filter-controls"]}
-      >
-        <Dialog.Root
-          lazyMount
-          unmountOnExit
-          open={foldersOpen}
-          onOpenChange={({ open }) => setFoldersOpen(open)}
-        >
-          <Dialog.Trigger asChild>
-            <button className={playerClasses["folders-trigger"]}>
-              <IconFolder />
-              <span className={playerClasses["filter-label"]}>篩選</span>
-              <span
-                className={playerClasses["filter-summary"]}
-                title={folderButtonTitle}
-              >
-                {folderButtonTitle}
-              </span>
-              <span
-                className={playerClasses["filter-count"]}
-                title={`${table.entries.length} 譜面`}
-              >
-                {table.entries.length}
-              </span>
-            </button>
-          </Dialog.Trigger>
-          <Portal>
-            <Dialog.Backdrop />
-            <Dialog.Positioner>
-              <Dialog.Content className={playerClasses["folders-dialog"]}>
-                <div className={playerClasses["folders-dialog-header"]}>
-                  <Dialog.Title>
-                    {advanced ? "進階篩選" : "資料夾篩選"}
-                  </Dialog.Title>
-                  <Switch
-                    checked={advanced}
-                    onCheckedChange={({ checked }) =>
-                      handleAdvancedChange(checked)
-                    }
-                  >
-                    進階模式
-                  </Switch>
-                  <Dialog.CloseTrigger asChild>
-                    <button aria-label="關閉">
-                      <IconClose />
-                    </button>
-                  </Dialog.CloseTrigger>
-                </div>
-                {advanced ? (
-                  <AdvancedFilter
-                    conditions={conditions}
-                    hasEffectiveConditions={hasEffectiveConditions}
-                    showAll={showAll}
-                    onConditionsChange={handleConditionsChange}
-                    onShowAllChange={handleShowAllChange}
-                  />
-                ) : (
-                  <Folders
-                    entries={folderEntries}
-                    filter={filter}
-                    difficulty={folderDifficulty}
-                    maxVersion={maxVersion}
-                    onFilterChange={handleFolderChange}
-                  />
-                )}
-              </Dialog.Content>
-            </Dialog.Positioner>
-          </Portal>
-        </Dialog.Root>
-        {!ratingFolder ? (
-          <div className={playerClasses["sort-control"]}>
-            <IconSortVariant className={playerClasses["sort-icon"]} />
-            <SelectContainer
-              label="排序"
-              collection={orderingCollection}
-              value={[ordering]}
-              onValueChange={(event) =>
-                setOrdering(event.items[0].value as Ordering)
-              }
-            >
-              {orderingCollection.group().map(([type, group]) => (
-                <Select.ItemGroup key={type}>
-                  <Select.ItemGroupLabel>{type}</Select.ItemGroupLabel>
-                  {group.map((item) => (
-                    <Select.Item key={item.value} item={item}>
-                      <Select.ItemText>{item.label}</Select.ItemText>
-                    </Select.Item>
-                  ))}
-                </Select.ItemGroup>
-              ))}
-            </SelectContainer>
-            <Toggle.Root
-              className={playerClasses["sort-direction"]}
-              pressed={orderingDesc}
-              onPressedChange={setOrderingDesc}
-              aria-label={`排序方向：${orderingDesc ? "降冪" : "升冪"}`}
-              title={orderingDesc ? "目前為降冪排序" : "目前為升冪排序"}
-            >
-              {orderingDesc ? <IconArrowDown /> : <IconArrowUp />}
-              <span>{orderingDesc ? "降冪" : "升冪"}</span>
-            </Toggle.Root>
-          </div>
-        ) : null}
-      </div>
-      <div
-        role="group"
-        aria-label="匯出"
-        className={`${playerClasses["toolbar-actions"]} ${playerClasses["hide-condensed"]}`}
-      >
-        <button className={playerClasses["csv-button"]} onClick={downloadCSV}>
-          <IconFileDownload /> 下載 CSV
-        </button>
-        {ownsScoreTable ? (
-          <button onClick={() => setRatingImageOpen(true)}>
-            <IconImage /> Rating 圖片
-          </button>
-        ) : null}
-      </div>
-    </>
+    <ScoresToolbar
+      filterTitle={folderButtonTitle}
+      count={table.entries.length}
+      advanced={advanced}
+      onAdvancedChange={handleAdvancedChange}
+      folderEntries={folderEntries}
+      filter={filter}
+      folderDifficulty={folderDifficulty}
+      maxVersion={maxVersion}
+      onFolderChange={handleFolderChange}
+      conditions={conditions}
+      hasEffectiveConditions={hasEffectiveConditions}
+      showAll={showAll}
+      onConditionsChange={handleConditionsChange}
+      onShowAllChange={handleShowAllChange}
+      sortable={!ratingFolder}
+      orderingCollection={orderingCollection}
+      ordering={ordering}
+      orderingDesc={orderingDesc}
+      onOrderingChange={(key) => setOrdering(key as Ordering)}
+      onOrderingDescChange={setOrderingDesc}
+      onDownloadCSV={downloadCSV}
+      onOpenRatingImage={
+        ownsScoreTable ? () => setRatingImageOpen(true) : undefined
+      }
+    />
   )
 
   return (
@@ -1172,171 +1009,21 @@ const PlayerScores = memo(function PlayerScores({
               </Alert>
             </section>
           ) : null}
-          <section
-            aria-labelledby="player-score-stats-title"
-            className={classes["score-stats-block"]}
-          >
-            <div className={classes["stats-header"]}>
-              <strong id="player-score-stats-title">
-                {statsUseAllSongs ? "全曲" : filterTitle} ({statsEntries.length}
-                )
-              </strong>
-              {showAll ? null : (
-                <Switch
-                  checked={allSongs}
-                  onCheckedChange={({ checked }) => setAllSongs(checked)}
-                >
-                  全曲統計
-                </Switch>
-              )}
-            </div>
-            <div className={classes["stats-groups"]}>
-              <section className={classes["stats-group"]}>
-                <h3>達成率</h3>
-                <ul className={classes["stats-list"]}>
-                  {stats.scoreStats.map((count, index) =>
-                    index !== 1 && index !== 2 ? (
-                      <li key={RANK_SCORES[index][1]}>
-                        <span className={classes["rank-label"]}>
-                          {RANK_SCORES[index][1]}
-                        </span>
-                        <span>{count}</span>
-                      </li>
-                    ) : null,
-                  )}
-                </ul>
-              </section>
-              <section className={classes["stats-group"]}>
-                <h3>Combo</h3>
-                <ul className={classes["stats-list"]}>
-                  {stats.comboStats.map((count, index) =>
-                    index !== 0 ? (
-                      <li key={comboFlags[index]}>
-                        <ComboFlag flag={comboFlags[index]} />
-                        <span>{count}</span>
-                      </li>
-                    ) : null,
-                  )}
-                </ul>
-              </section>
-              <section className={classes["stats-group"]}>
-                <h3>Sync</h3>
-                <ul className={classes["stats-list"]}>
-                  {stats.syncStats.map((count, index) =>
-                    index !== 0 ? (
-                      <li key={syncFlags[index]}>
-                        <SyncFlag flag={syncFlags[index]} />
-                        <span>{count}</span>
-                      </li>
-                    ) : null,
-                  )}
-                </ul>
-              </section>
-              <section className={classes["stats-group"]}>
-                <h3>DX</h3>
-                <ul className={classes["stats-list"]}>
-                  {DX_STAR_BORDERS.map((border, index) => (
-                    <li key={border}>
-                      <DxStarFlag star={index + 1} />
-                      <span>{stats.dxStarStats[index]}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </div>
-          </section>
-          {rewardVersion != null && versionRewards.length > 0 ? (
-            <section
-              aria-labelledby="player-version-rewards-title"
-              className={clsx(
-                classes["score-stats-block"],
-                classes["reward-block"],
-              )}
-            >
-              <div className={classes["stats-header"]}>
-                <strong id="player-version-rewards-title">
-                  {rewardVersion <= 1
-                    ? "maimai / maimai PLUS"
-                    : versions[rewardVersion]}{" "}
-                  版本牌進度
-                </strong>
-              </div>
-              <p>點選對應難易度的區塊可以切換難易度。</p>
-              {rewardNotices.length > 0 ? (
-                <Alert severity="info">
-                  {rewardNotices.map((notice) => (
-                    <p key={notice}>{notice}</p>
-                  ))}
-                </Alert>
-              ) : null}
-              <ul className={classes["reward-list"]}>
-                {versionRewards.map(
-                  ({ key, title, achieved, total, difficulties: progress }) => {
-                    const complete = achieved === total
-                    return (
-                      <li key={key} data-complete={complete ? "" : undefined}>
-                        <span className={classes["reward-title"]}>{title}</span>
-                        <span className={classes["reward-flag"]}>
-                          {key === "sss" ? (
-                            <span className={classes["rank-label"]}>SSS</span>
-                          ) : key === "fdx" ? (
-                            <SyncFlag flag="fdx" />
-                          ) : (
-                            <ComboFlag flag={key} />
-                          )}
-                        </span>
-                        <span
-                          className={classes["reward-bar"]}
-                          role="group"
-                          aria-label={title}
-                        >
-                          {progress.map((item, difficulty) => {
-                            if (item.total === 0) return null
-                            const label = `${difficultyShortNames[difficulty]} ${item.achieved}/${item.total}${item.achieved < item.total ? ` · 剩 ${item.total - item.achieved}` : " ✔"}`
-                            return (
-                              <button
-                                key={difficulties[difficulty]}
-                                type="button"
-                                className={
-                                  classes[
-                                    `reward-segment-${difficulty as Exclude<Difficulty, 4>}`
-                                  ]
-                                }
-                                style={
-                                  {
-                                    flexGrow: item.total,
-                                    "--progress": `${(item.achieved / item.total) * 100}%`,
-                                  } as CSSProperties
-                                }
-                                data-tooltip={label}
-                                aria-label={`${label}，切換至 ${difficulties[difficulty]}`}
-                                aria-pressed={folderDifficulty === difficulty}
-                                onClick={() =>
-                                  handleFolderDifficultyChange(difficulty)
-                                }
-                              />
-                            )
-                          })}
-                        </span>
-                        <span className={classes["reward-count"]}>
-                          {complete ? (
-                            <>
-                              <IconCheckCircle aria-hidden />
-                              達成
-                            </>
-                          ) : (
-                            <>
-                              {achieved}
-                              <small>/{total}</small>
-                            </>
-                          )}
-                        </span>
-                      </li>
-                    )
-                  },
-                )}
-              </ul>
-            </section>
+          <ScoreStats
+            title={statsUseAllSongs ? "全曲" : filterTitle}
+            count={statsEntries.length}
+            stats={stats}
+            allSongs={allSongs}
+            onAllSongsChange={showAll ? undefined : setAllSongs}
+          />
+          {rewardVersion != null ? (
+            <VersionProgress
+              entries={allEntries}
+              version={rewardVersion}
+              maxVersion={maxVersion}
+              difficulty={folderDifficulty}
+              onDifficultyChange={handleFolderDifficultyChange}
+            />
           ) : null}
         </div>
         <div>
