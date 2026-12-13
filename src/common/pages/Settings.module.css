@@ -7,11 +7,10 @@
   }
 }
 
+/* Global .card blocks, with more room. */
 .section {
-  border: var(--border-size-1) solid var(--c-border-subtle);
-  background: var(--c-surface-1);
-  border-radius: var(--radius-3);
-  padding: var(--size-4);
+  --card-padding: var(--size-4);
+  padding: var(--size-4) var(--card-padding);
   margin-bottom: var(--size-4);
 
   h4 {
