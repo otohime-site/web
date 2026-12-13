@@ -964,26 +964,6 @@ const PlayerScores = memo(function PlayerScores({
         )}
       >
         <div>
-          {difficultyFolderActive ? (
-            <section
-              aria-label="分類／版本難易度"
-              className={classes["difficulty-folders"]}
-            >
-              <DifficultyFolders
-                difficulty={folderDifficulty}
-                onDifficultyChange={handleFolderDifficultyChange}
-              />
-            </section>
-          ) : ratingCount != null ? (
-            <section
-              aria-label="Rating 組成說明"
-              className={classes["rating-notice"]}
-            >
-              <Alert severity="info">
-                {`採計前 ${ratingCount} / 顯示前 ${ratingCount * 2}；「新曲」為近兩代曲目（${latestRatingVersions.join("、")}）`}
-              </Alert>
-            </section>
-          ) : null}
           <ScoreStats
             title={statsUseAllSongs ? "全曲" : filterTitle}
             count={statsEntries.length}
@@ -1002,32 +982,50 @@ const PlayerScores = memo(function PlayerScores({
           ) : null}
         </div>
         <div>
-          {hiddenSearchSongCount > 0 ? (
-            <section
-              aria-label="搜尋範圍提示"
-              className={classes["search-scope-notice"]}
-            >
-              <Alert severity="info">
-                <p>
-                  {table.entries.length === 0
-                    ? `「${filterTitle}」中找不到符合「${songSearch.trim()}」的譜面，全曲中有 ${hiddenSearchSongCount} 首符合。`
-                    : `「${filterTitle}」之外還有 ${hiddenSearchSongCount} 首符合「${songSearch.trim()}」的歌曲。`}
-                </p>
-                <button type="button" onClick={() => handleShowAllChange(true)}>
-                  <IconMagnify aria-hidden /> 在全曲中搜尋
-                </button>
-              </Alert>
-            </section>
-          ) : null}
-          <PlayerScoreTable
-            table={table.entries}
-            showCover={showCover}
-            afterCircle={afterCircle}
-            ratingGroupTarget={ratingLegacy ? undefined : ratingGroupTarget}
-            valueColumn={ratingFolder ? "rating" : getValueColumn(ordering)}
-            expandedHash={expandedHash}
-            onChartToggle={handleChartToggle}
-          />
+          <section aria-label="成績表" className={classes["table-card"]}>
+            {difficultyFolderActive ||
+            ratingCount != null ||
+            hiddenSearchSongCount > 0 ? (
+              <div className={classes["table-caption"]}>
+                {difficultyFolderActive ? (
+                  <DifficultyFolders
+                    className={classes["caption-difficulties"]}
+                    difficulty={folderDifficulty}
+                    onDifficultyChange={handleFolderDifficultyChange}
+                  />
+                ) : ratingCount != null ? (
+                  <p>
+                    <strong>
+                      採計前 {ratingCount} / 顯示前 {ratingCount * 2}
+                    </strong>
+                    {` · 「新曲」為近兩代曲目（${latestRatingVersions.join("、")}）`}
+                  </p>
+                ) : null}
+                {hiddenSearchSongCount > 0 ? (
+                  <p className={classes["search-scope"]}>
+                    {table.entries.length === 0
+                      ? `「${filterTitle}」中找不到符合「${songSearch.trim()}」的譜面，全曲中有 ${hiddenSearchSongCount} 首符合。`
+                      : `「${filterTitle}」之外還有 ${hiddenSearchSongCount} 首符合「${songSearch.trim()}」的歌曲。`}
+                    <button
+                      type="button"
+                      onClick={() => handleShowAllChange(true)}
+                    >
+                      <IconMagnify aria-hidden /> 在全曲中搜尋
+                    </button>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            <PlayerScoreTable
+              table={table.entries}
+              showCover={showCover}
+              afterCircle={afterCircle}
+              ratingGroupTarget={ratingLegacy ? undefined : ratingGroupTarget}
+              valueColumn={ratingFolder ? "rating" : getValueColumn(ordering)}
+              expandedHash={expandedHash}
+              onChartToggle={handleChartToggle}
+            />
+          </section>
         </div>
       </div>
     </>
