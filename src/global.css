@@ -135,6 +135,48 @@ a.btn {
   text-decoration: none;
 }
 
+/* Card: a bordered block of the page; --card-padding is its inline padding.
+   Zero specificity, so a module's own rules always win.
+
+   A table placed directly in a card spans the card: header band, row hover
+   and row backgrounds run to the card's edges, while columns keep their
+   widths and row lines stay inset. The edge cells paint their own
+   background into the card's padding. */
+:where(.card) {
+  --card-padding: var(--size-3);
+  padding: var(--size-3) var(--card-padding);
+  border: var(--border-size-1) solid var(--c-border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--c-surface-1);
+  overflow: clip;
+}
+
+:where(.card > table) {
+  border: 0;
+  border-radius: 0;
+
+  :is(th, td) {
+    border-radius: 0;
+  }
+  :is(th, td):is(:first-child, :last-child) {
+    position: relative;
+  }
+  :is(th, td):first-child::before,
+  :is(th, td):last-child::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: var(--card-padding);
+    background: inherit;
+  }
+  :is(th, td):first-child::before {
+    right: 100%;
+  }
+  :is(th, td):last-child::after {
+    left: 100%;
+  }
+}
+
 [hidden]:where(:not([hidden="until-found"])) {
   display: none !important;
 }

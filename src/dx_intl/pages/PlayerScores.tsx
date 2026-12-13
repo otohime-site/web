@@ -982,7 +982,10 @@ const PlayerScores = memo(function PlayerScores({
           ) : null}
         </div>
         <div>
-          <section aria-label="成績表" className={classes["table-card"]}>
+          <section
+            aria-label="成績表"
+            className={clsx("card", classes["table-card"])}
+          >
             {difficultyFolderActive ||
             ratingCount != null ||
             hiddenSearchSongCount > 0 ? (

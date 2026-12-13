@@ -154,7 +154,9 @@ const PlayerScoreTableBase = ({
             <th scope="col" className={classes["col-score"]}>
               達成率
             </th>
-            <th scope="col">標記</th>
+            <th scope="col" className={classes["col-flags"]}>
+              標記
+            </th>
             <th scope="col" className={classes["col-value"]}>
               <span>{getValueColumnLabel(valueColumn, ratingGroupTarget)}</span>
             </th>

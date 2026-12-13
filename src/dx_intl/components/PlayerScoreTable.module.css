@@ -34,12 +34,14 @@
   thead th.col-value {
     text-align: right;
   }
-  /* Line up with the cells: score cells have no inline padding, and
-     values sit inside a padded pill. */
+  thead th.col-flags {
+    text-align: center;
+  }
   thead th.col-value {
     position: relative;
-    /* The label can be wider than the column: anchor it right so it
-       overflows into the flags column instead of past the table. */
+    /* The label can be wider than the column: anchor it right, over the
+       value's padded pill, so it overflows into the flags column instead
+       of past the table. */
     span {
       position: absolute;
       right: 0.35rem;
