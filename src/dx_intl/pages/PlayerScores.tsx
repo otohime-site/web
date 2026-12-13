@@ -17,7 +17,7 @@ import {
   PlayerScoreTable,
   getValueColumn,
 } from "../components/PlayerScoreTable"
-import ScoreStats from "../components/ScoreStats"
+import ScoreStats, { StatsSummary } from "../components/ScoreStats"
 import ScoresToolbar from "../components/ScoresToolbar"
 import VersionProgress from "../components/VersionProgress"
 import {
@@ -628,6 +628,8 @@ const PlayerScores = memo(function PlayerScores({
   const [includeInactive, setIncludeInactive] = useState(false)
   const [showCover, setShowCover] = useState(true)
   const [allSongs, setAllSongs] = useState(false)
+  // Narrow screens fold the stats cards behind a summary strip.
+  const [statsOpen, setStatsOpen] = useState(false)
   const [expandedHash, setExpandedHash] = useState<string | null>(null)
   const [ratingImageOpen, setRatingImageOpen] = useState(false)
 
@@ -964,22 +966,36 @@ const PlayerScores = memo(function PlayerScores({
         )}
       >
         <div className={classes.sidebar}>
-          <ScoreStats
-            title={statsUseAllSongs ? "全曲" : filterTitle}
+          <StatsSummary
+            title={allSongs && !showAll ? "全曲" : undefined}
             count={statsEntries.length}
             stats={stats}
-            allSongs={allSongs}
-            onAllSongsChange={showAll ? undefined : setAllSongs}
+            open={statsOpen}
+            onOpenChange={setStatsOpen}
+            controls="player-score-stats-panel"
           />
-          {rewardVersion != null ? (
-            <VersionProgress
-              entries={allEntries}
-              version={rewardVersion}
-              maxVersion={maxVersion}
-              difficulty={folderDifficulty}
-              onDifficultyChange={handleFolderDifficultyChange}
+          <div
+            id="player-score-stats-panel"
+            className={classes["stats-panel"]}
+            data-open={statsOpen || undefined}
+          >
+            <ScoreStats
+              title={statsUseAllSongs ? "全曲" : filterTitle}
+              count={statsEntries.length}
+              stats={stats}
+              allSongs={allSongs}
+              onAllSongsChange={showAll ? undefined : setAllSongs}
             />
-          ) : null}
+            {rewardVersion != null ? (
+              <VersionProgress
+                entries={allEntries}
+                version={rewardVersion}
+                maxVersion={maxVersion}
+                difficulty={folderDifficulty}
+                onDifficultyChange={handleFolderDifficultyChange}
+              />
+            ) : null}
+          </div>
         </div>
         <div>
           <section

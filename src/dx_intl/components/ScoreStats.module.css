@@ -223,11 +223,6 @@
 }
 
 @media (max-width: 480px) {
-  .score-stats-block {
-    --card-padding: var(--size-2);
-    padding: var(--size-2) var(--card-padding);
-  }
-
   .stats-header {
     gap: var(--size-1);
     margin-bottom: var(--size-1);
@@ -302,5 +297,89 @@
   .reward-list li {
     grid-template-columns: 3.25em 2.5em minmax(0, 1fr) 4.25em;
     gap: var(--size-1);
+  }
+}
+
+/* The narrow screens' one-line summary that opens the cards. */
+.stats-summary {
+  --_bg: var(--c-surface-1);
+  --_text: var(--text-1);
+  --_border: var(--c-border-subtle);
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--size-5);
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--size-2) var(--card-padding);
+  border-radius: var(--radius-3);
+  box-shadow: none;
+  font-weight: var(--font-weight-4);
+  text-align: left;
+
+  /* Only the name shortens; the count always shows. */
+  strong {
+    display: flex;
+    min-width: 0;
+    white-space: pre;
+    font-size: var(--font-size-1);
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &[aria-expanded="true"] .summary-toggle svg {
+    rotate: 180deg;
+  }
+}
+
+.summary-counts {
+  display: flex;
+  flex: none;
+  gap: var(--size-4);
+  font-family: var(--font-game);
+  font-variant-numeric: tabular-nums;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-1);
+  }
+
+  img {
+    width: 1.25rem;
+    height: auto;
+  }
+
+  /* Center the glyphs, not their line boxes, on the icons: trim the text
+     to its cap height so font metrics cannot push it off center. */
+  > span > span {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+.summary-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-1);
+  margin-left: auto;
+  color: var(--c-accent-text-strong);
+  font-size: var(--font-size-0);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .stats-summary {
+    gap: var(--size-4);
+
+    [data-label],
+    &:has(strong) [data-extra] {
+      display: none;
+    }
+  }
+
+  .summary-counts {
+    gap: var(--size-3);
   }
 }
