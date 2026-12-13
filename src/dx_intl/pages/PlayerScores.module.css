@@ -117,12 +117,6 @@
 }
 
 @media (max-width: 960px) {
-  /* Follow the top bar across the container gutter, keeping a
-     slighter horizontal inset for the dense score table. */
-  .scores-layout {
-    margin-inline: calc(var(--size-1) - var(--size-2));
-  }
-
   .sidebar-tools {
     margin-right: 0;
   }

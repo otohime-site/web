@@ -8,6 +8,10 @@
   /* Height of the sticky app header (.top in App.module.css). Sticky
      elements offset below it and the player top-bar sentinel reads it. */
   --app-header-height: 48px;
+  /* One frame for every page: the header, content and footer share this
+     side margin, and content tops out at --page-max-width. */
+  --page-gutter: clamp(12px, 3vw, 48px);
+  --page-max-width: 1440px;
   /* App-wide stacking convention. Components may use 0/1 internally;
      page-level and portalled UI should use these named layers. */
   --z-index-sticky: 10;

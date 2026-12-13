@@ -288,12 +288,12 @@
 }
 
 @media (max-width: 960px) {
-  /* Bleed across the container gutter so the sticky background spans
-     the full viewport, keeping a slighter horizontal inset. */
+  /* Bleed across the page gutter so the sticky background spans the
+     full viewport, while the content stays on the page's edge. */
   .top-bar,
   .top-bar[data-condensed] {
-    margin-inline: calc(-1 * var(--size-2));
-    padding-inline: var(--size-1);
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding-inline: var(--page-gutter);
   }
 }
 
