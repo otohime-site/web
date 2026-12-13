@@ -1,4 +1,5 @@
 import { Tabs } from "@ark-ui/react/tabs"
+import clsx from "clsx"
 import { Suspense, lazy, useCallback, useRef, useState } from "react"
 import { useQuery } from "urql"
 import {
@@ -219,10 +220,13 @@ const Player = ({ params }: { params: Params }) => {
           data-condensed={condensed ? "" : undefined}
         >
           <div className={classes["top-bar-info"]}>
-            {record != null ? (
-              <Record record={record} condensed={condensed} />
-            ) : null}
-            <div className={classes["player-toolbar"]}>
+            {/* The player's game identity, then who owns the page and when
+                it last changed. Once the bar condenses, only the rating and
+                name stay, without the card. */}
+            <div className={clsx(!condensed && "card", classes["player-card"])}>
+              {record != null ? (
+                <Record record={record} condensed={condensed} />
+              ) : null}
               <div
                 className={`${classes["player-meta"]} ${classes["hide-condensed"]}`}
               >
@@ -254,23 +258,23 @@ const Player = ({ params }: { params: Params }) => {
                     "尚未更新"
                   )}
                 </span>
+                {ownsScoreTable ? (
+                  <PlayerForm
+                    params={{ nickname: params.nickname }}
+                    open={editing}
+                    onOpenChange={(open) =>
+                      navigate(open ? "/edit" : "/", { replace: !open })
+                    }
+                    trigger={
+                      <button className={classes["edit-button"]}>
+                        <IconPencil /> 編輯
+                      </button>
+                    }
+                  />
+                ) : null}
               </div>
-              {ownsScoreTable ? (
-                <PlayerForm
-                  params={{ nickname: params.nickname }}
-                  open={editing}
-                  onOpenChange={(open) =>
-                    navigate(open ? "/edit" : "/", { replace: !open })
-                  }
-                  trigger={
-                    <button
-                      className={`${classes["edit-button"]} ${classes["hide-condensed"]}`}
-                    >
-                      <IconPencil /> 編輯
-                    </button>
-                  }
-                />
-              ) : null}
+            </div>
+            <div className={classes["player-toolbar"]}>
               <Tabs.List
                 aria-label="成績單頁面"
                 className={classes["tabs-list"]}

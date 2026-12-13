@@ -31,6 +31,21 @@
   gap: var(--size-2) var(--size-4);
 }
 
+/* Expanded, the tabs sit on the card's bottom line. */
+.top-bar:not([data-condensed]) .top-bar-info {
+  align-items: flex-end;
+}
+
+/* The player's card: game identity over a line of who and when. */
+.player-card {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--size-2);
+}
+
 .player-toolbar {
   display: flex;
   min-width: 0;
@@ -47,7 +62,11 @@
   min-width: 0;
   align-items: center;
   gap: var(--size-3);
-  margin-right: auto;
+
+  /* 編輯 keeps to the card's right edge. */
+  > :last-child:not(.updated-at) {
+    margin-left: auto;
+  }
 }
 
 .player-identity,
@@ -416,6 +435,16 @@
 }
 
 @media (max-width: 720px) {
+  /* Flat on phones, like the score table card, so the scores start
+     higher up. */
+  .player-card {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
   .player-toolbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
