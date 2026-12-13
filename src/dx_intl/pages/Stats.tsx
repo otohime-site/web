@@ -1,3 +1,4 @@
+import clsx from "clsx"
 import { Link, Params, Redirect, Route, Switch, useRoute } from "wouter"
 
 import NotFound from "../../common/pages/NotFound"
@@ -21,7 +22,7 @@ const Stats = () => {
 
   return (
     <div className={classes.layout}>
-      <aside className={classes.sidebar}>
+      <aside className={clsx("card", classes.sidebar)}>
         <h3>玩家統計</h3>
         <nav aria-label="統計頁面">
           <Link

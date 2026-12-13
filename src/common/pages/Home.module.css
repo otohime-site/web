@@ -35,11 +35,10 @@
   max-width: 60rem;
   margin: 0 auto;
 
+  /* Global .card blocks, with more room. */
   section {
-    padding: var(--size-4);
-    border: var(--border-size-1) solid var(--c-border-subtle);
-    background: var(--c-surface-1);
-    border-radius: var(--radius-3);
+    --card-padding: var(--size-4);
+    padding: var(--size-4) var(--card-padding);
     h2 {
       font-size: var(--font-size-3);
       margin-bottom: var(--size-2);
@@ -87,10 +86,8 @@
 }
 
 .my-players {
-  border: var(--border-size-1) solid var(--c-border-subtle);
-  background: var(--c-surface-1);
-  border-radius: var(--radius-3);
-  padding: var(--size-4);
+  --card-padding: var(--size-4);
+  padding: var(--size-4) var(--card-padding);
   h4 {
     font-size: var(--font-size-3);
     margin-bottom: var(--size-3);
@@ -119,10 +116,8 @@
 }
 
 .update-link {
-  border: var(--border-size-1) solid var(--c-border-subtle);
-  background: var(--c-surface-1);
-  border-radius: var(--radius-3);
-  padding: var(--size-4);
+  --card-padding: var(--size-4);
+  padding: var(--size-4) var(--card-padding);
   h4 {
     font-size: var(--font-size-3);
     margin-bottom: var(--size-3);

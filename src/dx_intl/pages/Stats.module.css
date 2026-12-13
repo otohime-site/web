@@ -8,10 +8,6 @@
 .sidebar {
   position: sticky;
   top: 54px;
-  padding: var(--size-3);
-  border: var(--border-size-1) solid var(--c-border-subtle);
-  border-radius: var(--radius-3);
-  background: var(--c-surface-1);
 
   h3 {
     margin: 0 0 var(--size-2);
