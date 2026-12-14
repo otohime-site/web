@@ -19,6 +19,7 @@
   --z-index-backdrop: 100;
   --z-index-dialog: 110;
   /* Applied to Ark floating content; Zag mirrors it to the positioner. */
+  --z-index-popover: 115;
   --z-index-floating: 120;
   --z-index-toast: 200;
   /* Game data: song titles, artists, version names, in-game plates, and
@@ -295,8 +296,12 @@ a.btn {
   }
 }
 
+/* Portalled menus and selects must stack above their parent popover. */
+[data-scope="popover"][data-part="content"] {
+  z-index: var(--z-index-popover);
+}
+
 [data-scope="menu"][data-part="content"],
-[data-scope="popover"][data-part="content"],
 [data-scope="tooltip"][data-part="content"] {
   z-index: var(--z-index-floating);
 }
