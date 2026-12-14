@@ -371,6 +371,7 @@
 }
 
 .icon-button {
+  flex: 0 0 auto;
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
@@ -423,6 +424,51 @@
 
   &[data-highlighted] {
     background: var(--c-accent-subtle);
+  }
+}
+
+/* Up to tablets, search shrinks to its icon so the folders button keeps
+   most of the row. */
+@media (max-width: 1024px) {
+  .toolbar-tools {
+    /* Searching, the group takes a row of its own below the folders. */
+    &:has(.song-search:is(:focus-within, [data-filled])) {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* Search shrinks to its icon; focused or filled, it widens. A real
+     width, not just a flex basis: Firefox sizes the group around its
+     children's content, which here is only the icon. */
+  .song-search {
+    flex: 0 0 auto;
+    width: 2.75rem;
+    min-width: 0;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+
+    > input {
+      position: absolute;
+      width: 1px;
+      opacity: 0;
+    }
+
+    &:focus-within,
+    &[data-filled] {
+      flex: 1 1 auto;
+      width: auto;
+      max-width: none;
+      justify-content: flex-start;
+      padding: 0 var(--size-3);
+      cursor: text;
+
+      > input {
+        position: static;
+        width: auto;
+        opacity: 1;
+      }
+    }
   }
 }
 
@@ -508,41 +554,6 @@
   .toolbar-tools {
     flex: 0 0 auto;
     gap: var(--size-1);
-
-    /* Searching, the group takes a row of its own below the folders. */
-    &:has(.song-search:is(:focus-within, [data-filled])) {
-      flex: 1 1 100%;
-    }
-  }
-
-  /* Search shrinks to its icon; focused or filled, it widens. */
-  .song-search {
-    flex: 0 0 2.75rem;
-    min-width: 0;
-    justify-content: center;
-    padding: 0;
-    cursor: pointer;
-
-    > input {
-      position: absolute;
-      width: 1px;
-      opacity: 0;
-    }
-
-    &:focus-within,
-    &[data-filled] {
-      flex: 1 1 auto;
-      max-width: none;
-      justify-content: flex-start;
-      padding: 0 var(--size-3);
-      cursor: text;
-
-      > input {
-        position: static;
-        width: auto;
-        opacity: 1;
-      }
-    }
   }
 
   .toolbar-icons {
