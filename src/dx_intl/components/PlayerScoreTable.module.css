@@ -4,8 +4,10 @@
   table-layout: fixed;
   background: transparent;
   border: none;
+  /* Rows carry the background and cells take it on, so hover and the
+     open row read the same in the table and in the phones' grid rows. */
   td {
-    background: transparent;
+    background: inherit;
   }
   img {
     max-inline-size: none;
@@ -17,8 +19,41 @@
     width: 0.8em;
     height: 0.8em;
   }
+  /* Column headings, in the UI font. */
+  thead th {
+    padding: var(--size-3) 0 var(--size-2);
+    vertical-align: bottom;
+    border-bottom: 1px solid var(--c-border);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+    font-weight: var(--font-weight-6);
+    text-align: left;
+  }
+  thead th {
+    white-space: nowrap;
+  }
+  thead th.col-score,
+  thead th.col-value {
+    text-align: right;
+  }
+  thead th.col-flags {
+    text-align: center;
+  }
+  thead th.col-value {
+    position: relative;
+    /* The label can be wider than the column: anchor it right, over the
+       value's padded pill, so it overflows into the flags column instead
+       of past the table. */
+    span {
+      position: absolute;
+      right: 0.35rem;
+      bottom: var(--size-2);
+    }
+  }
+  /* Score rows: titles, levels (the .non-plus offset is measured on this
+     font), achievements and ratings. */
   tbody {
-    font-family: "M PLUS 2";
+    font-family: var(--font-game);
   }
   tbody tr {
     height: 2em;
@@ -26,24 +61,30 @@
   }
   tbody tr td {
     padding: 0.5rem 0;
-    border-bottom: 1px solid var(--surface-3);
+    border-bottom: 1px solid var(--c-border-subtle);
   }
 
-  /* The expanded row and its detail row read as one card. */
+  /* Hover marks the row a click opens. The open row takes the accent
+     tint, and its detail row hangs under it, muted. */
+  tbody tr:not(.detail-row, .expanded):hover {
+    background: var(--c-surface-muted);
+  }
+  tr.expanded {
+    background: var(--c-accent-subtle);
+  }
   tr.expanded td {
-    background: var(--surface-2);
     border-bottom: 0;
   }
   tr.detail-row {
     cursor: auto;
+    background: var(--c-surface-muted);
   }
   tr.detail-row td {
     padding: 0;
-    background: var(--surface-2);
   }
 
   tr.inactive {
-    color: var(--stone-6);
+    color: var(--c-text-disabled);
     .col-title {
       text-decoration: line-through;
     }
@@ -57,14 +98,9 @@
 }
 
 .rating-used {
-  background: var(--otohime-2);
-  color: var(--otohime-9);
+  background: var(--c-accent-subtle-active);
+  color: var(--c-accent-text-strong);
   font-weight: 700;
-
-  @media (prefers-color-scheme: dark) {
-    background: var(--otohime-10);
-    color: var(--otohime-2);
-  }
 }
 
 .col-cover {
@@ -85,7 +121,7 @@ td.col-cover img {
   a {
     color: inherit;
     &:hover {
-      text-decoration-color: var(--stone-6);
+      text-decoration-color: var(--c-border-hover);
     }
   }
 }
@@ -149,41 +185,36 @@ td.col-difficulty.non-plus {
 }
 
 .difficulty-0 {
-  color: var(--green-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--green-3);
-  }
+  color: var(--rx-green-11);
 }
 .difficulty-1 {
-  color: var(--yellow-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--yellow-3);
-  }
+  color: var(--rx-amber-11);
 }
 .difficulty-2 {
-  color: var(--red-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--red-3);
-  }
+  color: var(--rx-red-11);
 }
 .difficulty-3 {
-  color: var(--violet-8);
-  @media (prefers-color-scheme: dark) {
-    color: var(--violet-3);
-  }
+  color: var(--rx-violet-11);
 }
 .difficulty-4 {
-  color: var(--purple-7);
-  -webkit-text-stroke: 0.15rem var(--purple-1);
-  @media (prefers-color-scheme: dark) {
-    color: var(--purple-2);
-    -webkit-text-stroke: 0.15rem var(--purple-8);
-  }
+  color: var(--rx-purple-11);
+  -webkit-text-stroke: 0.15rem var(--rx-purple-3);
   paint-order: stroke fill;
 }
 
 .estimated {
   font-style: italic;
+}
+
+/* Clear of the achievement's % sign: the flags column grows by the gap.
+   Phones' grid rows have a column gap instead. */
+@media (min-width: 481px) {
+  .col-flags {
+    width: 5.3rem;
+  }
+  .table :is(td, th).col-flags {
+    padding-left: 0.5rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -193,6 +224,10 @@ td.col-difficulty.non-plus {
   .table,
   .table tbody {
     display: block;
+  }
+
+  .table thead {
+    display: none;
   }
 
   .table colgroup {
@@ -209,7 +244,7 @@ td.col-difficulty.non-plus {
     column-gap: var(--size-2);
     height: auto;
     padding: var(--size-1) 0;
-    border-bottom: 1px solid var(--surface-3);
+    border-bottom: 1px solid var(--c-border-subtle);
   }
 
   .table tbody tr td {
@@ -253,7 +288,7 @@ td.col-difficulty.non-plus {
      background onto the rows, which cover the whole grid area. */
   .table tbody tr.expanded,
   .table tbody tr.detail-row {
-    background: var(--surface-2);
+    background: var(--c-surface-1);
   }
 
   .table tbody tr.expanded td,

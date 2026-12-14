@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { getClosestRatingTarget } from "./constants"
+import { getClosestRatingTarget, versionReleases, versions } from "./constants"
 
 describe("getClosestRatingTarget", () => {
   test.each([
@@ -18,5 +18,23 @@ describe("getClosestRatingTarget", () => {
     [16710, 16500],
   ])("clamps out-of-range rating %i to group %i", (rating, target) => {
     expect(getClosestRatingTarget(rating)).toBe(target)
+  })
+})
+
+describe("versionReleases", () => {
+  test("follows the version order", () => {
+    const order = versionReleases.map(({ version }) =>
+      versions.indexOf(version),
+    )
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
+    const starts = versionReleases.map(({ start }) => start.getTime())
+    expect(starts).toEqual(starts.toSorted((a, b) => a - b))
+  })
+
+  test("starts at the 06:00 (UTC+8) reset", () => {
+    for (const { start } of versionReleases) {
+      expect(start.getUTCHours()).toBe(22)
+      expect(start.getUTCMinutes()).toBe(0)
+    }
   })
 })

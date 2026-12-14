@@ -1,3 +1,4 @@
+import clsx from "clsx"
 import { useState } from "react"
 import { useMutation } from "urql"
 import { useLocation } from "wouter"
@@ -51,11 +52,11 @@ const Settings = () => {
         title="使用者設定 - Otohime"
       />
       <h3>使用者設定</h3>
-      <section className={classes.section}>
+      <section className={clsx("card", classes.section)}>
         <h4>成績單帳號轉移</h4>
         <TransferSection />
       </section>
-      <section className={classes["danger-zone"]}>
+      <section className={clsx("card", classes["danger-zone"])}>
         <h4>危險區域</h4>
         <h6>刪除帳號（忘記我）</h6>
         <p>這個功能將會移除您在本站的所有個人資料，包含：</p>

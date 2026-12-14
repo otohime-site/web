@@ -1,5 +1,5 @@
-@import "open-props/normalize";
-@import "open-props/buttons";
+@import "./reset.css";
+@import "./colors.css";
 @import "./theme.css";
 
 :root {
@@ -8,6 +8,10 @@
   /* Height of the sticky app header (.top in App.module.css). Sticky
      elements offset below it and the player top-bar sentinel reads it. */
   --app-header-height: 48px;
+  /* One frame for every page: the header, content and footer share this
+     side margin, and content tops out at --page-max-width. */
+  --page-gutter: clamp(12px, 3vw, 48px);
+  --page-max-width: 1440px;
   /* App-wide stacking convention. Components may use 0/1 internally;
      page-level and portalled UI should use these named layers. */
   --z-index-sticky: 10;
@@ -17,6 +21,12 @@
   /* Applied to Ark floating content; Zag mirrors it to the positioner. */
   --z-index-floating: 120;
   --z-index-toast: 200;
+  /* Game data: song titles, artists, version names, in-game plates, and
+     score data (difficulty, levels, achievements, ratings, counts). The
+     level column's + offset is measured on this font. UI chrome (labels,
+     toolbars, notices, filters) keeps the system font so it can follow
+     the page language. */
+  --font-game: "M PLUS 2", var(--font-system-ui);
 }
 
 html {
@@ -28,58 +38,51 @@ input {
   font-size: 16px;
 }
 
-/* Override some good but annonying open-props styles */
-:where(img, svg, video) {
-  /* Keep responsive plots from inheriting the normalize size constraints. */
-  height: initial;
-  max-width: initial;
-}
+/* Button base at zero specificity, so a component class can change its
+   layout; the colors come from the --_* variables set below. */
+:where(
+  .btn,
+  button,
+  input:is([type="button"], [type="submit"], [type="reset"])
+) {
+  --_bg: var(--c-control-bg);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--size-2);
+  padding-block: 0.75ch;
+  padding-inline: var(--size-relative-6);
+  border-radius: var(--radius-2);
+  background: var(--_bg);
+  color: var(--_text);
+  font-weight: var(--font-weight-7);
+  text-align: center;
+  user-select: none;
+  -webkit-touch-callout: none;
 
-:where(p, li, small) {
-  max-width: initial;
-}
-
-:where(p, ul, ol, dl) {
-  font-size: var(--font-size-1);
-}
-
-:where(h6) {
-  font-size: var(--font-size-2);
-}
-
-:where(:not(:active):focus-visible) {
-  outline-offset: 0;
+  & > :where(svg) {
+    flex-shrink: 0;
+  }
 }
 
 .btn,
 button,
 input:is([type="button"], [type="submit"], [type="reset"]) {
   --_accent: var(--accent-color);
-  --_text: var(--otohime-9);
-  --_border: var(--otohime-2);
-  @media (prefers-color-scheme: dark) {
-    --_accent: var(--accent-color);
-    --_text: var(--otohime-1);
-    --_border: var(--otohime-10);
-    --_bg-dark: color-mix(in oklab, var(--surface-3), var(--otohime-11) 35%);
-  }
+  --_text: var(--c-accent-text-strong);
+  --_border: var(--c-accent-border-subtle);
   border: var(--border-size-1) solid var(--_border);
-  box-shadow: 0 1px 0 var(--surface-3);
-  --_ink-shadow: none;
+  box-shadow: 0 1px 0 var(--c-border-subtle);
   transition:
     border-color 150ms,
     box-shadow 150ms;
 
   &:where(:not(:active, :disabled):hover) {
-    --_highlight-size: 0;
-    --_border: var(--otohime-4);
-    @media (prefers-color-scheme: dark) {
-      --_border: var(--otohime-8);
-    }
+    --_border: var(--c-accent-border-hover);
   }
   &[data-focused],
   &:focus-visible {
-    outline: 2px solid var(--otohime-5);
+    outline: 2px solid var(--c-focus);
     outline-offset: -1px;
   }
   &:is(input[type="submit"], button[type="submit"]) {
@@ -95,66 +98,82 @@ input:is([type="button"], [type="submit"], [type="reset"]) {
 
   /* Color variants: filled brand, pink accent, destructive red. */
   &.primary {
-    --_bg-light: var(--otohime-7);
-    --_bg-dark: var(--otohime-5);
-    --_text: #fff;
-    --_border: var(--otohime-7);
-    --_icon-color: #fff;
-    @media (prefers-color-scheme: dark) {
-      --_text: var(--otohime-12);
-      --_border: var(--otohime-5);
-      --_icon-color: var(--otohime-12);
-    }
+    --_bg: var(--c-accent);
+    --_text: var(--c-accent-fg);
+    --_border: var(--c-accent);
     &:where(:not(:active, :disabled):hover) {
-      --_bg: var(--otohime-8);
-      --_border: var(--otohime-8);
-      @media (prefers-color-scheme: dark) {
-        --_bg: var(--otohime-4);
-        --_border: var(--otohime-4);
-      }
+      --_bg: var(--c-accent-hover);
+      --_border: var(--c-accent-hover);
     }
   }
   &.accent {
-    --_text: var(--pink-9);
-    --_border: var(--pink-4);
-    --_accent: var(--pink-8);
-    @media (prefers-color-scheme: dark) {
-      --_text: var(--pink-3);
-      --_border: var(--pink-9);
-      --_accent: var(--pink-3);
-    }
+    --_text: var(--rx-pink-11);
+    --_border: var(--rx-pink-7);
+    --_accent: var(--rx-pink-11);
     &:where(:not(:active, :disabled):hover) {
-      --_border: var(--pink-6);
+      --_border: var(--rx-pink-8);
     }
   }
   &.danger {
-    --_text: var(--red-9);
-    --_border: var(--red-5);
-    --_accent: var(--red-8);
-    @media (prefers-color-scheme: dark) {
-      --_text: var(--red-3);
-      --_border: var(--red-9);
-      --_accent: var(--red-3);
-    }
+    --_text: var(--c-danger-text);
+    --_border: var(--c-danger-border);
+    --_accent: var(--c-danger-accent);
     &:where(:not(:active, :disabled):hover) {
-      --_border: var(--red-7);
+      --_border: var(--c-danger-border-hover);
     }
   }
-  &:is(.primary, .accent, .danger):disabled {
+  &:disabled {
     --_bg: none;
-    --_text: var(--gray-6);
-    --_border: var(--surface-3);
-    --_icon-color: var(--gray-6);
-    @media (prefers-color-scheme: dark) {
-      --_text: var(--gray-5);
-    }
+    --_text: var(--c-text-disabled);
+    --_border: var(--c-border-subtle);
+    cursor: not-allowed;
   }
 }
 
 a.btn {
   margin: 0;
-  &:hover {
-    text-decoration: none;
+  text-decoration: none;
+}
+
+/* Card: a bordered block of the page; --card-padding is its inline padding.
+   Zero specificity, so a module's own rules always win.
+
+   A table placed directly in a card spans the card: header band, row hover
+   and row backgrounds run to the card's edges, while columns keep their
+   widths and row lines stay inset. The edge cells paint their own
+   background into the card's padding. */
+:where(.card) {
+  --card-padding: var(--size-3);
+  padding: var(--size-3) var(--card-padding);
+  border: var(--border-size-1) solid var(--c-border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--c-surface-1);
+  overflow: clip;
+}
+
+:where(.card > table) {
+  border: 0;
+  border-radius: 0;
+
+  :is(th, td) {
+    border-radius: 0;
+  }
+  :is(th, td):is(:first-child, :last-child) {
+    position: relative;
+  }
+  :is(th, td):first-child::before,
+  :is(th, td):last-child::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: var(--card-padding);
+    background: inherit;
+  }
+  :is(th, td):first-child::before {
+    right: 100%;
+  }
+  :is(th, td):last-child::after {
+    left: 100%;
   }
 }
 
@@ -170,11 +189,8 @@ a.btn {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgb(255 255 255 / 0.3);
+    background: var(--c-backdrop);
     backdrop-filter: blur(3px);
-    @media (prefers-color-scheme: dark) {
-      background: rgb(0 0 0 / 0.45);
-    }
     display: flex;
     align-items: center;
     justify-content: center;
@@ -202,8 +218,8 @@ a.btn {
     z-index: var(--z-index-dialog);
     outline: none;
     padding: var(--size-4);
-    background: var(--surface-1);
-    border: var(--border-size-1) solid var(--surface-3);
+    background: var(--c-surface-2);
+    border: var(--border-size-1) solid var(--c-border-subtle);
     border-radius: var(--radius-3);
     box-shadow: var(--shadow-4);
     &[data-state="open"] {
@@ -226,7 +242,7 @@ a.btn {
   &[data-part="positioner"] {
     /* Although listbox should not have this... */
     display: block;
-    background: var(--surface-1);
+    background: var(--c-surface-2);
     width: var(--reference-width);
     max-height: var(--available-height);
     overflow: auto;
@@ -248,7 +264,7 @@ a.btn {
     z-index: var(--z-index-floating);
     padding: var(--size-1) 0;
     border-radius: var(--radius-2);
-    border: var(--border-size-1) solid var(--surface-4);
+    border: var(--border-size-1) solid var(--c-border);
     outline: none;
   }
   &[data-part="item"] {
@@ -261,23 +277,12 @@ a.btn {
     &:hover,
     &:focus,
     &[data-highlighted] {
-      background-color: var(--otohime-1);
+      background-color: var(--c-accent-subtle);
     }
     &[data-state="checked"] {
-      background-color: var(--otohime-2);
-      color: var(--otohime-12);
+      background-color: var(--c-accent-subtle-active);
+      color: var(--c-accent-text-strong);
       font-weight: var(--font-weight-6);
-    }
-    @media (prefers-color-scheme: dark) {
-      &:hover,
-      &:focus,
-      &[data-highlighted] {
-        background-color: var(--otohime-11);
-      }
-      &[data-state="checked"] {
-        background-color: var(--otohime-10);
-        color: var(--otohime-0);
-      }
     }
   }
 }
@@ -292,7 +297,7 @@ a.btn {
   text-align: left;
 }
 
-/* Reset Open Props nornamlize styles */
+/* Anchors used as Ark list items render like the other items. */
 a:where([data-scope="listbox"]),
 a:where([data-scope="combobox"]),
 a:where([data-scope="select"]) {
@@ -322,27 +327,21 @@ a:where([data-scope="select"]) {
     display: block;
     width: 1.286rem;
     height: 1.286rem;
-    border: 0.143rem solid var(--stone-8);
+    border: 0.143rem solid var(--c-control-border);
     padding: 0 0.286rem;
     border-radius: var(--radius-round);
     transition: all 200ms;
-    @media (prefers-color-scheme: dark) {
-      border-color: var(--stone-6);
-    }
     &[data-hover] {
-      border-color: var(--otohime-6);
+      border-color: var(--c-accent);
     }
     &[data-focus-visible] {
-      outline: 2px solid var(--otohime-5);
+      outline: 2px solid var(--c-focus);
       outline-offset: 2px;
     }
     &[data-state="checked"] {
-      border-color: var(--otohime-7);
+      border-color: var(--c-accent);
       border-width: 0.429rem;
       padding: 0;
-      @media (prefers-color-scheme: dark) {
-        border-color: var(--otohime-5);
-      }
     }
   }
 }
@@ -360,13 +359,13 @@ button[data-focused] {
   &[data-part="control"] {
     width: 2em;
     height: 1.2em;
-    border: var(--border-size-2) solid var(--stone-3);
-    background: var(--stone-4);
+    border: var(--border-size-2) solid var(--c-border);
+    background: var(--c-surface-active);
     border-radius: 1.2em;
     transition: all 200ms;
     &[data-state="checked"] {
-      border-color: var(--otohime-5);
-      background: var(--otohime-7);
+      border-color: var(--c-accent);
+      background: var(--c-accent);
     }
   }
   &[data-part="thumb"] {
@@ -375,11 +374,12 @@ button[data-focused] {
     margin: 0.1em;
     width: 0.8em;
     height: 0.8em;
-    background-color: var(--stone-1);
+    /* White in both themes, like the checked state's thumb. */
+    background-color: var(--c-accent-fg);
     border-radius: 0.4em;
     transition: all 200ms;
     &[data-state="checked"] {
-      background-color: var(--otohime-1);
+      background-color: var(--c-accent-fg);
       transform: translateX(100%);
     }
   }
@@ -387,12 +387,8 @@ button[data-focused] {
 
 [data-scope="tabs"] {
   &[data-part="trigger"] {
-    /* Clear open-props button style */
+    /* Tabs are styled below, not as buttons. */
     all: unset;
-  }
-  &[data-part="content"] {
-    /* override tabindex in Open props normalize */
-    cursor: default;
   }
 }
 
@@ -412,6 +408,6 @@ button[data-focused] {
   --border-color: transparent;
   &[data-selected],
   &[data-state="checked"] {
-    --border-color: var(--otohime-6);
+    --border-color: var(--c-accent);
   }
 }

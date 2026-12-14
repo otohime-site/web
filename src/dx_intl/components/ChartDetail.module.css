@@ -6,7 +6,7 @@
   align-items: center;
   gap: var(--size-2) var(--size-4);
   padding: var(--size-2) var(--size-2) var(--size-3);
-  font-family: "M PLUS 2";
+  font-family: var(--font-game);
   font-size: 0.86rem;
 }
 
@@ -82,7 +82,7 @@
   padding: 0;
   overflow: hidden;
   border-radius: var(--radius-2);
-  background: var(--surface-3);
+  background: var(--c-surface-active);
 
   div {
     display: flex;
@@ -93,7 +93,7 @@
   }
 
   div + div {
-    border-inline-start: 1px solid var(--surface-4);
+    border-inline-start: 1px solid var(--c-border-subtle);
   }
 
   dt {
@@ -238,7 +238,7 @@
   top: calc(0.75rem + 1px);
   transform: translateX(-50%);
   border: 0.22rem solid transparent;
-  border-top-color: var(--otohime-6);
+  border-top-color: var(--c-accent);
 }
 
 .track {
@@ -247,20 +247,20 @@
   height: var(--size-3);
   overflow: hidden;
   border-radius: var(--radius-2);
-  background: var(--surface-3);
+  background: var(--c-surface-active);
 }
 
 .fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--otohime-6);
+  background: var(--c-accent);
 }
 
 /* The compressed 0→S lead-in, on a visibly different ground. */
 .lead {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--surface-2);
+  background: var(--c-surface-hover);
 }
 
 /* Hatched spans mark ratings skipped by coefficient jumps without
@@ -297,7 +297,7 @@
   bottom: 0;
   right: 0;
   z-index: 1;
-  border: 1px dashed var(--surface-4);
+  border: 1px dashed var(--c-border);
   border-radius: 0 var(--radius-2) var(--radius-2) 0;
 }
 
@@ -377,16 +377,6 @@
   justify-self: end;
 }
 
-@media (prefers-color-scheme: dark) {
-  .fill {
-    background: var(--otohime-7);
-  }
-
-  .marker-pointer {
-    border-top-color: var(--otohime-7);
-  }
-}
-
 /* Same height as the rank line in the Rating stops, so the two gauges'
    labels line up. Stars not reached yet are muted, like the AP icon. */
 .dx-stop-icon {
@@ -410,21 +400,13 @@ li:not([data-achieved]) > .dx-stop-icon {
   height: 2.6em;
 }
 
-/* The brand colour two steps lighter than the Rating gauge's fill
-   (otohime-6, or otohime-7 in dark mode), so the two gauges read as one
-   family without looking like the same measure. */
+/* A lighter brand tint than the Rating gauge's --c-accent fill, so the two
+   gauges read as one family without looking like the same measure. No single
+   step is lighter than step 9 in both themes, so pair two. */
 .dx-fill {
-  background: var(--otohime-4);
-
-  @media (prefers-color-scheme: dark) {
-    background: var(--otohime-5);
-  }
+  background: light-dark(var(--brand-8), var(--brand-11));
 }
 
 .dx-pointer {
-  border-top-color: var(--otohime-4);
-
-  @media (prefers-color-scheme: dark) {
-    border-top-color: var(--otohime-5);
-  }
+  border-top-color: light-dark(var(--brand-8), var(--brand-11));
 }

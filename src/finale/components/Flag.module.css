@@ -6,32 +6,33 @@
   font-family: "Noto Serif";
   font-weight: 900;
   margin-right: 0.2em;
+  /* Game-styled lettering: fixed colors, the same in both themes. */
   &.flag-fc-silver {
-    -webkit-text-stroke: 2px var(--blue-4);
+    -webkit-text-stroke: 2px #4dabf7;
     paint-order: stroke fill;
-    color: var(--blue-1);
+    color: #d0ebff;
     font-weight: bold;
   }
   &.flag-fc-gold {
-    -webkit-text-stroke: 2px var(--red-4);
+    -webkit-text-stroke: 2px #ff8787;
     paint-order: stroke fill;
-    color: var(--choco-1);
+    color: #fce1bc;
     font-weight: bold;
   }
 
   &.flag.flag-ap,
   &.flag.flag-100 {
-    -webkit-text-stroke: 2px var(--red-4);
+    -webkit-text-stroke: 2px #ff8787;
     paint-order: stroke fill;
-    color: var(--yellow-1);
+    color: #fff3bf;
     font-weight: bold;
   }
 
   &.flag.flag-ap-plus {
     font-size: 77%;
-    -webkit-text-stroke: 2px var(--pink-6);
+    -webkit-text-stroke: 2px #e64980;
     paint-order: stroke fill;
-    color: var(--yellow-1);
+    color: #fff3bf;
     font-weight: bold;
   }
 }

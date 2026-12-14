@@ -5,7 +5,7 @@
   background-size: cover;
   padding-top: 0.315em;
   padding-right: 0.4em;
-  font-family: "M PLUS 2";
+  font-family: var(--font-game);
   font-weight: 900;
   text-align: right;
   letter-spacing: 0.125em;

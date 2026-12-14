@@ -253,7 +253,7 @@ const StatsSong = ({ params }: { params: Params }) => {
                         y: "score",
                         fill: "difficulty",
                         r: 3.5,
-                        stroke: "var(--surface-1)",
+                        stroke: "var(--c-surface-1)",
                         strokeWidth: 1,
                         tip: {
                           format: {

@@ -1,17 +1,15 @@
 import clsx from "clsx"
 import { useMemo } from "react"
 import { useQuery } from "urql"
-import { Link, Params } from "wouter"
-import { navigate } from "wouter/use-browser-location"
+import { Link, Params, useLocation } from "wouter"
 import IconNavigateNext from "~icons/mdi/navigate-next"
 
 import { RatingHistoryPlot } from "../../common/components/RatingHistoryPlot"
 import { Alert } from "../../common/components/ui/Alert"
-import { ScrollableSegmentGroupRoot } from "../../common/components/ui/ScrollableSegmentGroupRoot"
-import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { formatDateTime } from "../../common/utils/datetime"
 import { ResultOf, readFragment } from "../../graphql"
 import { ComboFlag, SyncFlag } from "../components/Flags"
+import TimelineCalendar from "../components/TimelineCalendar"
 import Variant from "../components/Variant"
 import {
   flatSongsResult,
@@ -25,6 +23,7 @@ import {
   gradeNames,
   legacyCourseRankNames,
   syncFlags,
+  versionReleases,
 } from "../models/constants"
 import {
   dxIntlRecordsWithHistoryFields,
@@ -40,6 +39,12 @@ import {
 
 import tableClasses from "../components/PlayerScoreTable.module.css"
 import classes from "./PlayerHistory.module.css"
+
+const versionMarkers = versionReleases.map(({ version, start }) => ({
+  date: start,
+  label: version,
+  shortLabel: version.replace(/ PLUS$/, "+"),
+}))
 
 interface HistoryEntry {
   score: number
@@ -172,6 +177,7 @@ const hashToDateString = (hash: string): string => {
 }
 
 const PlayerHistory = ({ params }: { params: Params }) => {
+  const [, navigate] = useLocation()
   const [songsResult] = useQuery({
     query: dxIntlSongs,
     pause: params.hash === null,
@@ -192,6 +198,18 @@ const PlayerHistory = ({ params }: { params: Params }) => {
     },
     pause: params.hash == null || params.hash.length === 0,
   })
+
+  // Memoized so the chart only redraws when the history itself changes.
+  const ratingPoints = useMemo(
+    () =>
+      (ratingGraphResult.data?.dx_intl_records_with_history ?? [])
+        .filter((record) => record.start != null && record.rating != null)
+        .map((record) => ({
+          date: new Date(record.start!),
+          rating: record.rating!,
+        })),
+    [ratingGraphResult.data],
+  )
 
   const flattedEntries = useMemo(
     () => flatSongsResult(songsResult.data),
@@ -426,61 +444,67 @@ const PlayerHistory = ({ params }: { params: Params }) => {
   const historyHref = (hash: string): string =>
     `/dxi/p/${params.nickname}/history/${hash}`
 
+  // A click on the chart opens the history entry nearest the upload under
+  // the pointer.
+  const openNearest = ({ date }: { date: Date }) => {
+    const nearest = timelines.reduce<(typeof timelines)[number] | undefined>(
+      (best, entry) =>
+        best == null ||
+        Math.abs(new Date(entry.time).getTime() - date.getTime()) <
+          Math.abs(new Date(best.time).getTime() - date.getTime())
+          ? entry
+          : best,
+      undefined,
+    )
+    if (nearest != null) navigate(`~${historyHref(nearest.hash)}`)
+  }
+
+  const ratingChart = (selected?: Date) =>
+    ratingPoints.length > 0 ? (
+      <RatingHistoryPlot
+        className={clsx(
+          classes["rating-chart"],
+          selected != null && classes.compact,
+        )}
+        compact={selected != null}
+        data={ratingPoints}
+        markers={versionMarkers}
+        maxRating={16750}
+        selected={selected}
+        onSelect={openNearest}
+      />
+    ) : null
+
   const historyContent =
     params.hash == null ? (
       <div>
         <p>請選擇一個時間檢視該時間的歷程。</p>
-        {ratingGraphResult.data?.dx_intl_records_with_history != null ? (
-          <RatingHistoryPlot
-            className={classes["rating-chart"]}
-            data={ratingGraphResult.data.dx_intl_records_with_history
-              .filter((record) => record.start != null)
-              .map((record) => ({
-                date: new Date(record.start!),
-                rating: record.rating ?? 0,
-              }))}
-            maxRating={16750}
-          />
-        ) : null}
+        {ratingChart()}
       </div>
-    ) : timelineResult.data == null ? null : (
-      showTimelineResult(timelineResult.data)
+    ) : (
+      <>
+        {ratingChart(
+          selectedTimeline != null
+            ? new Date(selectedTimeline.time)
+            : undefined,
+        )}
+        {timelineResult.data == null
+          ? null
+          : showTimelineResult(timelineResult.data)}
+      </>
     )
 
   return (
     <>
       <div className={classes["history-layout"]}>
         <nav aria-label="歷史紀錄時間" className={classes["timeline-rail"]}>
-          <strong>時間</strong>
-          {timelines.map(({ time, hash, label }) => (
-            <Link
-              key={time}
-              aria-current={hash === params.hash ? "page" : undefined}
-              className={clsx(
-                classes["timeline-link"],
-                hash === params.hash && classes.active,
-              )}
-              href={`~${historyHref(hash)}`}
-            >
-              <time dateTime={time}>{label}</time>
-            </Link>
-          ))}
+          <TimelineCalendar
+            entries={timelines}
+            hrefFor={historyHref}
+            selectedHash={params.hash}
+          />
         </nav>
         <div className={classes["history-content"]}>
-          <div className={classes["mobile-timeline"]}>
-            <ScrollableSegmentGroupRoot
-              value={params.hash ?? ""}
-              onValueChange={({ value }) => {
-                if (value != null) navigate(historyHref(value))
-              }}
-            >
-              {timelines.map(({ time, hash, label }) => (
-                <SegmentGroupItem key={time} value={hash}>
-                  {label}
-                </SegmentGroupItem>
-              ))}
-            </ScrollableSegmentGroupRoot>
-          </div>
           {selectedTimeline != null ? (
             <time
               className={classes["mobile-selected-time"]}

@@ -81,7 +81,7 @@ const COLUMNS = 5
 const TILE_GAP = 20
 const SECTION_TITLE_HEIGHT = 72
 const SECTION_GAP = 32
-// Fixed --otohime-0, so exports stay light even in dark mode.
+// A fixed pale brand tint, so exports stay light even in dark mode.
 const BG_COLOR = "oklch(98.2% 0.012 340)"
 
 // Blocks fill a 5-column grid and are just tall enough for both sections to fit

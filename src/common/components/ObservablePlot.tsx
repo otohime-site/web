@@ -7,6 +7,9 @@ interface ObservablePlotProps {
   ariaLabel: string
   className?: string
   options: (width: number) => Plot.PlotOptions
+  // Called on click with the datum under the pointer (the plot's value),
+  // when a pointer mark has one.
+  onValueClick?: (value: unknown) => void
 }
 
 // Primarily a responsive wrapper: it rebuilds an Observable Plot whenever its
@@ -15,6 +18,7 @@ const ObservablePlot = ({
   ariaLabel,
   className,
   options,
+  onValueClick,
 }: ObservablePlotProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -33,8 +37,8 @@ const ObservablePlot = ({
         width,
         style:
           "background: transparent; color: var(--text-1); " +
-          'font-family: "M PLUS 2", sans-serif; ' +
-          "--plot-background: var(--surface-1);",
+          "font-family: inherit; " +
+          "--plot-background: var(--c-surface-2);",
       })
       container.replaceChildren(plot)
       renderedWidth = width
@@ -44,16 +48,27 @@ const ObservablePlot = ({
     const resizeObserver = new ResizeObserver(render)
     resizeObserver.observe(container)
 
-    return () => {
-      resizeObserver.disconnect()
-      container.replaceChildren()
-    }
+    // The next render swaps the old chart out in one step. Emptying the
+    // container here would leave it briefly empty while render() measures
+    // it, shrinking the page and letting any scroll position snap back.
+    return () => resizeObserver.disconnect()
   }, [ariaLabel, options])
 
   return (
     <div
       ref={containerRef}
       className={[classes.plot, className].filter(Boolean).join(" ")}
+      data-clickable={onValueClick != null || undefined}
+      onClick={
+        onValueClick == null
+          ? undefined
+          : () => {
+              const plot = containerRef.current?.firstElementChild as
+                | (Element & { value?: unknown })
+                | null
+              if (plot?.value != null) onValueClick(plot.value)
+            }
+      }
     />
   )
 }

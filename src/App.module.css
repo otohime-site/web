@@ -1,13 +1,14 @@
 .top {
   z-index: var(--z-index-header);
-  padding: 0.25em 3rem;
+  /* The bar spans the window; its content lines up with the page's. */
+  padding: 0.25em max(var(--page-gutter), (100% - var(--page-max-width)) / 2);
   display: flex;
   flex-direction: row;
   align-items: center;
   height: var(--app-header-height);
   position: sticky;
   top: 0;
-  background: var(--otohime-0);
+  background: var(--c-accent-subtle);
   /* The search field keeps its width where there is room but shrinks on
      narrow screens instead of forcing overflow; the .space spacer does the
      growing so UserBox stays at the right edge. */
@@ -24,10 +25,10 @@
   [data-scope="combobox"][data-part="input"] {
     min-width: 0;
     flex: 1 1 auto;
-    background-color: var(--otohime-1);
-    color: var(--otohime-6);
+    background-color: var(--c-accent-subtle-hover);
+    color: var(--c-accent-text-strong);
     &::placeholder {
-      color: var(--otohime-6);
+      color: var(--c-accent-text);
       opacity: 0.9;
     }
   }
@@ -35,20 +36,10 @@
   .space {
     flex: 1 1 var(--size-4);
   }
-  @media (prefers-color-scheme: dark) {
-    background: var(--otohime-12);
-    [data-scope="combobox"][data-part="input"] {
-      background-color: var(--otohime-11);
-      color: var(--otohime-2);
-      &::placeholder {
-        color: var(--otohime-3);
-      }
-    }
-  }
 }
 @media (max-width: 960px) {
   .top {
-    padding: 0.25rem;
+    padding-block: 0.25rem;
     gap: 0.25rem;
     text-wrap: nowrap;
     [data-scope="combobox"][data-part="root"] {
@@ -58,18 +49,11 @@
       margin-left: 0;
     }
   }
-
-  .container {
-    padding: 0 var(--size-2);
-  }
 }
 
 .title {
   text-decoration: none;
-  color: var(--otohime-10);
-  @media (prefers-color-scheme: dark) {
-    color: var(--otohime-2);
-  }
+  color: var(--c-accent-text-strong);
   font-family: "McLaren", cursive;
   display: inline-flex;
   align-items: center;
@@ -90,26 +74,22 @@
   margin-left: 1.5rem;
   a {
     text-decoration: none;
-    color: var(--otohime-10);
+    color: var(--c-accent-text-strong);
     font-size: var(--font-size-1);
     padding: 0.1em 0.75em;
     border-radius: var(--radius-round);
     &.active {
-      background: var(--otohime-3);
+      background: var(--c-accent-subtle-active);
       font-weight: var(--font-weight-7);
-    }
-    @media (prefers-color-scheme: dark) {
-      color: var(--otohime-2);
-      &.active {
-        background: var(--otohime-10);
-      }
     }
   }
 }
 
 .container {
-  max-width: 1440px;
+  box-sizing: border-box;
+  max-width: calc(var(--page-max-width) + 2 * var(--page-gutter));
   margin: 0 auto;
+  padding-inline: var(--page-gutter);
   margin-top: 6px;
 }
 
@@ -118,13 +98,11 @@
   padding-top: 0.5rem;
   margin-right: auto;
   margin-left: auto;
-  max-width: 1440px;
-  border-top: 1px solid var(--stone-4);
+  /* Sized to the content, not padded, so the rule spans the content only. */
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: var(--page-max-width);
+  border-top: 1px solid var(--c-border-subtle);
   color: var(--text-2);
-
-  @media (prefers-color-scheme: dark) {
-    border-top: 1px solid var(--stone-9);
-  }
   a {
     display: inline-block;
     margin-left: 1.5rem;

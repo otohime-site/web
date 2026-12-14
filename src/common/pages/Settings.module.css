@@ -7,10 +7,10 @@
   }
 }
 
+/* Global .card blocks, with more room. */
 .section {
-  border: var(--border-size-1) solid var(--surface-3);
-  border-radius: var(--radius-3);
-  padding: var(--size-4);
+  --card-padding: var(--size-4);
+  padding: var(--size-4) var(--card-padding);
   margin-bottom: var(--size-4);
 
   h4 {
@@ -22,17 +22,10 @@
 .danger-zone {
   composes: section;
 
-  --_danger-heading: var(--red-9);
-  --_danger-border: var(--red-6);
-  @media (prefers-color-scheme: dark) {
-    --_danger-heading: var(--red-4);
-    --_danger-border: var(--red-9);
-  }
-
-  border-color: var(--_danger-border);
+  border-color: var(--c-danger-border);
 
   h4 {
-    color: var(--_danger-heading);
+    color: var(--c-danger-text);
   }
   h6 {
     margin-bottom: var(--size-2);

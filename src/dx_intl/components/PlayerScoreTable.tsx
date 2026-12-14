@@ -81,6 +81,31 @@ const getDisplayedValue = (
 
 // Memoized: the table is large and most props are identity-stable, so
 // unrelated Player state changes (e.g. the condensing top bar) skip it.
+// The trailing column's heading, by what it displays.
+const getValueColumnLabel = (
+  valueColumn: ValueColumn,
+  ratingGroupTarget?: number,
+): string => {
+  switch (valueColumn) {
+    case "rating":
+      return "Rating"
+    case "updated_at":
+      return "更新日期"
+    case "dx_score":
+      return "DX 分數"
+    case "sss_rate":
+      return "SSS Rate"
+    case "fc_rate":
+      return "FC Rate"
+    case "ap_rate":
+      return "AP Rate"
+    case "rating_group_average":
+      return `${ratingGroupTarget ?? ""} 平均`
+    case "rating_group_difference":
+      return "平均差距"
+  }
+}
+
 // Toggling a chart detail re-renders the table like a filter change does.
 const PlayerScoreTableBase = ({
   table,
@@ -117,6 +142,27 @@ const PlayerScoreTableBase = ({
         <col className={classes["col-flags"]} />
         <col className={classes["col-value"]} />
       </colgroup>
+      {table.length > 0 ? (
+        <thead>
+          <tr>
+            <th scope="col" colSpan={showCover ? 2 : 1}>
+              樂曲
+            </th>
+            <th scope="col" colSpan={2}>
+              譜面
+            </th>
+            <th scope="col" className={classes["col-score"]}>
+              達成率
+            </th>
+            <th scope="col" className={classes["col-flags"]}>
+              標記
+            </th>
+            <th scope="col" className={classes["col-value"]}>
+              <span>{getValueColumnLabel(valueColumn, ratingGroupTarget)}</span>
+            </th>
+          </tr>
+        </thead>
+      ) : null}
       <tbody>
         {table.map((entry) => {
           const hash = getChartHash(entry)
@@ -127,6 +173,7 @@ const PlayerScoreTableBase = ({
                   !entry.active && classes["inactive"],
                   hash === expandedHash && classes["expanded"],
                 )}
+                data-expanded={hash === expandedHash || undefined}
                 onClick={() => onChartToggle(hash)}
               >
                 {showCover ? (
@@ -180,7 +227,7 @@ const PlayerScoreTableBase = ({
                 </td>
               </tr>
               {hash === expandedHash ? (
-                <tr className={classes["detail-row"]}>
+                <tr className={classes["detail-row"]} data-detail>
                   <td colSpan={showCover ? 7 : 6}>
                     <ChartDetail
                       entry={entry}

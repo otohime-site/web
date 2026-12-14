@@ -39,7 +39,15 @@ const performLogin = async (provider: GoogleAuthProvider) => {
 }
 
 const handleLogout = async (): Promise<void> => {
-  await signOut(firebaseAuth)
+  try {
+    await signOut(firebaseAuth)
+    // eslint-disable-next-line typescript/no-explicit-any
+  } catch (e: any) {
+    // Since @firebase/auth 1.13.12, signOut rejects (auth/internal-error)
+    // when IndexedDB is blocked, e.g. by another tab, instead of appearing
+    // to succeed.
+    alert(`登出失敗，請關閉其他分頁後再試一次。原因：${e.code}`)
+  }
 }
 
 const UserBoxComponent = () => {

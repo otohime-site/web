@@ -1,15 +1,11 @@
+/* Radix step roles: background 2, icon disc 3, border 6, stripe 9, icon 11.
+   Without a severity the alert takes the brand scale. */
 .alert {
-  --alert-accent: var(--accent-color);
-  --alert-background: color-mix(
-    in oklab,
-    var(--alert-accent) 8%,
-    var(--surface-1)
-  );
-  --alert-border: color-mix(
-    in oklab,
-    var(--alert-accent) 42%,
-    var(--surface-3)
-  );
+  --alert-background: var(--brand-2);
+  --alert-icon-background: var(--c-accent-subtle);
+  --alert-border: var(--c-accent-border-subtle);
+  --alert-stripe: var(--c-accent);
+  --alert-icon: var(--c-accent-text);
 
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -18,20 +14,32 @@
   margin: var(--size-2) 0;
   padding: var(--size-3);
   border: var(--border-size-1) solid var(--alert-border);
-  border-inline-start: 3px solid var(--alert-accent);
+  border-inline-start: 3px solid var(--alert-stripe);
   border-radius: var(--radius-2);
   background: var(--alert-background);
   color: var(--text-1);
 }
 
 .alert[data-severity="info"] {
-  --alert-accent: var(--blue-8);
+  --alert-background: var(--rx-blue-2);
+  --alert-icon-background: var(--rx-blue-3);
+  --alert-border: var(--rx-blue-6);
+  --alert-stripe: var(--rx-blue-9);
+  --alert-icon: var(--rx-blue-11);
 }
 .alert[data-severity="error"] {
-  --alert-accent: var(--red-8);
+  --alert-background: var(--rx-red-2);
+  --alert-icon-background: var(--rx-red-3);
+  --alert-border: var(--rx-red-6);
+  --alert-stripe: var(--rx-red-9);
+  --alert-icon: var(--rx-red-11);
 }
 .alert[data-severity="warning"] {
-  --alert-accent: var(--orange-8);
+  --alert-background: var(--rx-orange-2);
+  --alert-icon-background: var(--rx-orange-3);
+  --alert-border: var(--rx-orange-6);
+  --alert-stripe: var(--rx-orange-9);
+  --alert-icon: var(--rx-orange-11);
 }
 
 .icon {
@@ -40,8 +48,8 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: var(--radius-round);
-  background: color-mix(in oklab, var(--alert-accent) 14%, var(--surface-1));
-  color: var(--alert-accent);
+  background: var(--alert-icon-background);
+  color: var(--alert-icon);
 
   & > svg {
     width: 1.125rem;
@@ -60,17 +68,5 @@
 
   & > :where(:last-child) {
     margin-block-end: 0;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .alert[data-severity="info"] {
-    --alert-accent: var(--blue-4);
-  }
-  .alert[data-severity="error"] {
-    --alert-accent: var(--red-4);
-  }
-  .alert[data-severity="warning"] {
-    --alert-accent: var(--orange-4);
   }
 }

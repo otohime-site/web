@@ -5,6 +5,7 @@
   gap: var(--size-4);
 }
 
+/* The calendar inside scrolls; the rail only sizes it to the viewport. */
 .timeline-rail {
   position: sticky;
   top: calc(
@@ -16,45 +17,12 @@
       var(--size-6)
   );
   flex-direction: column;
-  gap: var(--size-1);
-  padding-right: var(--size-2);
-  overflow-y: auto;
-  font-family: "M PLUS 2";
-
-  > strong {
-    padding: var(--size-2);
-    color: var(--text-2);
-    font-size: var(--font-size-1);
-  }
-}
-
-.timeline-link {
-  display: block;
-  padding: var(--size-2) var(--size-3);
-  border-left: var(--border-size-2) solid transparent;
-  border-radius: var(--radius-2);
-  color: var(--text-2);
-  font-size: var(--font-size-1);
-  text-decoration: none;
-
-  &:hover {
-    background: var(--surface-2);
-    color: var(--text-1);
-  }
-
-  &.active {
-    border-left-color: var(--otohime-7);
-    background: var(--surface-2);
-    color: var(--text-1);
-    font-weight: var(--font-weight-6);
-  }
 }
 
 .history-content {
   min-width: 0;
 }
 
-.mobile-timeline,
 .mobile-selected-time {
   display: none;
 }
@@ -71,10 +39,10 @@
   gap: var(--size-1);
   min-width: 0;
   padding: var(--size-2);
-  border: var(--border-size-1) solid var(--surface-3);
+  border: var(--border-size-1) solid var(--c-border-subtle);
   border-radius: var(--radius-2);
-  background: var(--surface-1);
-  font-family: "M PLUS 2";
+  background: var(--c-surface-1);
+  font-family: var(--font-game);
 }
 
 .song-summary {
@@ -94,7 +62,7 @@
   }
 
   &:hover strong {
-    color: var(--otohime-8);
+    color: var(--c-accent-text);
   }
 }
 
@@ -171,7 +139,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: var(--size-1);
-  border-top: var(--border-size-1) solid var(--surface-3);
+  border-top: var(--border-size-1) solid var(--c-border-subtle);
   font-variant-numeric: tabular-nums;
 }
 
@@ -241,7 +209,7 @@
 .flag-divider {
   grid-column: 2;
   height: 1.5rem;
-  border-left: var(--border-size-1) solid var(--surface-3);
+  border-left: var(--border-size-1) solid var(--c-border-subtle);
   justify-self: center;
 }
 
@@ -251,6 +219,11 @@
 
 .rating-chart {
   min-height: 18rem;
+
+  &.compact {
+    min-height: 10rem;
+    margin-bottom: var(--size-3);
+  }
 }
 
 @media (max-width: 960px) {
@@ -258,12 +231,10 @@
     display: block;
   }
 
+  /* Above the content, one month at a time. */
   .timeline-rail {
-    display: none;
-  }
-
-  .mobile-timeline {
-    display: block;
+    position: static;
+    max-height: none;
     margin-bottom: var(--size-3);
   }
 
@@ -271,7 +242,6 @@
     display: block;
     margin: 0 0 var(--size-3);
     color: var(--text-2);
-    font-family: "M PLUS 2";
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-6);
   }
@@ -304,22 +274,12 @@
     padding-top: 0;
     padding-left: var(--size-3);
     border-top: 0;
-    border-left: var(--border-size-1) solid var(--surface-3);
+    border-left: var(--border-size-1) solid var(--c-border-subtle);
   }
 }
 
 @media (max-width: 720px) {
   .record-change {
     grid-template-columns: minmax(4.5rem, 0.3fr) minmax(0, 1fr);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .timeline-link.active {
-    border-left-color: var(--otohime-4);
-  }
-
-  .song-summary:hover strong {
-    color: var(--otohime-3);
   }
 }
