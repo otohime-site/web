@@ -53,8 +53,7 @@ interface ScoresToolbarProps {
   search: string
   onSearchChange: (search: string) => void
 
-  // Sorting; hidden where the folder fixes the order (Rating folders).
-  sortable: boolean
+  // Sorting.
   orderingCollection: ListCollection<OrderingItem>
   ordering: string
   orderingDesc: boolean
@@ -95,7 +94,6 @@ const ScoresToolbar = ({
   onShowAllChange,
   search,
   onSearchChange,
-  sortable,
   orderingCollection,
   ordering,
   orderingDesc,
@@ -112,7 +110,7 @@ const ScoresToolbar = ({
 }: ScoresToolbarProps) => {
   // Phones keep sorting in the settings popover (the row has no room), so
   // there the trigger reads as sorting first, with the sort control's icon.
-  const sortInPopover = useMediaQuery("(max-width: 720px)") && sortable
+  const sortInPopover = useMediaQuery("(max-width: 720px)")
   const settingsLabel = sortInPopover ? "排序與顯示" : "顯示設定"
   const [foldersOpen, setFoldersOpen] = useState(false)
 
@@ -237,9 +235,7 @@ const ScoresToolbar = ({
         />
       </label>
 
-      {sortable ? (
-        <div className={playerClasses["sort-inline"]}>{sortControl}</div>
-      ) : null}
+      <div className={playerClasses["sort-inline"]}>{sortControl}</div>
 
       <div className={playerClasses["toolbar-icons"]}>
         <Popover.Root
@@ -265,11 +261,9 @@ const ScoresToolbar = ({
                   {settingsLabel}
                 </Popover.Title>
                 {/* On phones sorting lives here rather than in the row. */}
-                {sortable ? (
-                  <div className={playerClasses["sort-in-popover"]}>
-                    {sortControl}
-                  </div>
-                ) : null}
+                <div className={playerClasses["sort-in-popover"]}>
+                  {sortControl}
+                </div>
                 <Switch
                   checked={showCover}
                   onCheckedChange={({ checked }) => onShowCoverChange(checked)}

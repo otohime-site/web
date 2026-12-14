@@ -33,6 +33,16 @@
   }
 }
 
+/* An empty folder: why, in place of the rows. */
+.empty-table {
+  margin: 0;
+  padding: var(--size-7) var(--size-3);
+  color: var(--text-2);
+  font-size: var(--font-size-1);
+  text-align: center;
+  text-wrap: balance;
+}
+
 /* Phones: the sort in force, which opens the settings popover. */
 .sort-hint button {
   display: inline-flex;

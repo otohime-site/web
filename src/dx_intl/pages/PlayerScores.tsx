@@ -342,6 +342,11 @@ interface SortQuery {
   desc: boolean
 }
 
+// Without `sort`, a folder shows its own default: the Rating folders by
+// Rating, highest first (their ranking), the others in song order.
+const DEFAULT_SORT: SortQuery = { key: "index", desc: false }
+const RATING_FOLDER_SORT: SortQuery = { key: "rating", desc: true }
+
 // `sort=updated_at` sorts ascending; a leading `-` sorts descending.
 const sortParser = createParser<SortQuery>({
   parse: (value) => {
@@ -353,7 +358,7 @@ const sortParser = createParser<SortQuery>({
   },
   serialize: ({ key, desc }) => `${desc ? "-" : ""}${key}`,
   eq: (a, b) => a.key === b.key && a.desc === b.desc,
-}).withDefault({ key: "index", desc: false })
+})
 
 const scoreQueryParsers = {
   folder: folderParser,
@@ -596,7 +601,7 @@ const PlayerScores = memo(function PlayerScores({
     filter: conditions,
     difficulty: difficultyQuery,
     search: songSearch,
-    sort,
+    sort: sortQuery,
   } = scoreQuery
   const advanced = folder === "filters" || folder === "all"
   const showAll = folder === "all"
@@ -606,28 +611,27 @@ const PlayerScores = memo(function PlayerScores({
     [folder, folderDifficulty],
   )
 
+  const ratingFolder = !advanced && filter.rating_latest != null
+  const defaultSort = ratingFolder ? RATING_FOLDER_SORT : DEFAULT_SORT
+  const isDefaultSort = (key: Ordering, desc: boolean) =>
+    key === defaultSort.key && desc === defaultSort.desc
+  const sort = sortQuery ?? defaultSort
   // Rating group orderings are unavailable for legacy ratings, so a shared
   // URL carrying one falls back to the default ordering.
   const ordering: Ordering =
-    ratingLegacy && ratingGroupOrderings.includes(sort.key) ? "index" : sort.key
+    ratingLegacy && ratingGroupOrderings.includes(sort.key)
+      ? defaultSort.key
+      : sort.key
   const orderingDesc = sort.desc
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const setOrdering = useCallback(
-    (key: Ordering) =>
-      void setScoreQuery(
-        { sort: { key, desc: orderingDesc } },
-        { history: "replace" },
-      ),
-    [orderingDesc, setScoreQuery],
-  )
-  const setOrderingDesc = useCallback(
-    (desc: boolean) =>
-      void setScoreQuery(
-        { sort: { key: ordering, desc } },
-        { history: "replace" },
-      ),
-    [ordering, setScoreQuery],
-  )
+  // The folder's default sort leaves the URL without `sort`.
+  const setSort = (key: Ordering, desc: boolean) =>
+    void setScoreQuery(
+      { sort: isDefaultSort(key, desc) ? null : { key, desc } },
+      { history: "replace" },
+    )
+  const setOrdering = (key: Ordering) => setSort(key, orderingDesc)
+  const setOrderingDesc = (desc: boolean) => setSort(ordering, desc)
   const [includeInactive, setIncludeInactive] = useState(false)
   const [showCover, setShowCover] = useState(true)
   const [allSongs, setAllSongs] = useState(false)
@@ -646,13 +650,12 @@ const PlayerScores = memo(function PlayerScores({
 
   const hasEffectiveConditions = conditions.some(isEffectiveCondition)
   const conditionsActive = hasEffectiveConditions || showAll
-  const ratingFolder = !advanced && filter.rating_latest != null
   // Phones keep the sort control in the settings popover, out of sight; a
   // sort other than the default is spelled out above the table instead,
   // and opens the popover.
   const sortInPopover = useMediaQuery("(max-width: 720px)")
   const sortHint =
-    sortInPopover && !ratingFolder && (ordering !== "index" || orderingDesc)
+    sortInPopover && !isDefaultSort(ordering, orderingDesc)
       ? `依 ${
           orderingCollection.items.find((item) => item.value === ordering)
             ?.label ?? ordering
@@ -707,8 +710,10 @@ const PlayerScores = memo(function PlayerScores({
     Array<{ key: keyof ScoreTableEntry; desc: boolean }>
   >(
     () =>
-      ratingFolder
+      // In a Rating folder, equal Ratings keep the folder's ranking.
+      ratingFolder && ordering === "rating"
         ? [
+            { key: "rating", desc: orderingDesc },
             { key: "old_rank", desc: false },
             { key: "new_rank", desc: false },
           ]
@@ -761,13 +766,23 @@ const PlayerScores = memo(function PlayerScores({
         ? getConditionsTitle(conditions)
         : "未指定條件"
     : getFilterTitle(filter)
+  const searchActive = songSearch.trim() !== ""
+  // What an empty table says, unless the search note already explains it.
+  const emptyTableMessage = searchActive
+    ? `找不到符合「${songSearch.trim()}」的譜面。`
+    : ratingFolder
+      ? filter.rating_latest
+        ? `還沒有新曲（${latestRatingVersions.join("、")}）的成績。遊玩新曲並重新上傳成績後，就會計入 Rating。`
+        : "還沒有舊曲的成績。遊玩後重新上傳成績，就會計入 Rating。"
+      : advanced && !conditionsActive
+        ? "還沒有指定條件。從「篩選」設定條件，或切換成全曲。"
+        : "這個資料夾中沒有譜面。"
   const folderButtonTitle =
     filter.rating_latest == null
       ? filterTitle
       : `Rating 組成 (${filter.rating_latest ? "新曲" : "舊曲"})`
   // Search stays scoped to the current folder; count the matching songs that
   // the folder hides so the user can widen the search to every song.
-  const searchActive = songSearch.trim() !== ""
   const hiddenSearchSongCount = useMemo(() => {
     if (!searchActive || showAll) return 0
     const shownSongs = new Set(table.entries.map((entry) => entry.song_id))
@@ -937,7 +952,6 @@ const PlayerScores = memo(function PlayerScores({
           { history: "replace" },
         )
       }
-      sortable={!ratingFolder}
       orderingCollection={orderingCollection}
       ordering={ordering}
       orderingDesc={orderingDesc}
@@ -1063,12 +1077,15 @@ const PlayerScores = memo(function PlayerScores({
                 ) : null}
               </div>
             ) : null}
+            {table.entries.length === 0 && hiddenSearchSongCount === 0 ? (
+              <p className={classes["empty-table"]}>{emptyTableMessage}</p>
+            ) : null}
             <PlayerScoreTable
               table={table.entries}
               showCover={showCover}
               afterCircle={afterCircle}
               ratingGroupTarget={ratingLegacy ? undefined : ratingGroupTarget}
-              valueColumn={ratingFolder ? "rating" : getValueColumn(ordering)}
+              valueColumn={getValueColumn(ordering)}
               expandedHash={expandedHash}
               onChartToggle={handleChartToggle}
             />
