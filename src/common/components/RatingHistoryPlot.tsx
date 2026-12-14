@@ -91,8 +91,17 @@ const RatingHistoryPlot = ({
   // A rating of 0 means "no rating recorded", not a real value: drop it so
   // it neither draws a spike to the floor nor stretches the axis.
   const points = useMemo(() => data.filter((p) => p.rating > 0), [data])
-  const first = points.at(0)?.date.getTime() ?? 0
-  const last = points.at(-1)?.date.getTime() ?? 0
+  const selectedTime = selected?.getTime()
+  // Points mark only rating changes, so an entry selected outside them (an
+  // upload before the first rating, or after the last change) still widens
+  // the history to reach it.
+  const ends = [
+    points.at(0)?.date.getTime(),
+    points.at(-1)?.date.getTime(),
+    selectedTime,
+  ].filter((time) => time != null)
+  const first = ends.length > 0 ? Math.min(...ends) : 0
+  const last = ends.length > 0 ? Math.max(...ends) : 0
   // Only the ranges shorter than the whole history are worth a button.
   const choices = ranges.filter(({ span }) => span < last - first)
   // Around a selected entry the last year says more than the whole history.
@@ -113,7 +122,6 @@ const RatingHistoryPlot = ({
     }
   }, [])
   const span = ranges.find(({ value }) => value === range)!.span
-  const selectedTime = selected?.getTime()
 
   // The window in view: ending at the latest upload, or centred on the
   // selected entry, and never past either end of the history.
@@ -269,6 +277,13 @@ const RatingHistoryPlot = ({
             clip: true,
             strokeWidth: 2,
             className: classes.line,
+          }),
+          // A lone point draws no line: mark it with a dot instead.
+          Plot.dot(visible.length === 1 ? visible : [], {
+            x: "date",
+            y: "rating",
+            r: 4,
+            className: classes["pointer-dot"],
           }),
           // No dot per upload (hundreds blur into a band); the nearest one
           // shows under the pointer, with its date and rating.
