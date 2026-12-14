@@ -615,13 +615,14 @@ const PlayerScores = memo(function PlayerScores({
   const defaultSort = ratingFolder ? RATING_FOLDER_SORT : DEFAULT_SORT
   const isDefaultSort = (key: Ordering, desc: boolean) =>
     key === defaultSort.key && desc === defaultSort.desc
-  const sort = sortQuery ?? defaultSort
   // Rating group orderings are unavailable for legacy ratings, so a shared
-  // URL carrying one falls back to the default ordering.
-  const ordering: Ordering =
-    ratingLegacy && ratingGroupOrderings.includes(sort.key)
-      ? defaultSort.key
-      : sort.key
+  // URL carrying one falls back to the folder's default sort.
+  const sort =
+    sortQuery == null ||
+    (ratingLegacy && ratingGroupOrderings.includes(sortQuery.key))
+      ? defaultSort
+      : sortQuery
+  const ordering: Ordering = sort.key
   const orderingDesc = sort.desc
   const [settingsOpen, setSettingsOpen] = useState(false)
   // The folder's default sort leaves the URL without `sort`.
