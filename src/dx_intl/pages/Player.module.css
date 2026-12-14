@@ -718,6 +718,30 @@
   color: var(--text-1);
   font-size: var(--font-size-1);
   line-height: var(--font-lineheight-3);
+
+  /* Lists sit close to the bubble's edge, as the reset's indent would
+     take a fifth of its width. */
+  :is(ul, ol) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-1);
+    margin: 0;
+    padding-inline-start: 1.25em;
+  }
+
+  li {
+    padding-inline-start: var(--size-1);
+
+    &::marker {
+      color: var(--c-accent);
+    }
+  }
+
+  /* An item's label, as in "下載：". */
+  strong {
+    color: var(--c-accent-text-strong);
+    font-weight: var(--font-weight-6);
+  }
 }
 
 .tour-footer {

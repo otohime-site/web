@@ -55,7 +55,17 @@ const ScoresTour = ({ foldersRef, toolsRef }: ScoresTourProps) => {
         target: () => foldersRef.current,
         placement: "bottom",
         title: "篩選",
-        description: "以資料夾或自訂條件篩選歌單。",
+        description: (
+          <ul>
+            <li>
+              提供<strong>資料夾</strong>，從 Rating
+              組成與特定分類、版本、等級中選擇歌單。
+            </li>
+            <li>
+              <strong>進階模式</strong>可以自訂條件或顯示所有樂曲。
+            </li>
+          </ul>
+        ),
         actions: nextActions,
       },
       {
@@ -63,9 +73,21 @@ const ScoresTour = ({ foldersRef, toolsRef }: ScoresTourProps) => {
         type: "tooltip",
         target: () => toolsRef.current,
         placement: "bottom",
-        title: "搜尋、排序與顯示設定",
-        description:
-          "搜尋歌曲、排序，以及顯示設定（封面／已刪除樂曲）與下載都在這裡；在較小的螢幕上，排序會收進顯示設定。",
+        title: "搜尋、排序、顯示設定與下載",
+        description: (
+          <ul>
+            <li>
+              小螢幕時，<strong>排序</strong>會收進顯示設定。
+            </li>
+            <li>
+              <strong>顯示設定：</strong>是否顯示封面跟刪除曲。
+            </li>
+            <li>
+              <strong>下載：</strong>提供完整成績 CSV 跟 Rating
+              圖片（需登入自己的成績單）。
+            </li>
+          </ul>
+        ),
         actions: nextActions,
       },
       {
