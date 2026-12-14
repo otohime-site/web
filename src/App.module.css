@@ -85,8 +85,13 @@
   }
 }
 
+/* Fills the screen between the header and the footer (see #root in
+   global.css), so the footer sits at the screen's bottom instead of
+   jumping up while a page, or its data, is still loading. */
 .container {
   box-sizing: border-box;
+  flex: 1 0 auto;
+  width: 100%;
   max-width: calc(var(--page-max-width) + 2 * var(--page-gutter));
   margin: 0 auto;
   padding-inline: var(--page-gutter);

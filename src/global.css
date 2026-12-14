@@ -29,6 +29,14 @@
   --font-game: "M PLUS 2", var(--font-system-ui);
 }
 
+/* A column the height of the screen at least: the page's content grows
+   to fill it, so the footer sits at the bottom on short pages. */
+#root {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
 html {
   font-size: 14px;
 }
