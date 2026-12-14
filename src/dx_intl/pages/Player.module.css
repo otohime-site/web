@@ -303,7 +303,7 @@
 
 .song-search {
   display: flex;
-  flex: 1 1 9rem;
+  flex: 0 1 18rem;
   max-width: 20rem;
   height: 2.75rem;
   min-width: 8rem;
@@ -355,10 +355,19 @@
   display: none;
 }
 
+/* Search, sort, settings and download, together on the right. */
+.toolbar-tools {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--size-2);
+  margin-left: auto;
+}
+
 .toolbar-icons {
   display: flex;
   gap: var(--size-2);
-  margin-left: auto;
 }
 
 .icon-button {
@@ -496,7 +505,17 @@
     max-width: none;
   }
 
-  /* Search shrinks to its icon; focused or filled, it takes its own row. */
+  .toolbar-tools {
+    flex: 0 0 auto;
+    gap: var(--size-1);
+
+    /* Searching, the group takes a row of its own below the folders. */
+    &:has(.song-search:is(:focus-within, [data-filled])) {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* Search shrinks to its icon; focused or filled, it widens. */
   .song-search {
     flex: 0 0 2.75rem;
     min-width: 0;
@@ -512,8 +531,7 @@
 
     &:focus-within,
     &[data-filled] {
-      order: 1;
-      flex: 1 1 100%;
+      flex: 1 1 auto;
       max-width: none;
       justify-content: flex-start;
       padding: 0 var(--size-3);
@@ -529,7 +547,6 @@
 
   .toolbar-icons {
     gap: var(--size-1);
-    margin-left: 0;
   }
 
   .sort-inline {
@@ -604,4 +621,120 @@
   > button:last-child {
     margin-left: auto;
   }
+}
+
+/* First-visit tour of the scores page: the page dims around the step's
+   target, and a bubble beside it explains it. */
+.tour-backdrop {
+  z-index: var(--z-index-backdrop);
+  background: rgb(0 0 0 / 0.5);
+}
+
+.tour-spotlight {
+  z-index: calc(var(--z-index-backdrop) + 1);
+  box-shadow: 0 0 0 var(--border-size-2) var(--c-accent);
+}
+
+.tour-positioner {
+  z-index: var(--z-index-dialog) !important;
+}
+
+.tour-popover {
+  --arrow-size: 20px;
+  /* The arrow is placed from this box's padding edge. */
+  position: relative;
+  display: flex;
+  width: min(20rem, calc(100vw - 2 * var(--size-3)));
+  flex-direction: column;
+  gap: var(--size-2);
+  padding: var(--size-3);
+  border: var(--border-size-2) solid var(--c-accent);
+  border-radius: var(--radius-3);
+  background: var(--c-surface-2);
+  color: var(--text-1);
+  box-shadow: var(--shadow-4);
+}
+
+/* The arrow as two triangles, the classic speech-bubble way: one in the
+   border colour, and one in the bubble's colour set 2px inside it. The
+   inner one also covers the bubble's border where the two meet, so the
+   outline runs on into the point without a seam. Drawn for a bubble below
+   its target (pointing up) and turned for the other sides.
+
+   In the 20px box, the point is at the top and the base on the bubble's
+   padding edge, 12px down; the bubble's 2px border is the band just above
+   the base. */
+.tour-popover [data-part="arrow"] {
+  /* Ark's tour sets the box's inner edge at calc(100% + offset) from the
+     far side, so -8px leaves 12px of the box outside the padding edge. */
+  --arrow-offset: -8px !important;
+  z-index: 1;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &::before {
+    background: var(--c-accent);
+    clip-path: polygon(50% 0, 100% 12px, 0 12px);
+  }
+
+  /* 3.1px lower: a 2px stroke measured across the sloped sides. */
+  &::after {
+    background: var(--c-surface-2);
+    clip-path: polygon(
+      50% 3.1px,
+      calc(50% + 7.4px) 12px,
+      calc(50% - 7.4px) 12px
+    );
+  }
+}
+
+.tour-popover[data-side="top"] [data-part="arrow"] {
+  rotate: 180deg;
+}
+
+.tour-popover[data-side="left"] [data-part="arrow"] {
+  rotate: 90deg;
+}
+
+.tour-popover[data-side="right"] [data-part="arrow"] {
+  rotate: -90deg;
+}
+
+.tour-title {
+  margin: 0;
+  color: var(--c-accent-text-strong);
+  font-size: var(--font-size-2);
+  font-weight: var(--font-weight-7);
+}
+
+.tour-body {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--font-size-1);
+  line-height: var(--font-lineheight-3);
+}
+
+.tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-2);
+
+  > button {
+    margin: 0;
+    padding: var(--size-1) var(--size-3);
+    font: inherit;
+  }
+}
+
+.tour-step {
+  margin-right: auto;
+  color: var(--text-2);
+  font-size: var(--font-size-0);
 }

@@ -1029,6 +1029,7 @@ const PlayerScores = memo(function PlayerScores({
         </div>
         <div>
           <section
+            id="player-score-table"
             aria-label="成績表"
             className={clsx("card", classes["table-card"])}
           >
