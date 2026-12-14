@@ -185,8 +185,15 @@
   background: var(--c-accent);
 }
 
-/* Both tabs start clear of the sticky top bar's bottom edge. */
+/* Both tabs start clear of the sticky top bar's bottom edge.
+
+   At least a screen tall: condensing the top bar shortens the page, and
+   on a page barely taller than the screen (the history tab, whose
+   calendar scrolls on its own, or a short table) the browser would pull
+   the scroll back up, the bar would expand again, and the page would
+   bounce back to the top. */
 .tab-content {
+  min-height: calc(100vh - var(--app-header-height));
   padding-top: var(--size-2);
   outline: none;
 }
