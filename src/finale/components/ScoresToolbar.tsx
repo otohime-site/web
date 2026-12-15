@@ -7,6 +7,7 @@ import { useState } from "react"
 import IconArrowDown from "~icons/mdi/arrow-down"
 import IconArrowUp from "~icons/mdi/arrow-up"
 import IconClose from "~icons/mdi/close"
+import IconDownload from "~icons/mdi/download"
 import IconFolder from "~icons/mdi/folder"
 import IconMagnify from "~icons/mdi/magnify"
 import IconSortVariant from "~icons/mdi/sort-variant"
@@ -22,7 +23,8 @@ import Folders, { Folder } from "./Folders"
 import playerClasses from "../../dx_intl/pages/Player.module.css"
 
 // The scores page's controls, portaled into the player page's sticky bar,
-// like the DX one: folders, search, sort and view settings.
+// like the DX one: folders, search, sort, view settings and the CSV
+// download.
 const ScoresToolbar = ({
   filterTitle,
   count,
@@ -41,6 +43,7 @@ const ScoresToolbar = ({
   onSettingsOpenChange,
   includeInactive,
   onIncludeInactiveChange,
+  onDownloadCSV,
 }: {
   // The filter button: what the table shows, and how many charts.
   filterTitle: string
@@ -61,6 +64,7 @@ const ScoresToolbar = ({
   onSettingsOpenChange: (open: boolean) => void
   includeInactive: boolean
   onIncludeInactiveChange: (includeInactive: boolean) => void
+  onDownloadCSV: () => void
 }) => {
   // Phones keep sorting in the settings popover (the row has no room).
   const sortInPopover = useMediaQuery("(max-width: 720px)")
@@ -209,6 +213,15 @@ const ScoresToolbar = ({
               </Popover.Positioner>
             </Portal>
           </Popover.Root>
+
+          <button
+            className={playerClasses["icon-button"]}
+            aria-label="下載 CSV"
+            title="下載 CSV"
+            onClick={onDownloadCSV}
+          >
+            <IconDownload aria-hidden />
+          </button>
         </div>
       </div>
     </div>

@@ -288,6 +288,7 @@ const Player = ({ params }: { params: Params }) => {
             ) : (
               <PlayerScores
                 nickname={nickname}
+                updatedAt={player.updated_at}
                 toolbarContainer={scoresToolbar}
               />
             )

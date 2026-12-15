@@ -1,5 +1,6 @@
 import { createListCollection } from "@ark-ui/react/select"
 import clsx from "clsx"
+import saveAs from "file-saver"
 import { createParser, useQueryStates } from "nuqs"
 import { memo, useCallback, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
@@ -159,9 +160,12 @@ const getFolderTitle = (folder: Folder): string => {
 
 const PlayerScores = memo(function PlayerScores({
   nickname,
+  updatedAt,
   toolbarContainer,
 }: {
   nickname: string
+  // When the score table last changed, for the CSV's file name.
+  updatedAt?: string | null
   toolbarContainer: HTMLDivElement | null
 }) {
   const [scoresResult] = useQuery({
@@ -302,6 +306,36 @@ const PlayerScores = memo(function PlayerScores({
         } ${orderingDesc ? "降冪" : "升冪"}排序`
       : null
 
+  // Every chart, whatever the folder, search or settings: one row each,
+  // with the codes and their names, like the DX CSV.
+  const downloadCSV = useCallback(async (): Promise<void> => {
+    const papa = await import("papaparse")
+    const updatedAtStr =
+      updatedAt != null ? new Date(updatedAt).toISOString().split("T")[0] : ""
+    const data = allEntries.map((entry) => ({
+      category: entry.category,
+      category_repr: categories[entry.category] ?? "",
+      order: entry.order,
+      title: entry.title,
+      english_title: entry.english_title ?? "",
+      active: entry.active ? "Y" : "N",
+      version: entry.version,
+      version_repr: versions[entry.version] ?? "",
+      difficulty: entry.difficulty,
+      difficulty_repr: difficulties[entry.difficulty] ?? "",
+      level: entry.level,
+      score: entry.score != null ? entry.score.toFixed(2) : "",
+      combo_flag: comboFlags[entry.combo_flag] ?? "",
+      sync_flag: syncFlags[entry.sync_flag] ?? "",
+    }))
+    saveAs(
+      new Blob([String.fromCharCode(0xfeff), papa.unparse(data)], {
+        type: "text/csv; charset=utf-8",
+      }),
+      `${nickname} - ${updatedAtStr}.csv`,
+    )
+  }, [allEntries, nickname, updatedAt])
+
   const handleChartToggle = useCallback((hash: string) => {
     setExpandedHash((current) => (current === hash ? null : hash))
   }, [])
@@ -339,6 +373,7 @@ const PlayerScores = memo(function PlayerScores({
       onSettingsOpenChange={setSettingsOpen}
       includeInactive={includeInactive}
       onIncludeInactiveChange={setIncludeInactive}
+      onDownloadCSV={() => void downloadCSV()}
     />
   )
 
