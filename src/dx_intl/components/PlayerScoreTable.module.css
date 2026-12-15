@@ -75,6 +75,11 @@
   tr.expanded td {
     border-bottom: 0;
   }
+  /* The card's own edge closes the table; a rule under the last row
+     would draw a second line just above it. */
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
   tr.detail-row {
     cursor: auto;
     background: var(--c-surface-muted);
@@ -249,6 +254,10 @@ td.col-difficulty.non-plus {
 
   .table tbody tr td {
     padding: 0;
+    border-bottom: 0;
+  }
+
+  .table tbody tr:last-child {
     border-bottom: 0;
   }
 
