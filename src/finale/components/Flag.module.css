@@ -1,11 +1,13 @@
+/* FiNALE's flag lettering, kept from the game. */
 .flag {
   display: inline-block;
+  vertical-align: middle;
   text-align: center;
-  width: 1.6rem;
-  font-size: 80%;
+  width: 2rem;
+  font-size: 0.95rem;
   font-family: "Noto Serif";
   font-weight: 900;
-  margin-right: 0.2em;
+  line-height: 1.5;
   /* Game-styled lettering: fixed colors, the same in both themes. */
   &.flag-fc-silver {
     -webkit-text-stroke: 2px #4dabf7;
@@ -29,7 +31,7 @@
   }
 
   &.flag.flag-ap-plus {
-    font-size: 77%;
+    font-size: 0.85rem;
     -webkit-text-stroke: 2px #e64980;
     paint-order: stroke fill;
     color: #fff3bf;

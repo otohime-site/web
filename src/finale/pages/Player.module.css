@@ -1,41 +1,16 @@
-.radio-difficulty-0 {
-  color: var(--rx-blue-11);
-  &[data-state="checked"] {
-    color: var(--rx-blue-12);
-    background: var(--rx-blue-3);
-  }
-}
-.radio-difficulty-1 {
-  color: var(--rx-green-11);
-  &[data-state="checked"] {
-    color: var(--rx-green-12);
-    background: var(--rx-green-3);
-  }
-}
-.radio-difficulty-2 {
-  color: var(--rx-orange-11);
-  &[data-state="checked"] {
-    color: var(--rx-orange-12);
-    background: var(--rx-orange-3);
-  }
-}
-.radio-difficulty-3 {
-  color: var(--rx-red-11);
-  &[data-state="checked"] {
-    color: var(--rx-red-12);
-    background: var(--rx-red-3);
-  }
-}
-.radio-difficulty-4 {
-  color: var(--rx-violet-11);
-  &[data-state="checked"] {
-    color: var(--rx-violet-12);
-    background: var(--rx-violet-3);
-  }
-}
-.radio-difficulty-5 {
-  color: var(--rx-purple-11);
-  &[data-state="checked"] {
-    background: var(--rx-purple-3);
+/* The card's last line: when these scores are from. */
+.era-note {
+  display: flex;
+  align-items: center;
+  gap: var(--size-1);
+  margin: 0;
+  padding-top: var(--size-2);
+  border-top: var(--border-size-1) solid var(--c-border-subtle);
+  color: var(--c-accent-text);
+  font-size: var(--font-size-0);
+
+  > svg {
+    flex: none;
+    font-size: var(--font-size-2);
   }
 }

@@ -1,0 +1,218 @@
+import { Dialog } from "@ark-ui/react/dialog"
+import { Popover } from "@ark-ui/react/popover"
+import { Portal } from "@ark-ui/react/portal"
+import { type ListCollection, Select } from "@ark-ui/react/select"
+import { Toggle } from "@ark-ui/react/toggle"
+import { useState } from "react"
+import IconArrowDown from "~icons/mdi/arrow-down"
+import IconArrowUp from "~icons/mdi/arrow-up"
+import IconClose from "~icons/mdi/close"
+import IconFolder from "~icons/mdi/folder"
+import IconMagnify from "~icons/mdi/magnify"
+import IconSortVariant from "~icons/mdi/sort-variant"
+import IconTune from "~icons/mdi/tune-variant"
+
+import { SelectContainer } from "../../common/components/ui/SelectContainer"
+import { Switch } from "../../common/components/ui/Switch"
+import { useMediaQuery } from "../../common/utils/browser"
+import type { OrderingItem } from "../../dx_intl/components/ScoresToolbar"
+import { ScoreTableEntry } from "../models/aggregation"
+import Folders, { Folder } from "./Folders"
+
+import playerClasses from "../../dx_intl/pages/Player.module.css"
+
+// The scores page's controls, portaled into the player page's sticky bar,
+// like the DX one: folders, search, sort and view settings.
+const ScoresToolbar = ({
+  filterTitle,
+  count,
+  folderEntries,
+  folder,
+  folderDifficulty,
+  onFolderChange,
+  search,
+  onSearchChange,
+  orderingCollection,
+  ordering,
+  orderingDesc,
+  onOrderingChange,
+  onOrderingDescChange,
+  settingsOpen,
+  onSettingsOpenChange,
+  includeInactive,
+  onIncludeInactiveChange,
+}: {
+  // The filter button: what the table shows, and how many charts.
+  filterTitle: string
+  count: number
+  folderEntries: ScoreTableEntry[]
+  folder: Folder
+  folderDifficulty: number | null
+  onFolderChange: (folder: Folder) => void
+  search: string
+  onSearchChange: (search: string) => void
+  orderingCollection: ListCollection<OrderingItem>
+  ordering: string
+  orderingDesc: boolean
+  onOrderingChange: (ordering: string) => void
+  onOrderingDescChange: (desc: boolean) => void
+  // Open state is the page's, so the table caption can open it too.
+  settingsOpen: boolean
+  onSettingsOpenChange: (open: boolean) => void
+  includeInactive: boolean
+  onIncludeInactiveChange: (includeInactive: boolean) => void
+}) => {
+  // Phones keep sorting in the settings popover (the row has no room).
+  const sortInPopover = useMediaQuery("(max-width: 720px)")
+  const settingsLabel = sortInPopover ? "排序與顯示" : "顯示設定"
+  const [foldersOpen, setFoldersOpen] = useState(false)
+
+  const sortControl = (
+    <div className={playerClasses["sort-control"]}>
+      <IconSortVariant className={playerClasses["sort-icon"]} />
+      <SelectContainer
+        label="排序"
+        collection={orderingCollection}
+        value={[ordering]}
+        onValueChange={(event) => onOrderingChange(event.items[0].value)}
+      >
+        {orderingCollection.group().map(([type, group]) => (
+          <Select.ItemGroup key={type}>
+            <Select.ItemGroupLabel>{type}</Select.ItemGroupLabel>
+            {group.map((item) => (
+              <Select.Item key={item.value} item={item}>
+                <Select.ItemText>{item.label}</Select.ItemText>
+              </Select.Item>
+            ))}
+          </Select.ItemGroup>
+        ))}
+      </SelectContainer>
+      <Toggle.Root
+        className={playerClasses["sort-direction"]}
+        pressed={orderingDesc}
+        onPressedChange={onOrderingDescChange}
+        aria-label={`排序方向：${orderingDesc ? "降冪" : "升冪"}`}
+        title={orderingDesc ? "目前為降冪排序" : "目前為升冪排序"}
+      >
+        {orderingDesc ? <IconArrowDown /> : <IconArrowUp />}
+        <span>{orderingDesc ? "降冪" : "升冪"}</span>
+      </Toggle.Root>
+    </div>
+  )
+
+  return (
+    <div className={playerClasses["scores-toolbar"]}>
+      <Dialog.Root
+        lazyMount
+        unmountOnExit
+        open={foldersOpen}
+        onOpenChange={({ open }) => setFoldersOpen(open)}
+      >
+        <Dialog.Trigger asChild>
+          <button className={playerClasses["folders-trigger"]}>
+            <IconFolder />
+            <span className={playerClasses["filter-label"]}>篩選</span>
+            <span
+              className={playerClasses["filter-summary"]}
+              title={filterTitle}
+            >
+              {filterTitle}
+            </span>
+            <span
+              className={playerClasses["filter-count"]}
+              title={`${count} 譜面`}
+            >
+              {count}
+            </span>
+          </button>
+        </Dialog.Trigger>
+        <Portal>
+          <Dialog.Backdrop />
+          <Dialog.Positioner>
+            <Dialog.Content className={playerClasses["folders-dialog"]}>
+              <div className={playerClasses["folders-dialog-header"]}>
+                <Dialog.Title>資料夾篩選</Dialog.Title>
+                <Dialog.CloseTrigger asChild>
+                  <button aria-label="關閉">
+                    <IconClose />
+                  </button>
+                </Dialog.CloseTrigger>
+              </div>
+              <Folders
+                entries={folderEntries}
+                folder={folder}
+                difficulty={folderDifficulty}
+                onFolderChange={(nextFolder) => {
+                  onFolderChange(nextFolder)
+                  // Picking a folder is the whole interaction.
+                  setFoldersOpen(false)
+                }}
+              />
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+
+      <div className={playerClasses["toolbar-tools"]}>
+        {/* On phones it shrinks to its icon until focused or filled. */}
+        <label
+          className={playerClasses["song-search"]}
+          data-filled={search.trim() !== "" || undefined}
+        >
+          <IconMagnify aria-hidden />
+          <input
+            type="search"
+            aria-label="搜尋歌曲名稱"
+            placeholder="搜尋歌曲名稱"
+            value={search}
+            onChange={(event) => onSearchChange(event.currentTarget.value)}
+          />
+        </label>
+
+        <div className={playerClasses["sort-inline"]}>{sortControl}</div>
+
+        <div className={playerClasses["toolbar-icons"]}>
+          <Popover.Root
+            positioning={{ placement: "bottom-end" }}
+            open={settingsOpen}
+            onOpenChange={({ open }) => onSettingsOpenChange(open)}
+          >
+            <Popover.Trigger
+              className={playerClasses["icon-button"]}
+              aria-label={settingsLabel}
+              title={settingsLabel}
+            >
+              {sortInPopover ? (
+                <IconSortVariant aria-hidden />
+              ) : (
+                <IconTune aria-hidden />
+              )}
+            </Popover.Trigger>
+            <Portal>
+              <Popover.Positioner>
+                <Popover.Content className={playerClasses["settings-popover"]}>
+                  <Popover.Title className={playerClasses["popover-title"]}>
+                    {settingsLabel}
+                  </Popover.Title>
+                  <div className={playerClasses["sort-in-popover"]}>
+                    {sortControl}
+                  </div>
+                  <Switch
+                    checked={includeInactive}
+                    onCheckedChange={({ checked }) =>
+                      onIncludeInactiveChange(checked)
+                    }
+                  >
+                    顯示已刪除樂曲
+                  </Switch>
+                </Popover.Content>
+              </Popover.Positioner>
+            </Portal>
+          </Popover.Root>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default ScoresToolbar

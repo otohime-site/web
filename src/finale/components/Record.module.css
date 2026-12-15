@@ -1,32 +1,11 @@
-.info-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  width: 20em;
-  & span svg {
-    display: inline-block;
-    vertical-align: middle;
-  }
-}
-
-.card-name {
-  margin-top: 0.1em;
-  margin-bottom: 0.1em;
-  width: 100%;
-  background: white;
-  color: black;
-  border-radius: 0.2em;
-  font-size: 120%;
-  font-weight: 700;
-  font-family: "M PLUS Rounded 1c";
-}
-
+/* FiNALE's own title plate, flat grey. Long titles scroll across it, as
+   on the DX card, and it shrinks with the card's row. */
 .title {
+  min-width: 0;
   width: 20em;
+  flex: 0 1 20em;
   text-align: center;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   border-radius: 0.4em;
   border: 0.1em solid;
@@ -36,9 +15,33 @@
   text-shadow: 0.06em 0.06em #666666;
   font-weight: 700;
   font-family: "M PLUS Rounded 1c";
-  margin-bottom: 0.5em;
+  margin-bottom: 0.3em;
 
   background: #dadada;
   border-color: #b8b8b8;
   box-shadow: 0 0.2em #666666;
+
+  & span {
+    display: inline-block;
+    animation: marquee 10s linear infinite;
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(22em);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.max-rating {
+  color: var(--text-2);
+  font-family: var(--font-game);
+  font-size: var(--font-size-0);
+
+  strong {
+    color: var(--text-1);
+  }
 }

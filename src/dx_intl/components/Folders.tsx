@@ -17,7 +17,7 @@ import styles from "./Folders.module.css"
 
 type ArrayFolderKey = "category" | "version" | "level"
 
-interface FolderOption {
+export interface FolderOption {
   value: string
   label: string
   title?: string
@@ -27,7 +27,7 @@ interface FolderOption {
 
 // Single-select folder toggles. Values are strings; callers map to/from
 // their own domain.
-const FolderGroup = ({
+export const FolderGroup = ({
   values,
   options,
   onChange,

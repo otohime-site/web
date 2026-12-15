@@ -2,7 +2,7 @@
   font-family: var(--font-game);
   font-size: 125%;
   display: inline-block;
-  margin-right: 1em;
+  white-space: nowrap;
   font-weight: bold;
   paint-order: stroke fill;
 

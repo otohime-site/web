@@ -1,101 +1,13 @@
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  background: transparent;
-  border: none;
-  td {
-    background: transparent;
-  }
-  img {
-    max-inline-size: none;
-  }
-  svg {
-    vertical-align: middle;
-  }
-  thead th svg {
-    width: 0.8em;
-    height: 0.8em;
-  }
-  /* Score rows: titles, levels (the .non-plus offset is measured on this
-     font), achievements and ratings. */
-  tbody {
-    font-family: var(--font-game);
-  }
-  tbody tr {
-    height: 2em;
-  }
-  tbody tr td {
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--c-border-subtle);
-    word-break: break-all;
-  }
+/* FiNALE's additions to the DX score table (dx_intl PlayerScoreTable
+   .module.css), which lays the table out: its six difficulty colours, and
+   rows without the DX variant column. */
 
-  tr.used td {
-    background: var(--rx-red-3);
+/* Phones: two-line grid rows, the title over level, score, flags and the
+   optional value. */
+@media (max-width: 480px) {
+  .table.table tbody tr:not([data-detail]) {
+    grid-template-columns: 2.6rem 1fr 4.8rem minmax(0, max-content);
   }
-
-  tr.inactive {
-    color: var(--c-text-disabled);
-    .col-title {
-      text-decoration: line-through;
-    }
-  }
-}
-
-.rating-used td {
-  background: var(--c-surface-1);
-}
-
-.col-title {
-  text-align: left;
-  width: auto;
-  a {
-    color: inherit;
-    &:hover {
-      text-decoration-color: var(--c-border-hover);
-    }
-  }
-  & > span {
-    margin-left: var(--size-2);
-    color: var(--c-text-muted);
-    font-size: 75%;
-  }
-}
-.col-score {
-  width: clamp(6.5rem, 12vw, 11rem);
-  padding: 0 clamp(0.5rem, 1vw, 2rem);
-  text-align: right;
-}
-.col-difficulty {
-  width: 2rem;
-  font-size: var(--font-size-0);
-}
-
-.col-flags {
-  width: 4.5rem;
-  height: 2rem;
-  & img {
-    display: inline-block;
-    vertical-align: middle;
-  }
-}
-
-td.col-rating {
-  text-align: right;
-}
-
-td.col-difficulty {
-  text-align: right;
-  font-weight: 400;
-}
-
-td.col-difficulty.plus {
-  padding-right: 0.165em;
-}
-
-td.col-difficulty.non-plus {
-  padding-right: 0.868em;
 }
 
 .difficulty-0 {
@@ -119,6 +31,100 @@ td.col-difficulty.non-plus {
   paint-order: stroke fill;
 }
 
-.estimated {
-  font-style: italic;
+/* Difficulty chips (the DX folder chips read these). Radix steps: text 11,
+   border 7, solid fill 9 with white text; amber's light step 9 takes a
+   dark one. */
+.chip-all {
+  --difficulty-text: var(--c-accent-text);
+  --difficulty-border: var(--c-accent-border);
+  --difficulty-solid: var(--c-accent);
+}
+.chip-0 {
+  --difficulty-text: var(--rx-blue-11);
+  --difficulty-border: var(--rx-blue-7);
+  --difficulty-solid: var(--rx-blue-9);
+}
+.chip-1 {
+  --difficulty-text: var(--rx-green-11);
+  --difficulty-border: var(--rx-green-7);
+  --difficulty-solid: var(--rx-green-9);
+}
+.chip-2 {
+  --difficulty-text: var(--rx-amber-11);
+  --difficulty-border: var(--rx-amber-7);
+  --difficulty-solid: var(--rx-amber-9);
+  --difficulty-fg: #21201c;
+}
+.chip-3 {
+  --difficulty-text: var(--rx-red-11);
+  --difficulty-border: var(--rx-red-7);
+  --difficulty-solid: var(--rx-red-9);
+}
+.chip-4 {
+  --difficulty-text: var(--rx-violet-11);
+  --difficulty-border: var(--rx-violet-7);
+  --difficulty-solid: var(--rx-violet-9);
+}
+.chip-5 {
+  --difficulty-text: var(--rx-purple-11);
+  --difficulty-border: var(--rx-purple-7);
+  --difficulty-solid: var(--rx-purple-9);
+}
+
+/* Six chips and 全部: one row where they fit, and on phones too. The
+   doubled class outranks the DX chip grid. */
+.difficulty-chips.difficulty-chips[data-scope="toggle-group"] {
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+}
+@media (max-width: 480px) {
+  .difficulty-chips.difficulty-chips[data-scope="toggle-group"] {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+
+    [data-part="item"] {
+      min-width: 0;
+      padding-inline: 0;
+      font-size: var(--font-size-0);
+    }
+  }
+}
+
+/* The open row's detail. */
+.detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--size-1) var(--size-4);
+  padding: var(--size-2) var(--size-2) var(--size-3);
+  font-family: var(--font-game);
+  font-size: 0.86rem;
+  text-align: left;
+
+  p {
+    margin: 0;
+  }
+}
+
+.detail-titles {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--size-1);
+}
+
+.english-title {
+  color: var(--text-1);
+  font-weight: 700;
+}
+
+.detail-meta {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+
+.detail-updated {
+  color: var(--text-2);
+  font-size: 0.8rem;
+  white-space: nowrap;
 }

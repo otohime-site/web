@@ -67,3 +67,62 @@ export const classLevels = {
 
 export const comboFlags = ["", "fc_silver", "fc_gold", "ap", "ap_plus"] as const
 export const syncFlags = ["", "100"] as const
+
+// Chart levels in FiNALE, lowest first. Used to order and group charts.
+export const levels = [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "7+",
+  "8",
+  "8+",
+  "9",
+  "9+",
+  "10",
+  "10+",
+  "11",
+  "11+",
+  "12",
+  "12+",
+  "13",
+  "13+",
+  "14",
+] as const
+
+// The ranks the stats count, by their lowest achievement, lowest first.
+export const RANK_SCORES: Array<[number, string]> = [
+  [80, "A"],
+  [90, "AA"],
+  [94, "AAA"],
+  [97, "S"],
+  [99, "SS"],
+  [100, "SSS"],
+]
+
+// What each flag stands for, for titles and screen readers.
+export const comboFlagLabels: Record<(typeof comboFlags)[number], string> = {
+  "": "",
+  fc_silver: "Full Combo",
+  fc_gold: "Full Combo (Gold)",
+  ap: "All Perfect",
+  ap_plus: "All Perfect+",
+}
+export const syncFlagLabels: Record<(typeof syncFlags)[number], string> = {
+  "": "",
+  "100": "Sync 100%",
+}
+
+// Versions released while the site kept FiNALE-era score tables (it opened
+// in 2018), at the 06:00 (UTC+8) daily reset. FiNALE was the last one.
+const release = (version: (typeof versions)[number], date: string) => ({
+  version,
+  start: new Date(`${date}T06:00:00+08:00`),
+})
+export const versionReleases = [
+  release("MiLK PLUS", "2018-06-21"),
+  release("FiNALE", "2018-12-13"),
+]

@@ -10,6 +10,8 @@
   border-radius: var(--radius-2);
   border: 1px solid var(--c-border);
   padding: 0 var(--size-2);
+  flex: 0 0 auto;
+  white-space: nowrap;
   & span {
     font-size: 0.9rem;
   }

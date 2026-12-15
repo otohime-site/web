@@ -1,9 +1,16 @@
 import clsx from "clsx"
 
-import { comboFlags, syncFlags } from "../models/constants"
+import {
+  comboFlagLabels,
+  comboFlags,
+  syncFlagLabels,
+  syncFlags,
+} from "../models/constants"
 
 import classes from "./Flag.module.css"
 
+// FiNALE's own flags in its lettering: silver and gold FC, AP, AP+ and
+// sync 100. No flag keeps the flag's space, so columns stay aligned.
 const comboFlagNames = {
   "": "",
   fc_silver: "FC",
@@ -21,13 +28,23 @@ export const ComboFlag = ({ flag }: { flag: (typeof comboFlags)[number] }) => (
       flag === "ap" && classes["flag-ap"],
       flag === "ap_plus" && classes["flag-ap-plus"],
     )}
+    title={comboFlagLabels[flag] || undefined}
+    aria-label={comboFlagLabels[flag] || undefined}
+    aria-hidden={flag === "" || undefined}
+    role={flag === "" ? undefined : "img"}
   >
     {comboFlagNames[flag]}
   </span>
 )
 
 export const SyncFlag = ({ flag }: { flag: (typeof syncFlags)[number] }) => (
-  <span className={clsx(classes.flag, flag === "100" && classes["flag-100"])}>
+  <span
+    className={clsx(classes.flag, flag === "100" && classes["flag-100"])}
+    title={syncFlagLabels[flag] || undefined}
+    aria-label={syncFlagLabels[flag] || undefined}
+    aria-hidden={flag === "" || undefined}
+    role={flag === "" ? undefined : "img"}
+  >
     {flag}
   </span>
 )
