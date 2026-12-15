@@ -8,11 +8,11 @@ import { Link } from "wouter"
 import IconClose from "~icons/mdi/close"
 import IconFolder from "~icons/mdi/folder"
 import IconMagnify from "~icons/mdi/magnify"
+
 import { PageMeta } from "../../common/components/PageMeta"
 import { QueryResult } from "../../common/components/QueryResult"
 import { Switch } from "../../common/components/ui/Switch"
 import Folders from "../components/Folders"
-import folderClasses from "../components/Folders.module.css"
 import Variant from "../components/Variant"
 import { flatSongsResult, getCoverUrl } from "../models/aggregation"
 import {
@@ -34,6 +34,8 @@ import {
   isFolderValue,
 } from "../models/folders"
 import { dxIntlSongsDocument } from "../models/queries"
+
+import folderClasses from "../components/Folders.module.css"
 import playerClasses from "./Player.module.css"
 import scoresClasses from "./PlayerScores.module.css"
 import classes from "./StatsSongs.module.css"
@@ -46,7 +48,7 @@ interface SongVariant {
   key: string
   song_id: string
   title: string
-  artist: string
+  artist: ChartEntry["artist"]
   category: number
   version: number
   deluxe: boolean
@@ -128,7 +130,7 @@ const SongCard = ({
           <span className={classes.title} title={variant.title}>
             {variant.title}
           </span>
-          <span className={classes.artist} title={variant.artist}>
+          <span className={classes.artist} title={variant.artist ?? undefined}>
             {variant.artist}
           </span>
           <span className={classes.meta}>
