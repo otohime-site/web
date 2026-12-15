@@ -1,4 +1,5 @@
 import * as Plot from "@observablehq/plot"
+import clsx from "clsx"
 import { useMemo, useState } from "react"
 import { useQuery } from "urql"
 
@@ -14,6 +15,7 @@ import { flatSongsResult } from "../models/aggregation"
 import { versionRewardTitle, versions } from "../models/constants"
 import { dxIntlSongsDocument } from "../models/queries"
 
+import statsClasses from "./Stats.module.css"
 import classes from "./StatsOverview.module.css"
 
 // Solid colors representing each maimai DX rating frame tier. Mirrors the
@@ -177,124 +179,141 @@ const StatsOverview = () => {
         description="Otohime 的 maimai DX 國際版玩家 Rating、熱門譜面與達成率統計。"
         title="maimai DX 國際版玩家統計 - Otohime"
       />
-      <h4>maimai DX 國際版玩家統計</h4>
-      <p>
-        只計算已在本站登錄且公開的成績單。Rating 相關的統計只計入 Splash PLUS
-        改制後的玩家。
-      </p>
-      <p>
-        公開成績單玩家總數:<strong>{totalPlayers}</strong>
-      </p>
-      <h5>Rating</h5>
-      <QueryResult result={baseRatingResult}>
-        <ObservablePlot
-          ariaLabel="公開成績單玩家 Rating 分布長條圖"
-          className={classes["rating-chart"]}
-          options={(width) => ({
-            color: { type: "identity" },
-            height: Math.min(360, Math.max(260, Math.round(width * 0.4))),
-            marginBottom: width < 600 ? 84 : 68,
-            marginLeft: 56,
-            x: {
-              domain: publicRatingStats.map((stat) => stat.range ?? ""),
-              label: "Rating",
-              tickRotate: -45,
-            },
-            y: {
-              grid: true,
-              label: "公開玩家數",
-              tickFormat: ",d",
-            },
-            marks: [
-              Plot.barY(publicRatingStats, {
-                x: (stat) => stat.range ?? "",
-                y: (stat) => stat.count ?? 0,
-                fill: (stat) => rangeColor(stat.range),
-                inset: 1,
-                tip: {
-                  format: {
-                    x: (value) => `Rating ${value}`,
-                    y: (value) => `${Number(value).toLocaleString()} 人`,
+      <header className={statsClasses["page-header"]}>
+        <h3>maimai DX 國際版玩家統計</h3>
+        <p>
+          只計算已在本站登錄且公開的成績單。Rating 相關的統計只計入 Splash PLUS
+          改制後的玩家。
+        </p>
+      </header>
+      <section className={clsx("card", statsClasses.section)}>
+        <div className={statsClasses["section-header"]}>
+          <h4>Rating 分布</h4>
+          <p>
+            公開成績單玩家總數{" "}
+            <strong className={classes.total}>
+              {totalPlayers.toLocaleString()}
+            </strong>
+          </p>
+        </div>
+        <QueryResult result={baseRatingResult}>
+          <ObservablePlot
+            ariaLabel="公開成績單玩家 Rating 分布長條圖"
+            className={classes["rating-chart"]}
+            options={(width) => ({
+              color: { type: "identity" },
+              height: Math.min(360, Math.max(260, Math.round(width * 0.4))),
+              marginBottom: width < 600 ? 84 : 68,
+              marginLeft: 56,
+              x: {
+                domain: publicRatingStats.map((stat) => stat.range ?? ""),
+                label: "Rating",
+                tickRotate: -45,
+              },
+              y: {
+                grid: true,
+                label: "公開玩家數",
+                tickFormat: ",d",
+              },
+              marks: [
+                Plot.barY(publicRatingStats, {
+                  x: (stat) => stat.range ?? "",
+                  y: (stat) => stat.count ?? 0,
+                  fill: (stat) => rangeColor(stat.range),
+                  inset: 1,
+                  tip: {
+                    format: {
+                      x: (value) => `Rating ${value}`,
+                      y: (value) => `${Number(value).toLocaleString()} 人`,
+                    },
                   },
-                },
-              }),
-              Plot.ruleY([0]),
-            ],
-          })}
-        />
-      </QueryResult>
-      <h5>最多人遊玩的譜面</h5>
-      <p>依照公開成績單中的遊玩人數排序。</p>
-      <QueryResult result={songsResult}>
-        <ol className={chartBlockClasses["chart-blocks"]}>
-          {mostPlayedEntries.map((entry, index) => (
-            <li key={entry.hash}>
-              <ChartBlock
-                entry={entry}
-                rank={index + 1}
-                value={entry.play ?? 0}
-              />
-            </li>
-          ))}
-        </ol>
-      </QueryResult>
-      <h5>各版本 SSS / FC / AP 率最低 15 譜面</h5>
-      <p>僅計算公開成績單中有遊玩過的 EXPERT、MASTER 譜面。</p>
-      <QueryResult result={songsResult}>
-        <div>
-          <ScrollableSegmentGroupRoot
-            value={activeVersion != null ? `${activeVersion}` : ""}
-            onValueChange={({ value }) => {
-              if (value) setSelectedVersion(parseInt(value, 10))
-            }}
-          >
-            {availableVersions.map((ver) => (
-              <SegmentGroupItem key={ver} value={`${ver}`}>
-                {versions[ver] ?? `v${ver}`}
-              </SegmentGroupItem>
+                }),
+                Plot.ruleY([0]),
+              ],
+            })}
+          />
+        </QueryResult>
+      </section>
+      <section className={clsx("card", statsClasses.section)}>
+        <div className={statsClasses["section-header"]}>
+          <h4>最多人遊玩的譜面</h4>
+          <p>依照公開成績單中的遊玩人數排序。</p>
+        </div>
+        <QueryResult result={songsResult}>
+          <ol className={chartBlockClasses["chart-blocks"]}>
+            {mostPlayedEntries.map((entry, index) => (
+              <li key={entry.hash}>
+                <ChartBlock
+                  entry={entry}
+                  rank={index + 1}
+                  value={entry.play ?? 0}
+                />
+              </li>
             ))}
-          </ScrollableSegmentGroupRoot>
-          <Switch
-            checked={includeReMaster}
-            onCheckedChange={(event) => {
-              setIncludeReMaster(event.checked)
-            }}
-          >
-            包含 Re:MASTER
-          </Switch>
+          </ol>
+        </QueryResult>
+      </section>
+      <section className={clsx("card", statsClasses.section)}>
+        <div className={statsClasses["section-header"]}>
+          <h4>各版本 SSS / FC / AP 率最低 15 譜面</h4>
+          <p>僅計算公開成績單中有遊玩過的 EXPERT、MASTER 譜面。</p>
         </div>
-        <div className={classes["least-rate-grid"]}>
-          {rateKeys.map((key) => {
-            const reward =
-              !includeReMaster && activeVersion != null
-                ? versionRewardTitle(activeVersion, key)
-                : null
-            return (
-              <section key={key} className={classes["least-rate-column"]}>
-                <h6>
-                  {rateOptions[key].label} Rate
-                  {reward != null ? ` (${reward})` : null}
-                </h6>
-                <ol
-                  className={`${chartBlockClasses["chart-blocks"]} ${chartBlockClasses["chart-blocks-single"]}`}
-                >
-                  {leastRateEntriesByRate[key].map((entry, index) => (
-                    <li key={entry.hash}>
-                      <ChartBlock
-                        entry={entry}
-                        rank={index + 1}
-                        value={`${(
-                          (entry[rateOptions[key].field] ?? 0) * 100
-                        ).toFixed(1)}%`}
-                      />
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )
-          })}
-        </div>
-      </QueryResult>
+        <QueryResult result={songsResult}>
+          <div className={classes["least-rate-controls"]}>
+            <ScrollableSegmentGroupRoot
+              value={activeVersion != null ? `${activeVersion}` : ""}
+              onValueChange={({ value }) => {
+                if (value) setSelectedVersion(parseInt(value, 10))
+              }}
+            >
+              {availableVersions.map((ver) => (
+                <SegmentGroupItem key={ver} value={`${ver}`}>
+                  {versions[ver] ?? `v${ver}`}
+                </SegmentGroupItem>
+              ))}
+            </ScrollableSegmentGroupRoot>
+            <Switch
+              checked={includeReMaster}
+              onCheckedChange={(event) => {
+                setIncludeReMaster(event.checked)
+              }}
+            >
+              包含 Re:MASTER
+            </Switch>
+          </div>
+          <div className={classes["least-rate-grid"]}>
+            {rateKeys.map((key) => {
+              const reward =
+                !includeReMaster && activeVersion != null
+                  ? versionRewardTitle(activeVersion, key)
+                  : null
+              return (
+                <section key={key} className={classes["least-rate-column"]}>
+                  <h5>
+                    {rateOptions[key].label} Rate
+                    {reward != null ? ` (${reward})` : null}
+                  </h5>
+                  <ol
+                    className={`${chartBlockClasses["chart-blocks"]} ${chartBlockClasses["chart-blocks-single"]}`}
+                  >
+                    {leastRateEntriesByRate[key].map((entry, index) => (
+                      <li key={entry.hash}>
+                        <ChartBlock
+                          entry={entry}
+                          rank={index + 1}
+                          value={`${(
+                            (entry[rateOptions[key].field] ?? 0) * 100
+                          ).toFixed(1)}%`}
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )
+            })}
+          </div>
+        </QueryResult>
+      </section>
     </main>
   )
 }

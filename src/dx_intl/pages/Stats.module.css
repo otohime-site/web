@@ -7,7 +7,7 @@
 
 .sidebar {
   position: sticky;
-  top: 54px;
+  top: calc(var(--app-header-height) + var(--size-3));
 
   h3 {
     margin: 0 0 var(--size-2);
@@ -36,6 +36,61 @@
 
 .content {
   min-width: 0;
+}
+
+/* Each stats page opens with its title and what its numbers count. */
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-1);
+  margin-bottom: var(--size-4);
+
+  h3 {
+    margin: 0;
+    font-size: var(--font-size-4);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-2);
+  }
+
+  strong {
+    color: var(--text-1);
+  }
+}
+
+/* Controls for the whole page, such as the Rating target picker. */
+.page-controls {
+  min-width: 0;
+  margin-bottom: var(--size-4);
+}
+
+/* A stats page's sections are global .card blocks, each with a heading
+   row: the title, then a note or the section's controls. */
+.section {
+  min-width: 0;
+  margin-bottom: var(--size-4);
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--size-1) var(--size-3);
+  margin-bottom: var(--size-3);
+
+  h4 {
+    margin: 0;
+    font-size: var(--font-size-2);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
 }
 
 @media (max-width: 720px) {

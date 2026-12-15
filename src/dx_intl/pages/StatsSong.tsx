@@ -1,5 +1,6 @@
 import { SegmentGroup } from "@ark-ui/react/segment-group"
 import * as Plot from "@observablehq/plot"
+import clsx from "clsx"
 import { useQuery } from "urql"
 import { Link, Params, Redirect } from "wouter"
 import { navigate } from "wouter/use-browser-location"
@@ -9,7 +10,6 @@ import { PageMeta } from "../../common/components/PageMeta"
 import { QueryResult } from "../../common/components/QueryResult"
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { graphql } from "../../graphql"
-import tableClasses from "../components/PlayerScoreTable.module.css"
 import { flatSongsResult, getCoverUrl } from "../models/aggregation"
 import {
   type Difficulty,
@@ -20,6 +20,8 @@ import {
 } from "../models/constants"
 import { dxIntlSongsDocument } from "../models/queries"
 
+import tableClasses from "../components/PlayerScoreTable.module.css"
+import statsClasses from "./Stats.module.css"
 import classes from "./StatsSong.module.css"
 
 const dxIntlScoresHistogramDocument = graphql(`
@@ -187,7 +189,7 @@ const StatsSong = ({ params }: { params: Params }) => {
       <QueryResult result={songsResult}>
         {song != null ? (
           <>
-            <section className={classes.hero}>
+            <section className={clsx("card", classes.hero)}>
               <img
                 className={classes.cover}
                 src={getCoverUrl(song.id)}
@@ -237,19 +239,28 @@ const StatsSong = ({ params }: { params: Params }) => {
                 </SegmentGroup.Root>
               </div>
             </section>
-            <p className={classes.notes}>
-              數字來自 Otohime 系統中所有登錄且公開的成績單，每十分鐘更新。
-            </p>
-            <h5 className={classes.heading}>譜面統計</h5>
-            <div className={classes["table-scroll"]}>
+            <section
+              className={clsx(
+                "card",
+                statsClasses.section,
+                classes["chart-stats"],
+              )}
+            >
+              <div className={statsClasses["section-header"]}>
+                <h4>譜面統計</h4>
+                <p>
+                  遊玩人數與達成 SSS、FC、AP
+                  的比例，來自所有登錄且公開的成績單，每十分鐘更新。
+                </p>
+              </div>
               <table>
                 <thead>
                   <tr>
                     <th scope="col">難度</th>
                     <th scope="col">Play</th>
-                    <th scope="col">SSS Rate</th>
-                    <th scope="col">FC Rate</th>
-                    <th scope="col">AP Rate</th>
+                    <th scope="col">SSS</th>
+                    <th scope="col">FC</th>
+                    <th scope="col">AP</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -276,75 +287,89 @@ const StatsSong = ({ params }: { params: Params }) => {
                   ))}
                 </tbody>
               </table>
-            </div>
-            <h5 className={classes.heading}>Rating 別平均成績</h5>
-            <QueryResult result={ratingGroupResult}>
-              {ratingGroupPoints.length > 0 ? (
-                <ObservablePlot
-                  ariaLabel="各難度 Rating 與平均成績折線圖"
-                  className={classes.chart}
-                  options={(width) => ({
-                    color: {
-                      domain: ratingGroupDifficulties.map(({ label }) => label),
-                      label: "難度",
-                      legend: true,
-                      range: ratingGroupDifficulties.map(({ color }) => color),
-                    },
-                    height: Math.min(
-                      380,
-                      Math.max(280, Math.round(width * 0.52)),
-                    ),
-                    marginLeft: 64,
-                    x: {
-                      domain: [14000, 16750],
-                      grid: true,
-                      label: "Rating",
-                      nice: false,
-                      tickFormat: "d",
-                      ticks: width < 600 ? 6 : 12,
-                    },
-                    y: {
-                      domain: [averageScoreDomainMinimum, 101],
-                      grid: true,
-                      label: "平均成績 (%)",
-                      nice: false,
-                      tickFormat: (value) => `${Number(value).toFixed(1)}%`,
-                    },
-                    marks: [
-                      Plot.lineY(ratingGroupPoints, {
-                        x: "rating",
-                        y: "score",
-                        z: "difficulty",
-                        stroke: "difficulty",
-                        strokeWidth: 2,
-                        curve: "monotone-x",
-                      }),
-                      Plot.dot(ratingGroupPoints, {
-                        x: "rating",
-                        y: "score",
-                        fill: "difficulty",
-                        r: 3.5,
-                        stroke: "var(--c-surface-1)",
-                        strokeWidth: 1,
-                        tip: {
-                          format: {
-                            x: (value) => `Rating ${Number(value).toFixed(0)}`,
-                            y: (value) => `${Number(value).toFixed(4)}%`,
-                            fill: true,
+            </section>
+            <section className={clsx("card", statsClasses.section)}>
+              <div className={statsClasses["section-header"]}>
+                <h4>Rating 別平均成績</h4>
+                <p>各 Rating 玩家在這些譜面的平均達成率。</p>
+              </div>
+              <QueryResult result={ratingGroupResult}>
+                {ratingGroupPoints.length > 0 ? (
+                  <ObservablePlot
+                    ariaLabel="各難度 Rating 與平均成績折線圖"
+                    className={classes.chart}
+                    options={(width) => ({
+                      color: {
+                        domain: ratingGroupDifficulties.map(
+                          ({ label }) => label,
+                        ),
+                        label: "難度",
+                        legend: true,
+                        range: ratingGroupDifficulties.map(
+                          ({ color }) => color,
+                        ),
+                      },
+                      height: Math.min(
+                        380,
+                        Math.max(280, Math.round(width * 0.52)),
+                      ),
+                      marginLeft: 64,
+                      x: {
+                        domain: [14000, 16750],
+                        grid: true,
+                        label: "Rating",
+                        nice: false,
+                        tickFormat: "d",
+                        ticks: width < 600 ? 6 : 12,
+                      },
+                      y: {
+                        domain: [averageScoreDomainMinimum, 101],
+                        grid: true,
+                        label: "平均成績 (%)",
+                        nice: false,
+                        tickFormat: (value) => `${Number(value).toFixed(1)}%`,
+                      },
+                      marks: [
+                        Plot.lineY(ratingGroupPoints, {
+                          x: "rating",
+                          y: "score",
+                          z: "difficulty",
+                          stroke: "difficulty",
+                          strokeWidth: 2,
+                          curve: "monotone-x",
+                        }),
+                        Plot.dot(ratingGroupPoints, {
+                          x: "rating",
+                          y: "score",
+                          fill: "difficulty",
+                          r: 3.5,
+                          stroke: "var(--c-surface-1)",
+                          strokeWidth: 1,
+                          tip: {
+                            format: {
+                              x: (value) =>
+                                `Rating ${Number(value).toFixed(0)}`,
+                              y: (value) => `${Number(value).toFixed(4)}%`,
+                              fill: true,
+                            },
                           },
-                        },
-                      }),
-                      Plot.frame(),
-                    ],
-                  })}
-                />
-              ) : (
-                <p>目前沒有足夠的 Rating 別成績資料。</p>
-              )}
-            </QueryResult>
-            <section className={classes["fine-distribution"]}>
-              <h5>每 0.5% 達成率分布</h5>
-              <p>顯示 80.0–101.0% 間的實際公開成績分布。</p>
+                        }),
+                        Plot.frame(),
+                      ],
+                    })}
+                  />
+                ) : (
+                  <p className={classes.empty}>
+                    目前沒有足夠的 Rating 別成績資料。
+                  </p>
+                )}
+              </QueryResult>
+            </section>
+            <section className={clsx("card", statsClasses.section)}>
+              <div className={statsClasses["section-header"]}>
+                <h4>每 0.5% 達成率分布</h4>
+                <p>顯示 80.0–101.0% 間的實際公開成績分布。</p>
+              </div>
               <QueryResult result={histogramResult}>
                 {fineScoreDistribution.length > 0 ? (
                   <ObservablePlot
@@ -410,7 +435,9 @@ const StatsSong = ({ params }: { params: Params }) => {
                     })}
                   />
                 ) : (
-                  <p>目前沒有足夠的每 0.5% 成績資料。</p>
+                  <p className={classes.empty}>
+                    目前沒有足夠的每 0.5% 成績資料。
+                  </p>
                 )}
               </QueryResult>
             </section>

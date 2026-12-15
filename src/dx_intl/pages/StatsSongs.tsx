@@ -1,4 +1,5 @@
 import { Dialog } from "@ark-ui/react/dialog"
+import { Popover } from "@ark-ui/react/popover"
 import { Portal } from "@ark-ui/react/portal"
 import clsx from "clsx"
 import { createParser, useQueryStates } from "nuqs"
@@ -8,6 +9,7 @@ import { Link } from "wouter"
 import IconClose from "~icons/mdi/close"
 import IconFolder from "~icons/mdi/folder"
 import IconMagnify from "~icons/mdi/magnify"
+import IconTune from "~icons/mdi/tune-variant"
 
 import { PageMeta } from "../../common/components/PageMeta"
 import { QueryResult } from "../../common/components/QueryResult"
@@ -37,7 +39,6 @@ import { dxIntlSongsDocument } from "../models/queries"
 
 import folderClasses from "../components/Folders.module.css"
 import playerClasses from "./Player.module.css"
-import scoresClasses from "./PlayerScores.module.css"
 import classes from "./StatsSongs.module.css"
 
 type ChartEntry = ReturnType<typeof flatSongsResult>[number]
@@ -115,7 +116,11 @@ const SongCard = ({
   const levelFolder = filter.level.length > 0
   return (
     <Link
-      className={clsx(classes.card, !variant.active && classes.inactive)}
+      className={clsx(
+        "card",
+        classes.card,
+        !variant.active && classes.inactive,
+      )}
       href={`~/dxi/s/${variant.song_id.substring(0, 8)}/${variant.deluxe ? "dx" : "std"}`}
     >
       <div className={classes.header}>
@@ -215,7 +220,7 @@ const StatsSongs = () => {
         description="瀏覽 maimai DX 國際版所有樂曲的分類、版本與各難易度譜面定數，並查看各譜面的玩家統計。"
         title="樂曲列表 - maimai DX 樂曲統計 - Otohime"
       />
-      <div className={classes.toolbar}>
+      <div className={clsx(playerClasses["scores-toolbar"], classes.toolbar)}>
         <Dialog.Root
           lazyMount
           unmountOnExit
@@ -274,28 +279,55 @@ const StatsSongs = () => {
             </Dialog.Positioner>
           </Portal>
         </Dialog.Root>
-        <label className={scoresClasses["song-search"]}>
-          <IconMagnify aria-hidden />
-          <input
-            type="search"
-            aria-label="搜尋歌曲名稱或演出者"
-            placeholder="搜尋歌曲名稱或演出者"
-            value={search}
-            onChange={(event) => {
-              const nextSearch = event.currentTarget.value
-              void setSongsQuery(
-                { search: nextSearch.trim() === "" ? null : nextSearch },
-                { history: "replace" },
-              )
-            }}
-          />
-        </label>
-        <Switch
-          checked={includeInactive}
-          onCheckedChange={({ checked }) => setIncludeInactive(checked)}
-        >
-          顯示已刪除樂曲
-        </Switch>
+        <div className={playerClasses["toolbar-tools"]}>
+          {/* On narrow screens it shrinks to its icon until focused or
+              filled, as on the scores page. */}
+          <label
+            className={playerClasses["song-search"]}
+            data-filled={search.trim() !== "" || undefined}
+          >
+            <IconMagnify aria-hidden />
+            <input
+              type="search"
+              aria-label="搜尋歌曲名稱或演出者"
+              placeholder="搜尋歌曲名稱或演出者"
+              value={search}
+              onChange={(event) => {
+                const nextSearch = event.currentTarget.value
+                void setSongsQuery(
+                  { search: nextSearch.trim() === "" ? null : nextSearch },
+                  { history: "replace" },
+                )
+              }}
+            />
+          </label>
+          <Popover.Root positioning={{ placement: "bottom-end" }}>
+            <Popover.Trigger
+              className={playerClasses["icon-button"]}
+              aria-label="顯示設定"
+              title="顯示設定"
+            >
+              <IconTune aria-hidden />
+            </Popover.Trigger>
+            <Portal>
+              <Popover.Positioner>
+                <Popover.Content className={playerClasses["settings-popover"]}>
+                  <Popover.Title className={playerClasses["popover-title"]}>
+                    顯示設定
+                  </Popover.Title>
+                  <Switch
+                    checked={includeInactive}
+                    onCheckedChange={({ checked }) =>
+                      setIncludeInactive(checked)
+                    }
+                  >
+                    顯示已刪除樂曲
+                  </Switch>
+                </Popover.Content>
+              </Popover.Positioner>
+            </Portal>
+          </Popover.Root>
+        </div>
       </div>
       <QueryResult result={songsResult}>
         <ul className={classes.cards}>

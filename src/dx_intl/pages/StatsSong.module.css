@@ -1,12 +1,9 @@
+/* The song itself, in a global .card. */
 .hero {
   display: flex;
   align-items: flex-start;
   gap: var(--size-4);
-  padding: var(--size-3);
-  border: var(--border-size-1) solid var(--surface-3);
-  border-radius: var(--radius-3);
-  background: var(--surface-1);
-  box-shadow: var(--shadow-2);
+  margin-bottom: var(--size-4);
   font-family: var(--font-game);
 }
 
@@ -70,7 +67,7 @@
 .deleted {
   padding: 0 var(--size-2);
   border-radius: var(--radius-round);
-  background: var(--surface-3);
+  background: var(--c-surface-muted);
   color: var(--text-2);
   font-size: var(--font-size-0);
 }
@@ -78,13 +75,6 @@
 .variants {
   align-self: flex-start;
   margin-top: var(--size-1);
-}
-
-.notes {
-  max-width: unset;
-  margin: var(--size-2) 0 0;
-  color: var(--text-2);
-  font-size: var(--font-size-0);
 }
 
 @media (max-width: 480px) {
@@ -98,22 +88,15 @@
   }
 }
 
-.heading {
-  margin-top: var(--size-5);
-}
-
 .chart {
   max-width: 80rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-
-  table {
-    width: 100%;
-    max-width: 40rem;
-    font-variant-numeric: tabular-nums;
-  }
+/* The table runs edge to edge in its card (the global .card > table). */
+.chart-stats table {
+  width: 100%;
+  font-family: var(--font-game);
+  font-variant-numeric: tabular-nums;
 
   th[scope="row"] {
     white-space: nowrap;
@@ -125,15 +108,13 @@
   }
 }
 
-.fine-distribution {
-  max-width: 80rem;
-  margin-top: var(--size-5);
-
-  > h5 {
-    margin-top: 0;
-  }
+.empty {
+  margin: 0;
+  padding: var(--size-5) 0;
+  color: var(--text-2);
+  text-align: center;
 }
 
 .fine-distribution-chart {
-  margin-top: var(--size-3);
+  max-width: 80rem;
 }

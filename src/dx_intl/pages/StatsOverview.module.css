@@ -9,6 +9,27 @@
   gap: var(--size-1) var(--size-2);
 }
 
+.total {
+  font-family: var(--font-game);
+  font-size: var(--font-size-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The version picker scrolls on its own; the switch keeps to its right,
+   or wraps below it. */
+.least-rate-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2) var(--size-4);
+  margin-bottom: var(--size-3);
+
+  > :first-child {
+    min-width: 0;
+    flex: 1 1 20rem;
+  }
+}
+
 .least-rate-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -18,12 +39,36 @@
 .least-rate-column {
   min-width: 0;
 
-  & h6 {
-    margin-top: 0;
+  & h5 {
+    margin: 0 0 var(--size-2);
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-6);
   }
 }
 
 @media (max-width: 72rem) {
+  .total {
+    font-family: var(--font-game);
+    font-size: var(--font-size-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The version picker scrolls on its own; the switch keeps to its right,
+   or wraps below it. */
+  .least-rate-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-2) var(--size-4);
+    margin-bottom: var(--size-3);
+
+    > :first-child {
+      min-width: 0;
+      flex: 1 1 20rem;
+    }
+  }
+
   .least-rate-grid {
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   }

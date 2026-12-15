@@ -1,3 +1,4 @@
+import clsx from "clsx"
 import { useMemo } from "react"
 import { useQuery } from "urql"
 import { Params, Redirect } from "wouter"
@@ -12,6 +13,8 @@ import { ChartBlock, chartBlockClasses } from "../components/ChartBlock"
 import { flatSongsResult, getChartHash } from "../models/aggregation"
 import { RATING_TARGETS } from "../models/constants"
 import { dxIntlSongsDocument } from "../models/queries"
+
+import statsClasses from "./Stats.module.css"
 
 const dxIntlRatingTargetStatsDocument = graphql(`
   query dxIntlRatingTargetStats($rating_target: Int!) {
@@ -114,29 +117,44 @@ const StatsRatingTarget = ({ params }: { params: Params }) => {
         title={`Rating ${rating} Best 50 組成曲 - maimai DX 玩家統計 - Otohime`}
       />
       <main>
-        <h4>Rating 別 Best 50 組成曲</h4>
-        <p>
-          列出最新一次改版後，每個 Rating 目標玩家（取正負125分）最常出現的 Best
-          50 組成曲。
-        </p>
-        <p>※下面的數字分別為「納入組成玩家數」與「納入玩家的平均成績」。</p>
-        <ScrollableSegmentGroupRoot
-          value={String(rating)}
-          onValueChange={({ value }) => {
-            navigate(`/dxi/s/rt/${value}`)
-          }}
-        >
-          {RATING_TARGETS.map((target) => (
-            <SegmentGroupItem key={target} value={String(target)}>
-              {target}
-            </SegmentGroupItem>
-          ))}
-        </ScrollableSegmentGroupRoot>
+        <header className={statsClasses["page-header"]}>
+          <h3>Rating 別 Best 50 組成曲</h3>
+          <p>
+            列出最新一次改版後，每個 Rating 目標玩家（取正負 125 分）最常出現的
+            Best 50 組成曲。
+          </p>
+        </header>
+        <div className={statsClasses["page-controls"]}>
+          <ScrollableSegmentGroupRoot
+            value={String(rating)}
+            onValueChange={({ value }) => {
+              navigate(`/dxi/s/rt/${value}`)
+            }}
+          >
+            {RATING_TARGETS.map((target) => (
+              <SegmentGroupItem key={target} value={String(target)}>
+                {target}
+              </SegmentGroupItem>
+            ))}
+          </ScrollableSegmentGroupRoot>
+        </div>
         <QueryResult result={ratingTargetStatsResult}>
-          <h5>新曲</h5>
-          <RatingTargetList rows={newStats} />
-          <h5>舊曲</h5>
-          <RatingTargetList rows={oldStats} />
+          {(
+            [
+              ["新曲", newStats],
+              ["舊曲", oldStats],
+            ] as const
+          ).map(([label, rows]) => (
+            <section key={label} className={clsx("card", statsClasses.section)}>
+              <div className={statsClasses["section-header"]}>
+                <h4>
+                  {label} ({rows.length})
+                </h4>
+                <p>數字為納入組成的玩家數，以及他們的平均成績。</p>
+              </div>
+              <RatingTargetList rows={rows} />
+            </section>
+          ))}
         </QueryResult>
       </main>
     </>

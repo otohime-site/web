@@ -1,13 +1,6 @@
+/* The scores page's toolbar; only its spacing is the list's own. */
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--size-2) var(--size-3);
   margin-bottom: var(--size-3);
-
-  > label:first-of-type {
-    flex: 1 1 16rem;
-  }
 }
 
 .cards {
@@ -24,38 +17,29 @@
   }
 }
 
+/* A global .card; the whole card is the link to the song's page. */
 .card {
+  --card-padding: var(--size-2);
   display: flex;
+  padding: var(--size-2);
   flex-direction: column;
   gap: var(--size-2);
   height: 100%;
-  padding: var(--size-2);
-  border: var(--border-size-1) solid var(--surface-3);
-  border-radius: var(--radius-3);
-  background: var(--surface-1);
-  box-shadow: var(--shadow-2);
   color: inherit;
-  font-family: "M PLUS 2";
+  font-family: var(--font-game);
   text-decoration: none;
   transition:
-    transform 0.15s var(--ease-out-3),
-    box-shadow 0.15s var(--ease-out-3),
+    background-color 0.15s var(--ease-out-3),
     border-color 0.15s var(--ease-out-3);
 
   &:hover,
   &:focus-visible {
-    border-color: var(--otohime-4);
-    box-shadow: var(--shadow-4);
-    transform: translateY(-2px);
+    border-color: var(--c-accent-border);
+    background: var(--c-surface-hover);
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-
-    &:hover,
-    &:focus-visible {
-      transform: none;
-    }
   }
 }
 
@@ -127,17 +111,17 @@
   margin-top: auto;
 }
 
-/* --difficulty-color comes from the Folders difficulty classes. */
+/* The --difficulty-* colors come from the Folders difficulty classes:
+   text (Radix step 11), border (7) and solid fill (9). */
 .chart {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 0.1rem 0;
-  border: var(--border-size-1) solid
-    color-mix(in oklab, var(--difficulty-color), transparent 50%);
+  border: var(--border-size-1) solid var(--difficulty-border);
   border-radius: var(--radius-2);
-  background: color-mix(in oklab, var(--difficulty-color), transparent 90%);
-  color: var(--difficulty-color);
+  background: color-mix(in oklab, var(--difficulty-solid), transparent 90%);
+  color: var(--difficulty-text);
   line-height: 1.2;
 }
 
