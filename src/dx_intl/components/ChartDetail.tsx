@@ -186,7 +186,7 @@ const ChartDetail = ({
             ((value - ratingS) / (ratingSssPlus - ratingS)) *
               (1 - GAUGE_LEAD - tail)
           : 1 - tail + (value - ratingSssPlus) * tail
-    const stops = GAUGE_STOPS.map(([minScore, name]) => {
+    const stops = GAUGE_STOPS.map(({ score: minScore, rank: name }) => {
       const stopRating = getRating(internalLv, minScore)
       return { name, minScore, rating: stopRating, pos: ratingPos(stopRating) }
     })
@@ -194,9 +194,9 @@ const ChartDetail = ({
     // coefficient changes. Adjacent jumps (such as the two at 100.4999%
     // and 100.5%) are merged into one visible gap.
     const gaps = RANK_CONST_BORDERS.filter(
-      ([border]) => border >= 970000,
+      ({ border }) => border >= 970000,
     ).reduce<Array<{ from: number; to: number; start: number; end: number }>>(
-      (result, [border]) => {
+      (result, { border }) => {
         const from = getRating(internalLv, (border - 1) / 10000)
         const to = getRating(internalLv, border / 10000)
         if (to - from <= 1) return result

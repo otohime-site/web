@@ -40,7 +40,10 @@ export const getLevelIndex = (level: string): number =>
 
 // The index of the highest rank the score reaches, or -1 below A.
 export const getRankScoreIndex = (score: number): number =>
-  RANK_SCORES.reduce((curr, rank, idx) => (rank[0] <= score ? idx : curr), -1)
+  RANK_SCORES.reduce(
+    (curr, rank, idx) => (rank.score <= score ? idx : curr),
+    -1,
+  )
 
 // Counts of charts reaching each rank and flag, or better.
 export const getScoreStats = (

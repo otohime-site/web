@@ -63,7 +63,7 @@ describe("getRating", () => {
   })
 
   it("never drops below the boundary rating (monotonic across borders)", () => {
-    for (const [border] of RANK_CONST_BORDERS) {
+    for (const { border } of RANK_CONST_BORDERS) {
       const score = border / 10000
       expect(getRating(13.7, score)).toBeGreaterThanOrEqual(
         getRating(13.7, score - 0.0001),

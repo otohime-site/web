@@ -166,39 +166,51 @@ export const RANKS = [
 // DX score percentages needed for 1 to 5 DX stars. Below 85% is no star.
 export const DX_STAR_BORDERS = [85, 90, 93, 95, 97] as const
 
-export const RANK_SCORES: Array<[number, (typeof RANKS)[number], number]> = [
-  [80, "A", 0.136],
-  [90, "AA", 0.152],
-  [94, "AAA", 0.168],
-  [97, "S", 0.2],
-  [98, "S+", 0.203],
-  [99, "SS", 0.208],
-  [99.5, "SS+", 0.211],
-  [100, "SSS", 0.216],
-  [100.5, "SSS+", 0.224],
+// Each rank by the lowest achievement (%) that reaches it, lowest first,
+// with its rating factor at exactly that achievement.
+export interface RankScore {
+  score: number
+  rank: (typeof RANKS)[number]
+  factor: number
+}
+export const RANK_SCORES: RankScore[] = [
+  { score: 80, rank: "A", factor: 0.136 },
+  { score: 90, rank: "AA", factor: 0.152 },
+  { score: 94, rank: "AAA", factor: 0.168 },
+  { score: 97, rank: "S", factor: 0.2 },
+  { score: 98, rank: "S+", factor: 0.203 },
+  { score: 99, rank: "SS", factor: 0.208 },
+  { score: 99.5, rank: "SS+", factor: 0.211 },
+  { score: 100, rank: "SSS", factor: 0.216 },
+  { score: 100.5, rank: "SSS+", factor: 0.224 },
 ]
 
 // Rating will be `internal_lv` * `rank_const` * `score`.
 // As there are `.4999` and `.9999` score boundary, we need to avoid floating point issues.
-// For example, the last line [1005000, 224] means for 100.5% score with level 14.0,
+// `border` is the achievement × 10000 and `rankConst` the factor × 1000.
+// For example, the last line { border: 1005000, rankConst: 224 } means for 100.5% score with level 14.0,
 // internal lv will be floor(14.0 * 22.4 * 100.5%) = 315
 // we will calculate with floor(140 * 224 * 1005000 / 100000000) = 315
-export const RANK_CONST_BORDERS: Array<[number, number]> = [
-  [800000, 136],
-  [899999, 144],
-  [900000, 152],
-  [939999, 160],
-  [940000, 168],
-  [969999, 176],
-  [970000, 200],
-  [980000, 203],
-  [989999, 206],
-  [990000, 208],
-  [995000, 211],
-  [999999, 214],
-  [1000000, 216],
-  [1004999, 222],
-  [1005000, 224],
+export interface RankConstBorder {
+  border: number
+  rankConst: number
+}
+export const RANK_CONST_BORDERS: RankConstBorder[] = [
+  { border: 800000, rankConst: 136 },
+  { border: 899999, rankConst: 144 },
+  { border: 900000, rankConst: 152 },
+  { border: 939999, rankConst: 160 },
+  { border: 940000, rankConst: 168 },
+  { border: 969999, rankConst: 176 },
+  { border: 970000, rankConst: 200 },
+  { border: 980000, rankConst: 203 },
+  { border: 989999, rankConst: 206 },
+  { border: 990000, rankConst: 208 },
+  { border: 995000, rankConst: 211 },
+  { border: 999999, rankConst: 214 },
+  { border: 1000000, rankConst: 216 },
+  { border: 1004999, rankConst: 222 },
+  { border: 1005000, rankConst: 224 },
 ]
 
 export const comboFlags = ["", "fc", "fc+", "ap", "ap+"] as const

@@ -94,13 +94,13 @@ export const levels = [
 ] as const
 
 // The ranks the stats count, by their lowest achievement, lowest first.
-export const RANK_SCORES: Array<[number, string]> = [
-  [80, "A"],
-  [90, "AA"],
-  [94, "AAA"],
-  [97, "S"],
-  [99, "SS"],
-  [100, "SSS"],
+export const RANK_SCORES: Array<{ score: number; rank: string }> = [
+  { score: 80, rank: "A" },
+  { score: 90, rank: "AA" },
+  { score: 94, rank: "AAA" },
+  { score: 97, rank: "S" },
+  { score: 99, rank: "SS" },
+  { score: 100, rank: "SSS" },
 ]
 
 // What each flag stands for, for titles and screen readers.

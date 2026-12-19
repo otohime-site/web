@@ -61,7 +61,9 @@ export const StatsSummary = ({
       )}
       <span className={classes["summary-counts"]}>
         <span>
-          <span className={classes["rank-label"]}>{RANK_SCORES[rank][1]}</span>
+          <span className={classes["rank-label"]}>
+            {RANK_SCORES[rank].rank}
+          </span>
           <span>{stats.scoreStats[rank]}</span>
         </span>
         <span>
@@ -118,7 +120,7 @@ const ScoreStats = ({
       <section className={classes["stats-group"]}>
         <h3>達成率</h3>
         <ul className={classes["stats-list"]}>
-          {RANK_SCORES.map(([, name], index) => (
+          {RANK_SCORES.map(({ rank: name }, index) => (
             <li key={name}>
               <span className={classes["rank-label"]}>{name}</span>
               <span>{stats.scoreStats[index]}</span>

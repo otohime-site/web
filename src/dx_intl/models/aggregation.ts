@@ -26,11 +26,14 @@ export const getChartHash = (instance: {
 
 // Get current index of SCORE_RANKS that matches the score
 export const getRankScoreIndex = (score: number): number =>
-  RANK_SCORES.reduce((curr, rank, idx) => (rank[0] <= score ? idx : curr), -1)
+  RANK_SCORES.reduce(
+    (curr, rank, idx) => (rank.score <= score ? idx : curr),
+    -1,
+  )
 
 export const getRankConstIndex = (score: number): number =>
   RANK_CONST_BORDERS.reduce(
-    (curr, rank, idx) => (rank[0] <= score * 10000 ? idx : curr),
+    (curr, { border }, idx) => (border <= score * 10000 ? idx : curr),
     -1,
   )
 
@@ -136,7 +139,9 @@ export const getRating = (
   const rankScore = RANK_CONST_BORDERS[getRankConstIndex(score)]
   return rankScore != null
     ? Math.floor(
-        (rankScore[1] * Math.min(1005000, score * 10000) * (internalLv * 10)) /
+        (rankScore.rankConst *
+          Math.min(1005000, score * 10000) *
+          (internalLv * 10)) /
           100000000,
       ) + (ap ? 1 : 0)
     : 0
@@ -235,7 +240,7 @@ const versionRewardAchieved: Record<
   sss: (entry) =>
     entry.score != null &&
     getRankScoreIndex(entry.score) >=
-      RANK_SCORES.findIndex((rank) => rank[1] === "SSS"),
+      RANK_SCORES.findIndex(({ rank }) => rank === "SSS"),
   fc: (entry) => entry.combo_flag >= comboFlags.indexOf("fc"),
   ap: (entry) => entry.combo_flag >= comboFlags.indexOf("ap"),
   fdx: (entry) => entry.sync_flag >= syncFlags.indexOf("fdx"),
