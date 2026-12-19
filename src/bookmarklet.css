@@ -1,3 +1,13 @@
 html {
   background-color: transparent;
 }
+
+/* The iframe covers the whole DXNET viewport and must stay transparent.
+   Browsers paint an iframe's canvas opaque when its color scheme differs
+   from the embedder's, so theme.css's `light dark` turns the screen black
+   on iOS in dark mode (DXNET is light). Pin the frame to light; html:root
+   outranks theme.css's :root whatever order the CSS loads in. This lives in
+   the bundle rather than go.js, so a cached go.js gets the fix too. */
+html:root {
+  color-scheme: only light;
+}
