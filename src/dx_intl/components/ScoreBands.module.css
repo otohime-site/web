@@ -1,0 +1,101 @@
+/* The score bands in solid steps of the brand ramp: an outer band, a
+   darker inner band and a strong median; sparse ranges a step or two
+   lighter. The marks paint with currentColor, and the ramp switches with
+   the color scheme by itself. */
+.chart {
+  max-width: 80rem;
+}
+
+.outer {
+  color: var(--brand-5);
+}
+
+.outer-faint {
+  color: var(--brand-3);
+}
+
+.inner {
+  color: var(--brand-7);
+}
+
+.inner-faint {
+  color: var(--brand-4);
+}
+
+.median {
+  color: var(--brand-11);
+}
+
+.median-faint {
+  color: var(--brand-11);
+  opacity: 0.55;
+  stroke-dasharray: 5 4;
+}
+
+.mean {
+  color: var(--text-2);
+}
+
+.grade {
+  color: var(--text-1);
+  opacity: 0.3;
+}
+
+.grade-label {
+  color: var(--text-1);
+  opacity: 0.55;
+  font-size: 10px;
+}
+
+.pointer {
+  color: var(--text-1);
+  opacity: 0.25;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-1) var(--size-4);
+  margin-bottom: var(--size-2);
+  color: var(--text-2);
+  font-size: var(--font-size-0);
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-1);
+  }
+
+  i {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.6rem;
+    border-radius: 2px;
+  }
+}
+
+.swatch-outer {
+  background: var(--brand-5);
+}
+
+.swatch-inner {
+  background: var(--brand-7);
+}
+
+.swatch-median {
+  height: 2px !important;
+  background: var(--brand-11);
+}
+
+.swatch-mean {
+  width: 0.4rem !important;
+  height: 0.4rem !important;
+  border-radius: 50% !important;
+  background: var(--text-2);
+}
+
+.swatch-faint {
+  height: 0 !important;
+  border-top: 2px dashed color-mix(in oklab, var(--brand-11) 55%, transparent);
+  border-radius: 0 !important;
+}

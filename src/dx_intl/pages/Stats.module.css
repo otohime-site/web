@@ -60,6 +60,34 @@
   }
 }
 
+/* Where every section below comes from, in the accent color so it reads
+   as the page's note rather than one card's. */
+.source-note {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
+  max-width: unset;
+  margin: 0 0 var(--size-4);
+  padding: var(--size-2) var(--size-3);
+  border: 1px solid var(--c-accent-border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--c-accent-subtle);
+  color: var(--c-accent-text);
+  font-size: var(--font-size-1);
+
+  svg {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--c-accent);
+  }
+
+  strong {
+    color: var(--c-accent-text-strong);
+    font-weight: var(--font-weight-7);
+  }
+}
+
 /* Controls for the whole page, such as the Rating target picker. */
 .page-controls {
   min-width: 0;

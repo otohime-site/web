@@ -92,6 +92,11 @@
   max-width: 80rem;
 }
 
+/* The difficulty tabs above the score bands. */
+.band-difficulties {
+  margin-bottom: var(--size-3);
+}
+
 /* The table runs edge to edge in its card (the global .card > table). */
 .chart-stats table {
   width: 100%;

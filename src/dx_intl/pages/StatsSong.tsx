@@ -1,15 +1,18 @@
 import { SegmentGroup } from "@ark-ui/react/segment-group"
 import * as Plot from "@observablehq/plot"
 import clsx from "clsx"
+import { useState } from "react"
 import { useQuery } from "urql"
 import { Link, Params, Redirect } from "wouter"
 import { navigate } from "wouter/use-browser-location"
+import IconUpdate from "~icons/mdi/update"
 
 import { ObservablePlot } from "../../common/components/ObservablePlot"
 import { PageMeta } from "../../common/components/PageMeta"
 import { QueryResult } from "../../common/components/QueryResult"
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { graphql } from "../../graphql"
+import ScoreBands, { type ScoreBandBucket } from "../components/ScoreBands"
 import { flatSongsResult, getCoverUrl } from "../models/aggregation"
 import {
   type Difficulty,
@@ -47,12 +50,21 @@ const dxIntlScorePerRatingGroupDocument = graphql(`
       deluxe
       difficulty
       rating_target
+      count
       average_score
+      p10
+      p25
+      p50
+      p75
+      p90
     }
   }
 `)
 
 const difficultyColors = ["#43a047", "#f9a825", "#e53935", "#8e24aa", "#b388ff"]
+
+// The chart the score bands open on: MASTER, where most play is.
+const defaultBandDifficulty = 3
 
 const fineScoreBins = Array.from({ length: 43 }, (_, index) => 80 + index * 0.5)
 
@@ -91,41 +103,48 @@ const StatsSong = ({ params }: { params: Params }) => {
   // Version and availability belong to the variant, not the song.
   const variantVersion = variantEntries[0]?.version
   const variantInactive = variantEntries[0]?.active === false
-  const ratingGroupPoints = variantEntries.flatMap((entry) =>
-    ratingGroupStats.flatMap((stat) =>
+  const bandDifficulties = variantEntries.flatMap((entry) => {
+    const buckets = ratingGroupStats.flatMap<ScoreBandBucket>((stat) =>
       stat.deluxe === entry.deluxe &&
       stat.difficulty === entry.difficulty &&
       stat.rating_target != null &&
-      stat.average_score != null
+      stat.count != null &&
+      stat.count > 0 &&
+      stat.average_score != null &&
+      stat.p10 != null &&
+      stat.p25 != null &&
+      stat.p50 != null &&
+      stat.p75 != null &&
+      stat.p90 != null
         ? [
             {
-              difficulty: difficulties[entry.difficulty],
-              difficultyIndex: entry.difficulty,
               rating: stat.rating_target,
-              score: Math.round(Number(stat.average_score) * 10000) / 10000,
+              count: Number(stat.count),
+              mean: Number(stat.average_score),
+              p10: Number(stat.p10),
+              p25: Number(stat.p25),
+              p50: Number(stat.p50),
+              p75: Number(stat.p75),
+              p90: Number(stat.p90),
             },
           ]
         : [],
-    ),
-  )
-  const ratingGroupDifficulties = variantEntries.flatMap((entry) =>
-    ratingGroupPoints.some(
-      (point) => point.difficultyIndex === entry.difficulty,
     )
-      ? [
-          {
-            color: difficultyColors[entry.difficulty] ?? "#607d8b",
-            label: difficulties[entry.difficulty],
-          },
-        ]
-      : [],
-  )
-  const minimumAverageScore = Math.min(
-    ...ratingGroupPoints.map((point) => point.score),
-  )
-  const averageScoreDomainMinimum = Number.isFinite(minimumAverageScore)
-    ? Math.max(0, Math.floor(minimumAverageScore - 1))
-    : 0
+    return buckets.length > 0 ? [{ entry, buckets }] : []
+  })
+  const [selectedBandDifficulty, setSelectedBandDifficulty] = useState<
+    number | null
+  >(null)
+  const activeBand =
+    bandDifficulties.find(
+      ({ entry }) => entry.difficulty === selectedBandDifficulty,
+    ) ??
+    bandDifficulties.find(
+      ({ entry }) => entry.difficulty === defaultBandDifficulty,
+    ) ??
+    bandDifficulties[bandDifficulties.length - 1]
+  const activeBandTotal =
+    activeBand?.buckets.reduce((sum, bucket) => sum + bucket.count, 0) ?? 0
   const scoreDistributionDifficulties = variantEntries.map(
     (entry) =>
       `${difficulties[entry.difficulty]} ${entry.internal_lv?.toFixed(1) ?? entry.level}`,
@@ -239,6 +258,13 @@ const StatsSong = ({ params }: { params: Params }) => {
                 </SegmentGroup.Root>
               </div>
             </section>
+            <p className={statsClasses["source-note"]}>
+              <IconUpdate aria-hidden="true" />
+              <span>
+                以下統計來自所有<strong>登錄且公開</strong>的成績單，每
+                <strong>十分鐘</strong>更新。
+              </span>
+            </p>
             <section
               className={clsx(
                 "card",
@@ -248,10 +274,7 @@ const StatsSong = ({ params }: { params: Params }) => {
             >
               <div className={statsClasses["section-header"]}>
                 <h4>譜面統計</h4>
-                <p>
-                  遊玩人數與達成 SSS、FC、AP
-                  的比例，來自所有登錄且公開的成績單，每十分鐘更新。
-                </p>
+                <p>遊玩人數與達成 SSS、FC、AP 的比例。</p>
               </div>
               <table>
                 <thead>
@@ -290,74 +313,41 @@ const StatsSong = ({ params }: { params: Params }) => {
             </section>
             <section className={clsx("card", statsClasses.section)}>
               <div className={statsClasses["section-header"]}>
-                <h4>Rating 別平均成績</h4>
-                <p>各 Rating 玩家在這些譜面的平均達成率。</p>
+                <h4>Rating 別成績</h4>
+                <p>
+                  {activeBand != null
+                    ? `${activeBand.buckets.length} 個 Rating 區間 · 共 ${activeBandTotal.toLocaleString()} 筆成績`
+                    : "各 Rating 區間（±125）玩家在這張譜面的達成率。"}
+                </p>
               </div>
               <QueryResult result={ratingGroupResult}>
-                {ratingGroupPoints.length > 0 ? (
-                  <ObservablePlot
-                    ariaLabel="各難度 Rating 與平均成績折線圖"
-                    className={classes.chart}
-                    options={(width) => ({
-                      color: {
-                        domain: ratingGroupDifficulties.map(
-                          ({ label }) => label,
-                        ),
-                        label: "難度",
-                        legend: true,
-                        range: ratingGroupDifficulties.map(
-                          ({ color }) => color,
-                        ),
-                      },
-                      height: Math.min(
-                        380,
-                        Math.max(280, Math.round(width * 0.52)),
-                      ),
-                      marginLeft: 64,
-                      x: {
-                        domain: [14000, 16750],
-                        grid: true,
-                        label: "Rating",
-                        nice: false,
-                        tickFormat: "d",
-                        ticks: width < 600 ? 6 : 12,
-                      },
-                      y: {
-                        domain: [averageScoreDomainMinimum, 101],
-                        grid: true,
-                        label: "平均成績 (%)",
-                        nice: false,
-                        tickFormat: (value) => `${Number(value).toFixed(1)}%`,
-                      },
-                      marks: [
-                        Plot.lineY(ratingGroupPoints, {
-                          x: "rating",
-                          y: "score",
-                          z: "difficulty",
-                          stroke: "difficulty",
-                          strokeWidth: 2,
-                          curve: "monotone-x",
-                        }),
-                        Plot.dot(ratingGroupPoints, {
-                          x: "rating",
-                          y: "score",
-                          fill: "difficulty",
-                          r: 3.5,
-                          stroke: "var(--c-surface-1)",
-                          strokeWidth: 1,
-                          tip: {
-                            format: {
-                              x: (value) =>
-                                `Rating ${Number(value).toFixed(0)}`,
-                              y: (value) => `${Number(value).toFixed(4)}%`,
-                              fill: true,
-                            },
-                          },
-                        }),
-                        Plot.frame(),
-                      ],
-                    })}
-                  />
+                {activeBand != null ? (
+                  <>
+                    {bandDifficulties.length > 1 ? (
+                      <SegmentGroup.Root
+                        className={classes["band-difficulties"]}
+                        value={`${activeBand.entry.difficulty}`}
+                        onValueChange={({ value }) => {
+                          if (value) {
+                            setSelectedBandDifficulty(parseInt(value, 10))
+                          }
+                        }}
+                      >
+                        {bandDifficulties.map(({ entry }) => (
+                          <SegmentGroupItem
+                            key={entry.difficulty}
+                            value={`${entry.difficulty}`}
+                          >
+                            {difficultyShortNames[entry.difficulty]}{" "}
+                            {entry.internal_lv
+                              ? entry.internal_lv.toFixed(1)
+                              : entry.level}
+                          </SegmentGroupItem>
+                        ))}
+                      </SegmentGroup.Root>
+                    ) : null}
+                    <ScoreBands buckets={activeBand.buckets} />
+                  </>
                 ) : (
                   <p className={classes.empty}>
                     目前沒有足夠的 Rating 別成績資料。
