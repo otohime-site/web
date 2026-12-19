@@ -1,0 +1,45 @@
+.chart {
+  max-width: 80rem;
+}
+
+/* The marks are filled with currentColor; these classes pick the color. */
+.bars {
+  color: var(--neutral-10);
+}
+
+.bar-active {
+  color: var(--neutral-12);
+}
+
+/* A frame's edge: a light line in the card's color. */
+.edge {
+  color: var(--c-surface-1);
+}
+
+.band-label {
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+.quantile {
+  color: var(--text-2);
+}
+
+/* A halo in the card's color keeps the labels readable over the data. */
+.quantile-label {
+  color: var(--text-1);
+  font-size: 11px;
+
+  & text {
+    stroke: var(--c-surface-1);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+}
+
+.note {
+  margin: var(--size-2) 0 0;
+  color: var(--text-2);
+  font-size: var(--font-size-0);
+}

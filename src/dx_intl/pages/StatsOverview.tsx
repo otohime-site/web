@@ -1,9 +1,7 @@
-import * as Plot from "@observablehq/plot"
 import clsx from "clsx"
 import { useMemo, useState } from "react"
 import { useQuery } from "urql"
 
-import { ObservablePlot } from "../../common/components/ObservablePlot"
 import { PageMeta } from "../../common/components/PageMeta"
 import { QueryResult } from "../../common/components/QueryResult"
 import { ScrollableSegmentGroupRoot } from "../../common/components/ui/ScrollableSegmentGroupRoot"
@@ -11,52 +9,15 @@ import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { Switch } from "../../common/components/ui/Switch"
 import { graphql } from "../../graphql"
 import { ChartBlock, chartBlockClasses } from "../components/ChartBlock"
+import RatingDistribution, {
+  type RatingRangeRow,
+} from "../components/RatingDistribution"
 import { flatSongsResult } from "../models/aggregation"
 import { versionRewardTitle, versions } from "../models/constants"
 import { dxIntlSongsDocument } from "../models/queries"
 
 import statsClasses from "./Stats.module.css"
 import classes from "./StatsOverview.module.css"
-
-// Solid colors representing each maimai DX rating frame tier. Mirrors the
-// (non-legacy) thresholds in components/Rating.tsx so the rating distribution
-// chart reads like the in-game rating frames (normal → rainbow).
-const ratingTiers: Array<{ max: number; color: string }> = [
-  { max: 1000, color: "#9aa0a6" }, // normal (white/grey)
-  { max: 2000, color: "#4f8edc" }, // blue
-  { max: 4000, color: "#4caf50" }, // green
-  { max: 7000, color: "#ff9800" }, // orange
-  { max: 10000, color: "#e53935" }, // red
-  { max: 12000, color: "#9c27b0" }, // purple
-  { max: 13000, color: "#cd7f5a" }, // bronze
-  { max: 14000, color: "#9fb6c0" }, // silver
-  { max: 14500, color: "#ffc107" }, // gold
-  { max: 15000, color: "#b0c4de" }, // platinum
-]
-
-// The rainbow frame (>= 15000) covers a wide rating span up to the ~16000 cap.
-// A single flat color makes adjacent buckets blur together in the stacked bar,
-// so map each bucket to a distinct hue across the spectrum (a real rainbow).
-const RAINBOW_MIN = 15000
-const RAINBOW_MAX = 16000
-const rainbowColor = (value: number): string => {
-  const t = Math.min(
-    1,
-    Math.max(0, (value - RAINBOW_MIN) / (RAINBOW_MAX - RAINBOW_MIN)),
-  )
-  // 0 -> red (0deg) through to violet (~300deg).
-  const hue = t * 300
-  return `hsl(${hue.toFixed(0)}, 85%, 60%)`
-}
-
-// Map a rating range string (e.g. "10000-10999") to its frame tier color by
-// the numeric value parsed from the start of the label.
-const rangeColor = (range?: string | null): string => {
-  const value = parseInt(range ?? "", 10)
-  if (Number.isNaN(value)) return ratingTiers[0].color
-  if (value >= RAINBOW_MIN) return rainbowColor(value)
-  return (ratingTiers.find((tier) => value < tier.max) ?? ratingTiers[0]).color
-}
 
 type RateKey = "sss" | "fc" | "ap"
 
@@ -70,20 +31,29 @@ const rateOptions: Record<
 }
 
 const rateKeys = Object.keys(rateOptions) as RateKey[]
-const baseAggregateDifficulties = [2, 3]
-const reMasterDifficulty = 4
 
-const dxIntlNewRatingStatsDocument = graphql(`
-  query dxIntlNewRatingStats {
-    dx_intl_new_rating_stats {
-      range
+// Public players with a current (non-legacy) rating, in 125-wide ranges
+// from the lowest rating to the highest, empty ranges included.
+const dxIntlRatingDistributionDocument = graphql(`
+  query dxIntlRatingDistribution {
+    dx_intl_rating_distribution(order_by: { rating_min: asc }) {
+      rating_min
+      rating_max
       count
     }
   }
 `)
+const ratingRangeWidth = 125
+// The chart starts at the first frame (銅); ranges below it are counted in
+// one row with a null range_start.
+const ratingChartFrom = 12000
+const baseAggregateDifficulties = [2, 3]
+const reMasterDifficulty = 4
 
 const StatsOverview = () => {
-  const [baseRatingResult] = useQuery({ query: dxIntlNewRatingStatsDocument })
+  const [ratingResult] = useQuery({
+    query: dxIntlRatingDistributionDocument,
+  })
   const [songsResult] = useQuery({ query: dxIntlSongsDocument })
   const flattedEntries = useMemo(
     () => flatSongsResult(songsResult.data),
@@ -163,14 +133,22 @@ const StatsOverview = () => {
     ) as Record<RateKey, typeof flattedEntries>
   }, [flattedEntries, activeVersion, includeReMaster])
 
-  const baseRatingStats = baseRatingResult.data?.dx_intl_new_rating_stats ?? []
-  const publicRatingStats = [...baseRatingStats].sort(
-    (a, b) => parseInt(a.range ?? "", 10) - parseInt(b.range ?? "", 10),
-  )
-  const totalPlayers = baseRatingStats.reduce(
-    (sum, curr) => sum + (curr.count ?? 0),
-    0,
-  )
+  const ratingRows = useMemo(() => {
+    const ranges = ratingResult.data?.dx_intl_rating_distribution ?? []
+    let below = 0
+    const rows: RatingRangeRow[] = []
+    for (const range of ranges) {
+      if (range.rating_min == null) continue
+      const count = Number(range.count ?? 0)
+      if (range.rating_min < ratingChartFrom) {
+        below += count
+      } else {
+        rows.push({ range_start: range.rating_min, count })
+      }
+    }
+    return below > 0 ? [{ range_start: null, count: below }, ...rows] : rows
+  }, [ratingResult.data])
+  const totalPlayers = ratingRows.reduce((sum, row) => sum + row.count, 0)
 
   return (
     <main>
@@ -196,42 +174,8 @@ const StatsOverview = () => {
             </strong>
           </p>
         </div>
-        <QueryResult result={baseRatingResult}>
-          <ObservablePlot
-            ariaLabel="公開成績單玩家 Rating 分布長條圖"
-            className={classes["rating-chart"]}
-            options={(width) => ({
-              color: { type: "identity" },
-              height: Math.min(360, Math.max(260, Math.round(width * 0.4))),
-              marginBottom: width < 600 ? 84 : 68,
-              marginLeft: 56,
-              x: {
-                domain: publicRatingStats.map((stat) => stat.range ?? ""),
-                label: "Rating",
-                tickRotate: -45,
-              },
-              y: {
-                grid: true,
-                label: "公開玩家數",
-                tickFormat: ",d",
-              },
-              marks: [
-                Plot.barY(publicRatingStats, {
-                  x: (stat) => stat.range ?? "",
-                  y: (stat) => stat.count ?? 0,
-                  fill: (stat) => rangeColor(stat.range),
-                  inset: 1,
-                  tip: {
-                    format: {
-                      x: (value) => `Rating ${value}`,
-                      y: (value) => `${Number(value).toLocaleString()} 人`,
-                    },
-                  },
-                }),
-                Plot.ruleY([0]),
-              ],
-            })}
-          />
+        <QueryResult result={ratingResult}>
+          <RatingDistribution rows={ratingRows} rangeWidth={ratingRangeWidth} />
         </QueryResult>
       </section>
       <section className={clsx("card", statsClasses.section)}>
