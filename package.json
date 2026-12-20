@@ -46,7 +46,7 @@
     "wouter": "^3.13.0"
   },
   "devDependencies": {
-    "@gql.tada/content-mapper": "0.1.0",
+    "@gql.tada/content-mapper": "^0.1.0",
     "@iconify-json/grommet-icons": "^1.2.4",
     "@iconify-json/mdi": "^1.2.3",
     "@radix-ui/colors": "^3.0.0",
@@ -61,14 +61,14 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
-    "oxlint": "1.98.0",
+    "oxlint": "^1.98.0",
     "postcss-jit-props": "^1.0.16",
     "postcss-nesting": "^14.0.3",
     "postcss-preset-env": "^11.6.3",
     "rollup-plugin-visualizer": "^7.3.0",
-    "tsrs": "7.1.0",
-    "typed-css-modules-mapper": "0.1.0",
-    "typescript": "7.1.2",
+    "tsrs": "^7.1.0",
+    "typed-css-modules-mapper": "^0.1.0",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vite-plugin-webfont-dl": "^3.14.1",
     "vitest": "^5.1.2"

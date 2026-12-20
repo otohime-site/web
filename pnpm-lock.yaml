@@ -183,7 +183,7 @@ importers:
         version: 3.13.0(react@19.3.1)
     devDependencies:
       '@gql.tada/content-mapper':
-        specifier: 0.1.0
+        specifier: ^0.1.0
         version: 0.1.0(graphql@17.1.0)(typescript@7.1.2)
       '@iconify-json/grommet-icons':
         specifier: ^1.2.4
@@ -228,7 +228,7 @@ importers:
         specifier: ^0.83.0
         version: 0.83.0
       oxlint:
-        specifier: 1.98.0
+        specifier: ^1.98.0
         version: 1.98.0
       postcss-jit-props:
         specifier: ^1.0.16
@@ -243,13 +243,13 @@ importers:
         specifier: ^7.3.0
         version: 7.3.0(rolldown@1.5.1)
       tsrs:
-        specifier: 7.1.0
+        specifier: ^7.1.0
         version: 7.1.0
       typed-css-modules-mapper:
-        specifier: 0.1.0
+        specifier: ^0.1.0
         version: 0.1.0(typescript@7.1.2)
       typescript:
-        specifier: 7.1.2
+        specifier: ^7.1.2
         version: 7.1.2
       vite:
         specifier: ^8.4.4
