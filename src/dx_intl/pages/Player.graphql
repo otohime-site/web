@@ -1,0 +1,13 @@
+# import dxIntlRecordsFields from "../models/fragments.graphql"
+
+# Keep the lightweight record query in the shared player layout. PlayerScores
+# owns the heavier song/score queries and aggregation.
+query dxIntlRecord($nickname: String!) {
+  dx_intl_players(where: { nickname: { _eq: $nickname } }) {
+    updated_at
+    private
+    dx_intl_record {
+      ...dxIntlRecordsFields
+    }
+  }
+}

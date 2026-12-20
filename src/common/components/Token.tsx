@@ -8,11 +8,15 @@ import MdiCloudDownloadOutline from "~icons/mdi/cloud-download-outline"
 import MdiContentCopy from "~icons/mdi/content-copy"
 import IconRefresh from "~icons/mdi/refresh"
 
-import { graphql } from "../../graphql"
 import host from "../../host"
 import { useUser } from "../contexts"
 import { isMobile } from "../utils/browser"
 import { QueryResult } from "./QueryResult"
+import {
+  Tokens,
+  generateToken as generateTokenDocument,
+  regenerateToken as regenerateTokenDocument,
+} from "./Token.graphql"
 import { Alert } from "./ui/Alert"
 
 import classes from "./Token.module.css"
@@ -32,40 +36,12 @@ document.body.setAttribute('data-otohime-token', ${JSON.stringify(
 void(0);
 `
 
-const tokensDocument = graphql(`
-  query Tokens {
-    tokens {
-      id
-      created_at
-    }
-  }
-`)
-
-const generateTokenDocument = graphql(`
-  mutation generateToken {
-    insert_tokens_one(object: {}) {
-      id
-    }
-  }
-`)
-
-const regenerateTokenDocument = graphql(`
-  mutation regenerateToken {
-    delete_tokens(where: {}) {
-      affected_rows
-    }
-    insert_tokens_one(object: {}) {
-      id
-    }
-  }
-`)
-
 // The Bookmarklet link-generation block for the home page. First-time token
 // creation and regeneration both live here.
 const Token = () => {
   const { user } = useUser()
   const [tokensResult, refetchTokens] = useQuery({
-    query: tokensDocument,
+    query: Tokens,
     requestPolicy: "network-only",
   })
   const [generateTokenResult, generateTokenMutation] = useMutation(

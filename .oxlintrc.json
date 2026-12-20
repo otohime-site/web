@@ -19,5 +19,5 @@
     "eslint/no-underscore-dangle": "off",
     "unicorn/consistent-function-scoping": "off"
   },
-  "ignorePatterns": ["dist/**", "src/graphql-env.d.ts"]
+  "ignorePatterns": ["dist/**"]
 }

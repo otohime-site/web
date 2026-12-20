@@ -5,9 +5,12 @@ import { visualizer } from "rollup-plugin-visualizer"
 import icons from "unplugin-icons/vite"
 import { defineConfig } from "vite"
 
+import { graphqlFiles } from "./vite/graphql-files.ts"
+
 export default defineConfig({
   plugins: [
     react(),
+    graphqlFiles(),
     icons({ compiler: "jsx", jsx: "react" }),
     visualizer({ filename: "stats-go.html" }),
   ],

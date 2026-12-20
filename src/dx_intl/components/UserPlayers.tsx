@@ -5,28 +5,15 @@ import { Link } from "wouter"
 import PlayerItem from "../../common/components/PlayerItem"
 import { QueryResult } from "../../common/components/QueryResult"
 import { useUser } from "../../common/contexts"
-import { finalePlayersFields } from "../../finale/models/fragments"
-import { graphql, readFragment } from "../../graphql"
-import { dxIntlPlayersFields } from "../models/fragments"
-
-const dxIntlPlayersForUserDocument = graphql(
-  `
-    query playersForUser($userId: String!) {
-      dx_intl_players(where: { user_id: { _eq: $userId } }) {
-        ...dxIntlPlayersFields
-      }
-      finale_players(where: { user_id: { _eq: $userId } }) {
-        ...finalePlayersFields
-      }
-    }
-  `,
-  [dxIntlPlayersFields, finalePlayersFields],
-)
+import { finalePlayersFields } from "../../finale/models/fragments.graphql"
+import { readFragment } from "../../graphql"
+import { dxIntlPlayersFields } from "../models/fragments.graphql"
+import { playersForUser } from "./UserPlayers.graphql"
 
 const UserPlayers = () => {
   const { user } = useUser()
   const [playersResult] = useQuery({
-    query: dxIntlPlayersForUserDocument,
+    query: playersForUser,
     variables: { userId: user?.uid ?? "" },
     requestPolicy: "network-only",
   })

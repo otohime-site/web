@@ -12,6 +12,7 @@
     "typecheck": "tsc -b --runExternalCode",
     "preview": "vite preview",
     "lint": "TSRS_LINT_RUN_EXTERNAL_CODE=1 oxlint",
+    "graphql:schema": "node scripts/generate-schema.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "vitest",
@@ -45,7 +46,7 @@
     "wouter": "^3.13.0"
   },
   "devDependencies": {
-    "@0no-co/graphqlsp": "^1.19.0",
+    "@gql.tada/content-mapper": "0.1.0",
     "@iconify-json/grommet-icons": "^1.2.4",
     "@iconify-json/mdi": "^1.2.3",
     "@radix-ui/colors": "^3.0.0",

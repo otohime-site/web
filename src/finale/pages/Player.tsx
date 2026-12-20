@@ -15,10 +15,11 @@ import { Alert } from "../../common/components/ui/Alert"
 import { useUser } from "../../common/contexts"
 import NotFound from "../../common/pages/NotFound"
 import { formatDateTime, formatNumericDate } from "../../common/utils/datetime"
-import { graphql, readFragment } from "../../graphql"
+import { readFragment } from "../../graphql"
 import Record from "../components/Record"
-import { finaleRecordsFields } from "../models/fragments"
-import { finalePlayersEditableDocument } from "../models/queries"
+import { finaleRecordsFields } from "../models/fragments.graphql"
+import { finalePlayersEditable } from "../models/queries.graphql"
+import { deleteFinalePlayer, finaleRecord } from "./Player.graphql"
 import PlayerScores from "./PlayerScores"
 
 import classes from "../../dx_intl/pages/Player.module.css"
@@ -33,30 +34,6 @@ const playerTabRoutes = {
 } as const
 type PlayerTab = keyof typeof playerTabRoutes
 
-const finaleRecordDocument = graphql(
-  `
-    query finaleRecord($nickname: String!) {
-      finale_players(where: { nickname: { _eq: $nickname } }) {
-        id
-        updated_at
-        private
-        finale_record {
-          ...finaleRecordsFields
-        }
-      }
-    }
-  `,
-  [finaleRecordsFields],
-)
-
-const deleteFinalePlayerDocument = graphql(`
-  mutation deleteFinalePlayer($pk: Int!) {
-    delete_finale_players_by_pk(id: $pk) {
-      id
-    }
-  }
-`)
-
 // The FiNALE player page, laid out like the DX one: a sticky top bar with
 // the player's card and the 成績單 / 歷史紀錄 tabs.
 const Player = ({ params }: { params: Params }) => {
@@ -69,18 +46,18 @@ const Player = ({ params }: { params: Params }) => {
     : "scores"
   const isHistoryPage = activeTab === "history"
   const [editableResult] = useQuery({
-    query: finalePlayersEditableDocument,
+    query: finalePlayersEditable,
     variables: { userId: user?.uid ?? "", nickname },
     pause: user == null,
   })
   // Private score tables are visible to their owner only, so wait for the
   // sign-in state before asking.
   const [recordResult] = useQuery({
-    query: finaleRecordDocument,
+    query: finaleRecord,
     variables: { nickname },
     pause: pending,
   })
-  const [, deletePlayer] = useMutation(deleteFinalePlayerDocument)
+  const [, deletePlayer] = useMutation(deleteFinalePlayer)
 
   const [scoresToolbar, setScoresToolbar] = useState<HTMLDivElement | null>(
     null,

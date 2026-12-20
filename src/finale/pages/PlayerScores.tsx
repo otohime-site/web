@@ -11,7 +11,7 @@ import IconSortVariant from "~icons/mdi/sort-variant"
 import { Alert } from "../../common/components/ui/Alert"
 import { useMediaQuery } from "../../common/utils/browser"
 import { useTable } from "../../common/utils/table"
-import { graphql, readFragment } from "../../graphql"
+import { readFragment } from "../../graphql"
 import { DifficultyFolders, Folder } from "../components/Folders"
 import { PlayerScoreTable } from "../components/PlayerScoreTable"
 import ScoreStats, { StatsSummary } from "../components/ScoreStats"
@@ -32,24 +32,12 @@ import {
   syncFlags,
   versions,
 } from "../models/constants"
-import { finaleScoresFields } from "../models/fragments"
-import { finaleSongsDocument } from "../models/queries"
+import { finaleScoresFields } from "../models/fragments.graphql"
+import { finaleSongs } from "../models/queries.graphql"
+import { finaleScores } from "./PlayerScores.graphql"
 
 import layoutClasses from "../../common/components/PlayerLayout.module.css"
 import classes from "../../dx_intl/pages/PlayerScores.module.css"
-
-const finaleScoresDocument = graphql(
-  `
-    query finaleScores($nickname: String!) {
-      finale_players(where: { nickname: { _eq: $nickname } }) {
-        finale_scores {
-          ...finaleScoresFields
-        }
-      }
-    }
-  `,
-  [finaleScoresFields],
-)
 
 const orderings = [
   "index",
@@ -169,10 +157,10 @@ const PlayerScores = memo(function PlayerScores({
   toolbarContainer: HTMLDivElement | null
 }) {
   const [scoresResult] = useQuery({
-    query: finaleScoresDocument,
+    query: finaleScores,
     variables: { nickname },
   })
-  const [songsResult] = useQuery({ query: finaleSongsDocument })
+  const [songsResult] = useQuery({ query: finaleSongs })
   const flattedEntries = useMemo(
     () => flatSongsResult(songsResult.data),
     [songsResult],

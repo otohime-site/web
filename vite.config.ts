@@ -5,9 +5,12 @@ import icons from "unplugin-icons/vite"
 import { defineConfig } from "vite"
 import webfontDownload from "vite-plugin-webfont-dl"
 
+import { graphqlFiles } from "./vite/graphql-files.ts"
+
 export default defineConfig({
   plugins: [
     react(),
+    graphqlFiles(),
     icons({ compiler: "jsx", jsx: "react" }),
     webfontDownload([], { assetsSubfolder: "fonts", injectAsStyleTag: false }),
     basicSsl(),

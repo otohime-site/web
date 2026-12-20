@@ -1,0 +1,9 @@
+# Public players with a current (non-legacy) rating, in 125-wide ranges
+# from the lowest rating to the highest, empty ranges included.
+query dxIntlRatingDistribution {
+  dx_intl_rating_distribution(order_by: { rating_min: asc }) {
+    rating_min
+    rating_max
+    count
+  }
+}

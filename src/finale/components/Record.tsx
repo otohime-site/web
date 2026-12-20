@@ -2,7 +2,7 @@ import clsx from "clsx"
 import { useLayoutEffect, useRef } from "react"
 
 import { ResultOf } from "../../graphql"
-import { finaleRecordsFields } from "../models/fragments"
+import { finaleRecordsFields } from "../models/fragments.graphql"
 import Class from "./Class"
 import Rating from "./Rating"
 

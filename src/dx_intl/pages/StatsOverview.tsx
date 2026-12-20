@@ -7,14 +7,14 @@ import { QueryResult } from "../../common/components/QueryResult"
 import { ScrollableSegmentGroupRoot } from "../../common/components/ui/ScrollableSegmentGroupRoot"
 import { SegmentGroupItem } from "../../common/components/ui/SegmentGroupItem"
 import { Switch } from "../../common/components/ui/Switch"
-import { graphql } from "../../graphql"
 import { ChartBlock, chartBlockClasses } from "../components/ChartBlock"
 import RatingDistribution, {
   type RatingRangeRow,
 } from "../components/RatingDistribution"
 import { flatSongsResult } from "../models/aggregation"
 import { versionRewardTitle, versions } from "../models/constants"
-import { dxIntlSongsDocument } from "../models/queries"
+import { dxIntlSongs } from "../models/queries.graphql"
+import { dxIntlRatingDistribution } from "./StatsOverview.graphql"
 
 import statsClasses from "./Stats.module.css"
 import classes from "./StatsOverview.module.css"
@@ -32,17 +32,6 @@ const rateOptions: Record<
 
 const rateKeys = Object.keys(rateOptions) as RateKey[]
 
-// Public players with a current (non-legacy) rating, in 125-wide ranges
-// from the lowest rating to the highest, empty ranges included.
-const dxIntlRatingDistributionDocument = graphql(`
-  query dxIntlRatingDistribution {
-    dx_intl_rating_distribution(order_by: { rating_min: asc }) {
-      rating_min
-      rating_max
-      count
-    }
-  }
-`)
 const ratingRangeWidth = 125
 // The chart starts at the first frame (銅); ranges below it are counted in
 // one row with a null range_start.
@@ -52,9 +41,9 @@ const reMasterDifficulty = 4
 
 const StatsOverview = () => {
   const [ratingResult] = useQuery({
-    query: dxIntlRatingDistributionDocument,
+    query: dxIntlRatingDistribution,
   })
-  const [songsResult] = useQuery({ query: dxIntlSongsDocument })
+  const [songsResult] = useQuery({ query: dxIntlSongs })
   const flattedEntries = useMemo(
     () => flatSongsResult(songsResult.data),
     [songsResult.data],

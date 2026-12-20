@@ -1,0 +1,9 @@
+# import finaleScoresFields from "../models/fragments.graphql"
+
+query finaleScores($nickname: String!) {
+  finale_players(where: { nickname: { _eq: $nickname } }) {
+    finale_scores {
+      ...finaleScoresFields
+    }
+  }
+}

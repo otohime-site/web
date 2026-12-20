@@ -1,0 +1,21 @@
+query Tokens {
+  tokens {
+    id
+    created_at
+  }
+}
+
+mutation generateToken {
+  insert_tokens_one(object: {}) {
+    id
+  }
+}
+
+mutation regenerateToken {
+  delete_tokens(where: {}) {
+    affected_rows
+  }
+  insert_tokens_one(object: {}) {
+    id
+  }
+}

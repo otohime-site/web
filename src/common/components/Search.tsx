@@ -4,56 +4,14 @@ import { useState } from "react"
 import { useQuery } from "urql"
 import { Link } from "wouter"
 
-import { dxIntlPlayersFields } from "../../dx_intl/models/fragments"
-import { graphql, readFragment } from "../../graphql"
+import { dxIntlPlayersFields } from "../../dx_intl/models/fragments.graphql"
+import { readFragment } from "../../graphql"
 import { useUser } from "../contexts"
 import PlayerItem from "./PlayerItem"
-
-const dxIntlPlayersWithKeywordAnonymousDocument = graphql(
-  `
-    query dxIntlPlayersWithKeywordAnonymous($nickname_like: String!) {
-      other_players: dx_intl_players(
-        where: { nickname: { _ilike: $nickname_like }, dx_intl_record: {} }
-        order_by: { nickname: asc }
-        limit: 10
-      ) {
-        ...dxIntlPlayersFields
-      }
-    }
-  `,
-  [dxIntlPlayersFields],
-)
-const dxIntlPlayersWithKeywordUserDocument = graphql(
-  `
-    query dxIntlPlayersWithKeywordUser(
-      $userId: String!
-      $nickname_like: String!
-    ) {
-      user_players: dx_intl_players(
-        where: {
-          user_id: { _eq: $userId }
-          nickname: { _ilike: $nickname_like }
-          dx_intl_record: {}
-        }
-        order_by: { nickname: asc }
-      ) {
-        ...dxIntlPlayersFields
-      }
-      other_players: dx_intl_players(
-        where: {
-          user_id: { _neq: $userId }
-          nickname: { _ilike: $nickname_like }
-          dx_intl_record: {}
-        }
-        order_by: { nickname: asc }
-        limit: 10
-      ) {
-        ...dxIntlPlayersFields
-      }
-    }
-  `,
-  [dxIntlPlayersFields],
-)
+import {
+  dxIntlPlayersWithKeywordAnonymous,
+  dxIntlPlayersWithKeywordUser,
+} from "./Search.graphql"
 
 const escapeForLike = (keyword: string): string =>
   keyword.replace(/%/g, "\\%").replace(/_/g, "\\_")
@@ -63,14 +21,14 @@ const Search = () => {
   // const navigate = useNavigate()
   const [keyword, setKeyword] = useState("")
   const [keywordAnonResult] = useQuery({
-    query: dxIntlPlayersWithKeywordAnonymousDocument,
+    query: dxIntlPlayersWithKeywordAnonymous,
     variables: {
       nickname_like: `${escapeForLike(keyword)}%`,
     },
     pause: pending || user != null || keyword.length === 0,
   })
   const [keywordUserResult] = useQuery({
-    query: dxIntlPlayersWithKeywordUserDocument,
+    query: dxIntlPlayersWithKeywordUser,
     variables: {
       nickname_like: `${escapeForLike(keyword)}%`,
       userId: user?.uid ?? "",

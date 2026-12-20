@@ -35,7 +35,7 @@ import {
   getFolderQuery,
   isFolderValue,
 } from "../models/folders"
-import { dxIntlSongsDocument } from "../models/queries"
+import { dxIntlSongs } from "../models/queries.graphql"
 
 import folderClasses from "../components/Folders.module.css"
 import playerClasses from "./Player.module.css"
@@ -174,7 +174,7 @@ const SongCard = ({
 }
 
 const StatsSongs = () => {
-  const [songsResult] = useQuery({ query: dxIntlSongsDocument })
+  const [songsResult] = useQuery({ query: dxIntlSongs })
   const [{ folder, search }, setSongsQuery] = useQueryStates(songsQueryParsers)
   const [includeInactive, setIncludeInactive] = useState(false)
   const [foldersOpen, setFoldersOpen] = useState(false)

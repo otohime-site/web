@@ -8,7 +8,7 @@ import { RatingHistoryPlot } from "../../common/components/RatingHistoryPlot"
 import { Alert } from "../../common/components/ui/Alert"
 import { formatDateTime } from "../../common/utils/datetime"
 import TimelineCalendar from "../../dx_intl/components/TimelineCalendar"
-import { ResultOf, graphql, readFragment } from "../../graphql"
+import { ResultOf, readFragment } from "../../graphql"
 import { ComboFlag, SyncFlag } from "../components/Flags"
 import { flatSongsResult, getChartHash } from "../models/aggregation"
 import {
@@ -22,8 +22,13 @@ import {
 import {
   finaleRecordsWithHistoryFields,
   finaleScoresWithHistoryFields,
-} from "../models/fragments"
-import { finaleSongsDocument } from "../models/queries"
+} from "../models/fragments.graphql"
+import { finaleSongs } from "../models/queries.graphql"
+import {
+  finalePlayersTimelines,
+  finalePlayerRatingGraph,
+  finalePlayerWithTimeline,
+} from "./PlayerHistory.graphql"
 
 import classes from "../../dx_intl/pages/PlayerHistory.module.css"
 import tableClasses from "../components/PlayerScoreTable.module.css"
@@ -33,66 +38,6 @@ const versionMarkers = versionReleases.map(({ version, start }) => ({
   label: version,
   shortLabel: version.replace(/ PLUS$/, "+"),
 }))
-
-const finalePlayersTimelinesDocument = graphql(`
-  query finalePlayersTimelines($nickname: String!) {
-    finale_players_timelines(where: { nickname: { _eq: $nickname } }) {
-      timelines
-    }
-  }
-`)
-
-const finalePlayerRatingGraphDocument = graphql(`
-  query finalePlayerRatingGraph($nickname: String!) {
-    finale_records_with_history(
-      where: { finale_player: { nickname: { _eq: $nickname } } }
-      order_by: { start: asc }
-    ) {
-      start
-      rating
-    }
-  }
-`)
-
-const finalePlayerWithTimelineDocument = graphql(
-  `
-    query finalePlayerWithTimeline($nickname: String!, $time: timestamptz!) {
-      beforeRecord: finale_records_with_history(
-        where: {
-          finale_player: { nickname: { _eq: $nickname } }
-          end: { _eq: $time }
-        }
-      ) {
-        ...finaleRecordsWithHistoryFields
-      }
-      afterRecord: finale_records_with_history(
-        where: {
-          finale_player: { nickname: { _eq: $nickname } }
-          start: { _eq: $time }
-        }
-      ) {
-        ...finaleRecordsWithHistoryFields
-      }
-      beforeScores: finale_scores_with_history(
-        where: {
-          finale_player: { nickname: { _eq: $nickname } }
-          end: { _eq: $time }
-        }
-      ) {
-        ...finaleScoresWithHistoryFields
-      }
-      afterScores: finale_scores_with_history(
-        where: {
-          finale_player: { nickname: { _eq: $nickname } }
-          start: { _eq: $time }
-        }
-      ) {
-        ...finaleScoresWithHistoryFields
-      }
-    }
-  `,
-  [finaleRecordsWithHistoryFields, finaleScoresWithHistoryFields],
-)
 
 interface HistoryEntry {
   score: number
@@ -292,19 +237,19 @@ const PlayerHistory = ({ params }: { params: Params }) => {
   const [, navigate] = useLocation()
   const nickname = params.nickname ?? ""
   const [songsResult] = useQuery({
-    query: finaleSongsDocument,
+    query: finaleSongs,
     pause: params.hash == null,
   })
   const [timelinesResult] = useQuery({
-    query: finalePlayersTimelinesDocument,
+    query: finalePlayersTimelines,
     variables: { nickname },
   })
   const [ratingGraphResult] = useQuery({
-    query: finalePlayerRatingGraphDocument,
+    query: finalePlayerRatingGraph,
     variables: { nickname },
   })
   const [timelineResult] = useQuery({
-    query: finalePlayerWithTimelineDocument,
+    query: finalePlayerWithTimeline,
     variables: { nickname, time: hashToDateString(params.hash ?? "") },
     pause: params.hash == null || params.hash.length === 0,
   })
@@ -360,7 +305,7 @@ const PlayerHistory = ({ params }: { params: Params }) => {
   }
 
   const showTimelineResult = (
-    data: ResultOf<typeof finalePlayerWithTimelineDocument>,
+    data: ResultOf<typeof finalePlayerWithTimeline>,
   ): React.ReactNode => {
     const recordChanges = getRecordChanges(
       readFragment(finaleRecordsWithHistoryFields, data.beforeRecord[0]),

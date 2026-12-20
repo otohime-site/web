@@ -1,0 +1,52 @@
+# import finaleRecordsWithHistoryFields, finaleScoresWithHistoryFields from "../models/fragments.graphql"
+
+query finalePlayersTimelines($nickname: String!) {
+  finale_players_timelines(where: { nickname: { _eq: $nickname } }) {
+    timelines
+  }
+}
+
+query finalePlayerRatingGraph($nickname: String!) {
+  finale_records_with_history(
+    where: { finale_player: { nickname: { _eq: $nickname } } }
+    order_by: { start: asc }
+  ) {
+    start
+    rating
+  }
+}
+
+query finalePlayerWithTimeline($nickname: String!, $time: timestamptz!) {
+  beforeRecord: finale_records_with_history(
+    where: {
+      finale_player: { nickname: { _eq: $nickname } }
+      end: { _eq: $time }
+    }
+  ) {
+    ...finaleRecordsWithHistoryFields
+  }
+  afterRecord: finale_records_with_history(
+    where: {
+      finale_player: { nickname: { _eq: $nickname } }
+      start: { _eq: $time }
+    }
+  ) {
+    ...finaleRecordsWithHistoryFields
+  }
+  beforeScores: finale_scores_with_history(
+    where: {
+      finale_player: { nickname: { _eq: $nickname } }
+      end: { _eq: $time }
+    }
+  ) {
+    ...finaleScoresWithHistoryFields
+  }
+  afterScores: finale_scores_with_history(
+    where: {
+      finale_player: { nickname: { _eq: $nickname } }
+      start: { _eq: $time }
+    }
+  ) {
+    ...finaleScoresWithHistoryFields
+  }
+}
