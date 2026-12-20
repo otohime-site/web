@@ -5,7 +5,7 @@
   "author": "Hsiao-Ting Yu <sst.dreams@gmail.com>",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.3.4",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "start": "vite",
     "build": "pnpm typecheck && vite build -c vite.config.go.ts && vite build",
