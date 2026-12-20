@@ -24,8 +24,8 @@ type Tint = { color: string; strength: number }
 // of its tints in turn, so the Rating 目標 steps read without lines.
 const STEP = 250
 const STEP_FROM = 14000
-// Where the axis ends at the least: just above the top players on the
-// 2026-11-10 dump (16625–16749).
+// Where the axis ends at the least: international trails Japan, whose
+// top players were at 16639 on 2026-12-20 (MAGiCAL), still under this.
 const AXIS_END = 16750
 // Top-share markers are read off the ranges, so with fewer players than
 // this they would mark guesses rather than players.
