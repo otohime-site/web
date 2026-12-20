@@ -27,7 +27,7 @@ export const Slider = ({
       </ArkSlider.Track>
       {(props.value ?? props.defaultValue ?? [0]).map((_, index) => (
         // The index is the thumb's identity for the slider machine
-        // eslint-disable-next-line @eslint-react/no-array-index-key
+        // eslint-disable-next-line react/no-array-index-key
         <ArkSlider.Thumb key={index} index={index}>
           <ArkSlider.HiddenInput />
         </ArkSlider.Thumb>

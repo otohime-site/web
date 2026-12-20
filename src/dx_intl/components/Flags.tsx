@@ -19,7 +19,7 @@ import { comboFlags, syncFlags } from "../models/constants"
 
 import classes from "./Flags.module.css"
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line typescript/no-explicit-any
 const getComboImage = (flag: (typeof comboFlags)[number]): any => {
   switch (flag) {
     case "fc":
@@ -33,7 +33,7 @@ const getComboImage = (flag: (typeof comboFlags)[number]): any => {
   }
   return Blank
 }
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line typescript/no-explicit-any
 const getSyncImage = (flag: (typeof syncFlags)[number]): any => {
   switch (flag) {
     case "s":

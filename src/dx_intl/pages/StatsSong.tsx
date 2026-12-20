@@ -102,7 +102,7 @@ const StatsSong = ({ params }: { params: Params }) => {
   const variantEntries = songEntries.filter((entry) => entry.deluxe === deluxe)
   // Version and availability belong to the variant, not the song.
   const variantVersion = variantEntries[0]?.version
-  const variantInactive = variantEntries[0]?.active === false
+  const variantInactive = variantEntries.length > 0 && !variantEntries[0].active
   const bandDifficulties = variantEntries.flatMap((entry) => {
     const buckets = ratingGroupStats.flatMap<ScoreBandBucket>((stat) =>
       stat.deluxe === entry.deluxe &&

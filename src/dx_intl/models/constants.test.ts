@@ -26,9 +26,9 @@ describe("versionReleases", () => {
     const order = versionReleases.map(({ version }) =>
       versions.indexOf(version),
     )
-    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
     const starts = versionReleases.map(({ start }) => start.getTime())
-    expect(starts).toEqual([...starts].sort((a, b) => a - b))
+    expect(starts).toEqual(starts.toSorted((a, b) => a - b))
   })
 
   test("starts at the 06:00 (UTC+8) reset", () => {

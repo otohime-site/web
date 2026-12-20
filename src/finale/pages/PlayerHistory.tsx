@@ -223,8 +223,8 @@ const toHistoryMap = (
       }),
       {
         score: score.score ?? 0,
-        combo_flag: (score.combo_flag ?? "") as HistoryEntry["combo_flag"],
-        sync_flag: (score.sync_flag ?? "") as HistoryEntry["sync_flag"],
+        combo_flag: score.combo_flag ?? "",
+        sync_flag: score.sync_flag ?? "",
       },
     ]),
   )

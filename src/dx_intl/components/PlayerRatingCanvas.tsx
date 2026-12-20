@@ -384,7 +384,7 @@ const QrCode = ({ url, x, y }: { url: string; x: number; y: number }) => {
   return (
     <Group x={x} y={y}>
       <Rect width={QR_SIZE} height={QR_SIZE} fill="#ffffff" cornerRadius={8} />
-      {/* eslint-disable @eslint-react/no-array-index-key */}
+      {/* eslint-disable react/no-array-index-key */}
       {matrix.map((row, r) =>
         row.map((filled, c) =>
           filled ? (
@@ -399,7 +399,7 @@ const QrCode = ({ url, x, y }: { url: string; x: number; y: number }) => {
           ) : null,
         ),
       )}
-      {/* eslint-enable @eslint-react/no-array-index-key */}
+      {/* eslint-enable react/no-array-index-key */}
       <Rect
         x={badgeXY}
         y={badgeXY}
@@ -710,7 +710,7 @@ const ChartBlock = ({
         y={BLOCK_PAD}
         width={BLOCK_W - BLOCK_PAD}
         align="right"
-        text={`${level}`}
+        text={level}
         fontSize={Math.round(BLOCK_H * 0.15)}
         fontStyle="bold"
         fontFamily="M PLUS 2"
@@ -909,11 +909,11 @@ const selectRatingEntries = (scoreTable: ScoreTableEntry[]) => {
   const used = scoreTable.filter((entry) => entry.rating_used)
   const newEntries = used
     .filter((entry) => entry.rating_latest)
-    .sort((a, b) => (a.new_rank ?? Infinity) - (b.new_rank ?? Infinity))
+    .toSorted((a, b) => (a.new_rank ?? Infinity) - (b.new_rank ?? Infinity))
     .slice(0, RATING_NEW_COUNT)
   const oldEntries = used
     .filter((entry) => !entry.rating_latest)
-    .sort((a, b) => (a.old_rank ?? Infinity) - (b.old_rank ?? Infinity))
+    .toSorted((a, b) => (a.old_rank ?? Infinity) - (b.old_rank ?? Infinity))
     .slice(0, RATING_OLD_COUNT)
   return { newEntries, oldEntries }
 }
@@ -982,6 +982,9 @@ const PlayerRatingCanvas = ({
       cancelled = true
       cancelAnimationFrame(frame)
     }
+    // settledCount and the has* flags are not read here, but each change
+    // re-renders the canvas, so the PNG must be exported again.
+    // eslint-disable-next-line react/exhaustive-effect-dependencies
   }, [onRender, fontsLoaded, tracker, settledCount, hasRanks, hasUrl, hasTitle])
 
   // Destroying the stage shrinks its four full-size canvases to 0x0, releasing

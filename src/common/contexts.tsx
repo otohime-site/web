@@ -162,7 +162,7 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     getRedirectResult(firebaseAuth)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line typescript/no-explicit-any
       .catch((e: any) => {
         alert(`登入失敗，原因：${e.code}`)
       })

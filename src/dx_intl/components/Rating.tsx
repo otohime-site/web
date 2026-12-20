@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable typescript/no-explicit-any */
 
 import Blue from "../images/ratings/blue.svg"
 import Bronze from "../images/ratings/bronze.svg"

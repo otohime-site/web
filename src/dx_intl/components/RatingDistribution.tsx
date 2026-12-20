@@ -98,7 +98,7 @@ const RatingDistribution = ({ rows, rangeWidth }: RatingDistributionProps) => {
           ? []
           : [{ start: row.range_start, count: row.count }],
       )
-      .sort((a, b) => b.start - a.start)
+      .toSorted((a, b) => b.start - a.start)
     // From the top down: the share of players rated this range or higher.
     let atOrAbove = 0
     const bins = ranged
@@ -110,7 +110,7 @@ const RatingDistribution = ({ rows, rangeWidth }: RatingDistributionProps) => {
           top: total > 0 ? atOrAbove / total : 0,
         }
       })
-      .reverse()
+      .toReversed()
     return { bins, below, total }
   }, [rows, rangeWidth])
 

@@ -168,7 +168,7 @@ const Book = () => {
         const {
           category,
           title,
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          // eslint-disable-next-line typescript/no-unused-vars
           level,
           ...entryWithoutSong
         } = entry

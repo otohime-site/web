@@ -29,7 +29,7 @@ interface CalendarMonth {
 // out, so long breaks don't add scrolling.
 const buildMonths = (entries: TimelineEntry[]): CalendarMonth[] => {
   const months = new Map<string, CalendarMonth>()
-  for (const entry of [...entries].sort((a, b) =>
+  for (const entry of entries.toSorted((a, b) =>
     a.time.localeCompare(b.time),
   )) {
     const date = new Date(entry.time)
@@ -48,7 +48,7 @@ const buildMonths = (entries: TimelineEntry[]): CalendarMonth[] => {
       entry,
     ])
   }
-  return [...months.values()].reverse()
+  return [...months.values()].toReversed()
 }
 
 const daysIn = (first: Date): number =>
@@ -88,6 +88,8 @@ const TimelineCalendar = ({
       scroller?.querySelector("[aria-current='date']") ??
       scroller?.querySelector("section")
     target?.scrollIntoView({ block: "nearest", inline: "nearest" })
+    // Not read inside: a new selection or new months should re-scroll.
+    // eslint-disable-next-line react/exhaustive-effect-dependencies
   }, [selectedHash, months.length])
 
   // Scroll the rail to a year's newest month. Not scrollIntoView, which

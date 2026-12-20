@@ -132,7 +132,7 @@ interface ScoreBandsProps {
 // few failed plays pull the average 1–3 points under it.
 const ScoreBands = ({ buckets }: ScoreBandsProps) => {
   const options = useMemo(() => {
-    const sorted = [...buckets].sort((a, b) => a.rating - b.rating)
+    const sorted = buckets.toSorted((a, b) => a.rating - b.rating)
     const yDomain = yDomainOf(sorted)
     const placed = placeThresholds(yDomain)
     const { solid, faint } = splitByCount(sorted)

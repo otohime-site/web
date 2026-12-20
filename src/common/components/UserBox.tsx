@@ -19,43 +19,44 @@ import classes from "./UserBox.module.css"
 
 const googleProvider = new GoogleAuthProvider()
 
-const UserBoxComponent = () => {
-  const { user, pending } = useUser()
-
-  const performLogin = async (provider: GoogleAuthProvider) => {
-    try {
-      // Mobile browsers (in-app ones especially) block popups, so they take
-      // the full-page redirect. Desktop keeps the popup and stays on the page.
-      if (isMobile) {
-        await signInWithRedirect(firebaseAuth, provider)
-      } else {
-        await signInWithPopup(firebaseAuth, provider)
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
-      if (e.code === "auth/popup-blocked") {
-        alert("彈出視窗被瀏覽器阻擋。請試著重點一次「登入」。")
-      } else {
-        alert(`登入失敗，請再試一次。原因：${e.code}`)
-      }
+const performLogin = async (provider: GoogleAuthProvider) => {
+  try {
+    // Mobile browsers (in-app ones especially) block popups, so they take
+    // the full-page redirect. Desktop keeps the popup and stays on the page.
+    if (isMobile) {
+      await signInWithRedirect(firebaseAuth, provider)
+    } else {
+      await signInWithPopup(firebaseAuth, provider)
+    }
+    // eslint-disable-next-line typescript/no-explicit-any
+  } catch (e: any) {
+    if (e.code === "auth/popup-blocked") {
+      alert("彈出視窗被瀏覽器阻擋。請試著重點一次「登入」。")
+    } else {
+      alert(`登入失敗，請再試一次。原因：${e.code}`)
     }
   }
+}
+
+const handleLogout = async (): Promise<void> => {
+  try {
+    await signOut(firebaseAuth)
+    // eslint-disable-next-line typescript/no-explicit-any
+  } catch (e: any) {
+    // Since @firebase/auth 1.13.12, signOut rejects (auth/internal-error)
+    // when IndexedDB is blocked, e.g. by another tab, instead of appearing
+    // to succeed.
+    alert(`登出失敗，請關閉其他分頁後再試一次。原因：${e.code}`)
+  }
+}
+
+const UserBoxComponent = () => {
+  const { user, pending } = useUser()
 
   const handleLoginGoogle = useCallback(async (): Promise<void> => {
     await performLogin(googleProvider)
   }, [])
 
-  const handleLogout = async (): Promise<void> => {
-    try {
-      await signOut(firebaseAuth)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
-      // Since @firebase/auth 1.13.12, signOut rejects (auth/internal-error)
-      // when IndexedDB is blocked, e.g. by another tab, instead of appearing
-      // to succeed.
-      alert(`登出失敗，請關閉其他分頁後再試一次。原因：${e.code}`)
-    }
-  }
   if (pending) {
     // Keep the slot so the header does not jump once the state resolves.
     return <div className={classes["user-box"]} />
@@ -67,8 +68,8 @@ const UserBoxComponent = () => {
     // is the latest usable profile; fall back to the aggregated top-level
     // fields.
     const profile =
-      [...user.providerData]
-        .reverse()
+      user.providerData
+        .toReversed()
         .find((pd) => pd.providerId !== "facebook.com") ?? user
     return (
       <div className={classes["user-box"]}>

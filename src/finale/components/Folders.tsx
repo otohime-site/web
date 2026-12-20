@@ -67,9 +67,9 @@ const Folders = ({
   onFolderChange: (folder: Folder) => void
 }) => {
   const { categoryOptions, versionOptions, levelOptions } = useMemo(() => {
-    const categoryCounts = new Array<number>(categories.length).fill(0)
-    const versionCounts = new Array<number>(versions.length).fill(0)
-    const levelCounts = new Array<number>(levels.length).fill(0)
+    const categoryCounts = Array.from({ length: categories.length }, () => 0)
+    const versionCounts = Array.from({ length: versions.length }, () => 0)
+    const levelCounts = Array.from({ length: levels.length }, () => 0)
     for (const entry of entries) {
       const levelIndex = getLevelIndex(entry.level)
       if (levelIndex >= 0) levelCounts[levelIndex]++
