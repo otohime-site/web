@@ -959,7 +959,6 @@ const PlayerScores = memo(function PlayerScores({
               <div className={classes["table-caption"]}>
                 {difficultyFolderActive ? (
                   <DifficultyFolders
-                    className={classes["caption-difficulties"]}
                     difficulty={folderDifficulty}
                     onDifficultyChange={handleFolderDifficultyChange}
                   />

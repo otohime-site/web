@@ -5,6 +5,7 @@ import { FolderGroup, FolderOption } from "../../dx_intl/components/Folders"
 import { ScoreTableEntry, getLevelIndex } from "../models/aggregation"
 import {
   categories,
+  type Difficulty,
   difficultyShortNames,
   levels,
   versions,
@@ -33,7 +34,7 @@ export const DifficultyFolders = ({
     ...difficultyShortNames.map((label, value) => ({
       value: `${value}`,
       label,
-      className: tableClasses[`chip-${value}`],
+      className: tableClasses[`chip-${value as Difficulty}`],
     })),
   ]
   return (
