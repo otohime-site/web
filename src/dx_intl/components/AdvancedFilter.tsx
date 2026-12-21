@@ -10,6 +10,7 @@ import { levels } from "../models/constants"
 import {
   Condition,
   ConditionKey,
+  DX_SCORE_MAX,
   INTERNAL_LV_MAX,
   INTERNAL_LV_MIN,
   SCORE_MAX,
@@ -89,17 +90,23 @@ const ConditionEditor = ({
         </>
       )
     case "score":
+    case "dx_score":
       return (
-        <Slider
-          min={SCORE_MIN}
-          max={SCORE_MAX}
-          step={0.1}
-          value={condition.range}
-          valueText={`${condition.range[0].toFixed(1)}% 〜 ${condition.range[1].toFixed(1)}%`}
-          onValueChange={({ value }) => {
-            onChange({ ...condition, range: [value[0], value[1]] })
-          }}
-        />
+        <>
+          <Slider
+            min={SCORE_MIN}
+            max={condition.key === "dx_score" ? DX_SCORE_MAX : SCORE_MAX}
+            step={0.1}
+            value={condition.range}
+            valueText={`${condition.range[0].toFixed(1)}% 〜 ${condition.range[1].toFixed(1)}%`}
+            onValueChange={({ value }) => {
+              onChange({ ...condition, range: [value[0], value[1]] })
+            }}
+          />
+          {condition.key === "dx_score" ? (
+            <p className={styles.note}>只會列出有 DX 分數紀錄的譜面。</p>
+          ) : null}
+        </>
       )
     default:
       return (

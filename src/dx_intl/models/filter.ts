@@ -1,4 +1,4 @@
-import { ScoreTableEntry } from "./aggregation"
+import { ScoreTableEntry, getDxScorePercent } from "./aggregation"
 import {
   categories,
   comboFlags,
@@ -58,10 +58,10 @@ export const filterEntry = (entry: FolderEntry, filter: ScoreFilter): boolean =>
 
 // Advanced mode: a list of conditions AND-ed together.
 // Range conditions hold [min, max] (level as indexes of `levels`,
-// internal_lv as the raw chart constant, score as a percentage). Values
+// internal_lv as the raw chart constant, scores as percentages). Values
 // conditions hold values OR-ed inside the condition; an empty array matches
 // everything, like a freshly added, not yet filled-in condition.
-export type RangeConditionKey = "level" | "internal_lv" | "score"
+export type RangeConditionKey = "level" | "internal_lv" | "score" | "dx_score"
 export type ValuesConditionKey =
   | "category"
   | "version"
@@ -79,11 +79,13 @@ export const INTERNAL_LV_MIN = 10
 export const INTERNAL_LV_MAX = 15
 export const SCORE_MIN = 0
 export const SCORE_MAX = 101
+export const DX_SCORE_MAX = 100
 
 export const conditionLabels: Record<ConditionKey, string> = {
   level: "等級",
   internal_lv: "譜面定數",
   score: "成績",
+  dx_score: "DX 分數",
   category: "分類",
   version: "版本",
   deluxe: "譜面類型",
@@ -134,6 +136,8 @@ export const defaultCondition = (key: ConditionKey): Condition => {
       return { key, range: [13, 14] }
     case "score":
       return { key, range: [97, 99] }
+    case "dx_score":
+      return { key, range: [97, DX_SCORE_MAX] }
     default:
       return { key, values: [] }
   }
@@ -154,6 +158,9 @@ export const isEffectiveCondition = (condition: Condition): boolean => {
     case "score":
       // A score condition is useful even at its full range: it explicitly
       // opts into listing every chart, with unplayed charts treated as 0%.
+      return true
+    case "dx_score":
+      // Even the full range excludes charts without a known DX percentage.
       return true
     default:
       return condition.values.length > 0
@@ -184,6 +191,14 @@ const matchCondition = (
         (entry.score ?? SCORE_MIN) >= condition.range[0] - RANGE_EPSILON &&
         (entry.score ?? SCORE_MIN) <= condition.range[1] + RANGE_EPSILON
       )
+    case "dx_score": {
+      if (entry.dx_score_rate == null) return false
+      const percent = getDxScorePercent(entry.dx_score_rate)
+      return (
+        percent >= condition.range[0] - RANGE_EPSILON &&
+        percent <= condition.range[1] + RANGE_EPSILON
+      )
+    }
     case "category":
       return (
         condition.values.length === 0 ||
@@ -294,6 +309,15 @@ const getConditionTitle = (condition: Condition): string | null => {
         [SCORE_MIN, SCORE_MAX],
         "成績",
         (v) => `${v.toFixed(1)}%`,
+      )
+    case "dx_score":
+      return (
+        getRangeTitle(
+          condition.range,
+          [SCORE_MIN, DX_SCORE_MAX],
+          conditionLabels.dx_score,
+          (v) => `${v.toFixed(1)}%`,
+        ) ?? conditionLabels.dx_score
       )
     // The flag names alone (無, FC, …) are ambiguous between the two
     // flag dimensions, so single values keep a Combo/Sync prefix.

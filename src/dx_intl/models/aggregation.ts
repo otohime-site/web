@@ -47,8 +47,11 @@ export const getDxScoreRate = (
 
 // Rounded down, never up: 96.96% must not read as "97.0%" next to a ★4,
 // since ★5 needs 97%.
+export const getDxScorePercent = (rate: number): number =>
+  Math.floor(rate * 1000 + 1e-9) / 10
+
 export const formatDxScoreRate = (rate: number): string =>
-  `${(Math.floor(rate * 1000 + 1e-9) / 10).toFixed(1)}%`
+  `${getDxScorePercent(rate).toFixed(1)}%`
 
 // Number of DX stars (0 to 5). Compared in integers so that a score exactly
 // on a border never misses it through floating-point error.

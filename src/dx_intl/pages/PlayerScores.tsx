@@ -45,6 +45,7 @@ import {
 } from "../models/constants"
 import {
   Condition,
+  DX_SCORE_MAX,
   INTERNAL_LV_MAX,
   INTERNAL_LV_MIN,
   SCORE_MAX,
@@ -123,6 +124,15 @@ const folderDifficultyParser = createParser<FolderDifficulty>({
   serialize: String,
 }).withDefault(DEFAULT_FOLDER_DIFFICULTY)
 
+const scoreConditions = {
+  score: { prefix: "score-", max: SCORE_MAX },
+  dx_score: { prefix: "dx-score-", max: DX_SCORE_MAX },
+}
+
+const scoreConditionKeys = Object.keys(
+  scoreConditions,
+) as (keyof typeof scoreConditions)[]
+
 const valueConditionPrefixes: Record<ValuesConditionKey, string> = {
   category: "category",
   version: "version",
@@ -177,7 +187,8 @@ const serializeCondition = (condition: Condition): string => {
     case "internal_lv":
       return `internal-lv-${condition.range[0].toFixed(1)}~${condition.range[1].toFixed(1)}`
     case "score":
-      return `score-${condition.range[0].toFixed(1)}~${condition.range[1].toFixed(1)}`
+    case "dx_score":
+      return `${scoreConditions[condition.key].prefix}${condition.range[0].toFixed(1)}~${condition.range[1].toFixed(1)}`
     default: {
       const separator = condition.key === "category" ? "" : "."
       const values = condition.values
@@ -231,13 +242,15 @@ const parseCondition = (value: string): Condition | null => {
       ? null
       : { key: "internal_lv", range }
   }
-  if (value.startsWith("score-")) {
-    const range = parseRange(value.slice("score-".length), (bound) => {
+  for (const key of scoreConditionKeys) {
+    const { prefix, max } = scoreConditions[key]
+    if (!value.startsWith(prefix)) continue
+    const range = parseRange(value.slice(prefix.length), (bound) => {
       if (!/^\d+(?:\.\d)?$/.test(bound)) return null
       const score = Number(bound)
-      return score >= SCORE_MIN && score <= SCORE_MAX ? score : null
+      return score >= SCORE_MIN && score <= max ? score : null
     })
-    return range == null || range[0] > range[1] ? null : { key: "score", range }
+    return range == null || range[0] > range[1] ? null : { key, range }
   }
   for (const [key, prefix] of Object.entries(valueConditionPrefixes) as Array<
     [ValuesConditionKey, string]
