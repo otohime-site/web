@@ -33,9 +33,6 @@ const rateOptions: Record<
 const rateKeys = Object.keys(rateOptions) as RateKey[]
 
 const ratingRangeWidth = 125
-// The chart starts at the first frame (銅); ranges below it are counted in
-// one row with a null range_start.
-const ratingChartFrom = 12000
 const baseAggregateDifficulties = [2, 3]
 const reMasterDifficulty = 4
 
@@ -121,18 +118,11 @@ const StatsOverview = () => {
 
   const ratingRows = useMemo(() => {
     const ranges = ratingResult.data?.dx_intl_rating_distribution ?? []
-    let below = 0
-    const rows: RatingRangeRow[] = []
-    for (const range of ranges) {
-      if (range.rating_min == null) continue
-      const count = Number(range.count ?? 0)
-      if (range.rating_min < ratingChartFrom) {
-        below += count
-      } else {
-        rows.push({ range_start: range.rating_min, count })
-      }
-    }
-    return below > 0 ? [{ range_start: null, count: below }, ...rows] : rows
+    return ranges.flatMap<RatingRangeRow>(({ rating_min, count }) =>
+      rating_min == null
+        ? []
+        : [{ start: rating_min, count: Number(count ?? 0) }],
+    )
   }, [ratingResult.data])
   const totalPlayers = ratingRows.reduce((sum, row) => sum + row.count, 0)
 
