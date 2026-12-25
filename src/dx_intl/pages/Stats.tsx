@@ -2,6 +2,7 @@ import clsx from "clsx"
 import { Link, Params, Redirect, Route, Switch, useRoute } from "wouter"
 
 import NotFound from "../../common/pages/NotFound"
+import { songStatsHref } from "../models/songStats"
 import StatsOverview from "./StatsOverview"
 import StatsRatingTarget from "./StatsRatingTarget"
 import StatsSong from "./StatsSong"
@@ -11,7 +12,11 @@ import classes from "./Stats.module.css"
 
 const LegacySongStatsRedirect = ({ params }: { params: Params }) => (
   <Redirect
-    to={`~/dxi/s/${params.songId ?? ""}/${params.variant ?? ""}`}
+    to={songStatsHref(
+      params.songId ?? "",
+      params.variant === "dx",
+      params.difficulty,
+    )}
     replace
   />
 )
@@ -55,10 +60,9 @@ const Stats = () => {
           <Route path="/s" component={StatsSongs} />
           <Route path="/s/rt/:rating" component={StatsRatingTarget} />
           <Route
-            path="/s/:songId/:variant/:difficulty"
+            path="/s/:songId/:variant/:difficulty?"
             component={LegacySongStatsRedirect}
           />
-          <Route path="/s/:songId/:variant" component={StatsSong} />
           <Route path="/s/:songId" component={StatsSong} />
           <Route component={NotFound} />
         </Switch>

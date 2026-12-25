@@ -36,6 +36,7 @@ import {
   isFolderValue,
 } from "../models/folders"
 import { dxIntlSongs } from "../models/queries.graphql"
+import { songStatsHref } from "../models/songStats"
 
 import folderClasses from "../components/Folders.module.css"
 import playerClasses from "./Player.module.css"
@@ -43,11 +44,11 @@ import classes from "./StatsSongs.module.css"
 
 type ChartEntry = ReturnType<typeof flatSongsResult>[number]
 
-// One card per variant (STANDARD/DELUXE), as each has its own version and
-// stats page.
+// Each variant has its own version and levels.
 interface SongVariant {
   key: string
   song_id: string
+  href: string
   title: string
   artist: ChartEntry["artist"]
   category: number
@@ -82,6 +83,9 @@ const getVariantKey = (entry: Pick<ChartEntry, "song_id" | "deluxe">) =>
   `${entry.song_id}_${entry.deluxe ? "dx" : "std"}`
 
 const groupVariants = (entries: ChartEntry[]): SongVariant[] => {
+  const standardSongs = new Set(
+    entries.filter((entry) => !entry.deluxe).map((entry) => entry.song_id),
+  )
   const variants = new Map<string, SongVariant>()
   for (const entry of entries) {
     const key = getVariantKey(entry)
@@ -93,6 +97,10 @@ const groupVariants = (entries: ChartEntry[]): SongVariant[] => {
     variants.set(key, {
       key,
       song_id: entry.song_id,
+      href: songStatsHref(
+        entry.song_id.substring(0, 8),
+        entry.deluxe && standardSongs.has(entry.song_id),
+      ),
       title: entry.title,
       artist: entry.artist,
       category: entry.category,
@@ -121,7 +129,7 @@ const SongCard = ({
         classes.card,
         !variant.active && classes.inactive,
       )}
-      href={`~/dxi/s/${variant.song_id.substring(0, 8)}/${variant.deluxe ? "dx" : "std"}`}
+      href={variant.href}
     >
       <div className={classes.header}>
         <img
@@ -179,14 +187,15 @@ const StatsSongs = () => {
   const [includeInactive, setIncludeInactive] = useState(false)
   const [foldersOpen, setFoldersOpen] = useState(false)
 
-  const charts = useMemo(
-    () =>
-      flatSongsResult(songsResult.data).filter(
-        (entry) => includeInactive || entry.active,
-      ),
-    [songsResult.data, includeInactive],
+  const allCharts = useMemo(
+    () => flatSongsResult(songsResult.data),
+    [songsResult.data],
   )
-  const variants = useMemo(() => groupVariants(charts), [charts])
+  const charts = useMemo(
+    () => allCharts.filter((entry) => includeInactive || entry.active),
+    [allCharts, includeInactive],
+  )
+  const variants = useMemo(() => groupVariants(allCharts), [allCharts])
   const maxVersion = useMemo(
     () => Math.max(...charts.map((entry) => entry.version)),
     [charts],
@@ -196,10 +205,11 @@ const StatsSongs = () => {
     () =>
       variants.filter(
         (variant) =>
+          (includeInactive || variant.active) &&
           matchesSongSearch(variant, search) &&
           variant.charts.some((chart) => filterEntry(chart, filter)),
       ),
-    [filter, search, variants],
+    [filter, includeInactive, search, variants],
   )
   const filterTitle = getFilterTitle(filter)
 

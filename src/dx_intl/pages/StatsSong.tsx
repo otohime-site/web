@@ -1,10 +1,9 @@
 import { SegmentGroup } from "@ark-ui/react/segment-group"
 import * as Plot from "@observablehq/plot"
 import clsx from "clsx"
-import { useState } from "react"
+import { useQueryStates } from "nuqs"
 import { useQuery } from "urql"
-import { Link, Params, Redirect } from "wouter"
-import { navigate } from "wouter/use-browser-location"
+import { Link, Params } from "wouter"
 import IconUpdate from "~icons/mdi/update"
 
 import { ObservablePlot } from "../../common/components/ObservablePlot"
@@ -21,6 +20,7 @@ import {
   versions,
 } from "../models/constants"
 import { dxIntlSongs } from "../models/queries.graphql"
+import { songStatsParsers } from "../models/songStats"
 import {
   dxIntlScoresHistogram,
   dxIntlScorePerRatingGroup,
@@ -32,15 +32,12 @@ import classes from "./StatsSong.module.css"
 
 const difficultyColors = ["#43a047", "#f9a825", "#e53935", "#8e24aa", "#b388ff"]
 
-// The chart the score bands open on: MASTER, where most play is.
-const defaultBandDifficulty = 3
-
 const fineScoreBins = Array.from({ length: 43 }, (_, index) => 80 + index * 0.5)
 
 const StatsSong = ({ params }: { params: Params }) => {
   const songId = params.songId ?? ""
-  const { variant } = params
-  const deluxe = variant === "dx"
+  const [{ variant, difficulty: selectedBandDifficulty }, setChart] =
+    useQueryStates(songStatsParsers)
   const [songsResult] = useQuery({
     query: dxIntlSongs,
   })
@@ -66,8 +63,10 @@ const StatsSong = ({ params }: { params: Params }) => {
   const variants = [false, true].map((isDeluxe) =>
     songEntries.some((entry) => entry.deluxe === isDeluxe),
   )
-  const variantValid =
-    (variant === "std" && variants[0]) || (variant === "dx" && variants[1])
+  const variantNames = ["STANDARD", "DELUXE"]
+    .filter((_, index) => variants[index])
+    .join("、")
+  const deluxe = variants[1] && (!variants[0] || variant === "dx")
   const variantEntries = songEntries.filter((entry) => entry.deluxe === deluxe)
   // Version and availability belong to the variant, not the song.
   const variantVersion = variantEntries[0]?.version
@@ -101,15 +100,13 @@ const StatsSong = ({ params }: { params: Params }) => {
     )
     return buckets.length > 0 ? [{ entry, buckets }] : []
   })
-  const [selectedBandDifficulty, setSelectedBandDifficulty] = useState<
-    number | null
-  >(null)
   const activeBand =
     bandDifficulties.find(
       ({ entry }) => entry.difficulty === selectedBandDifficulty,
     ) ??
     bandDifficulties.find(
-      ({ entry }) => entry.difficulty === defaultBandDifficulty,
+      ({ entry }) =>
+        entry.difficulty === songStatsParsers.difficulty.defaultValue,
     ) ??
     bandDifficulties[bandDifficulties.length - 1]
   const activeBandTotal =
@@ -155,20 +152,12 @@ const StatsSong = ({ params }: { params: Params }) => {
     0.01,
     ...fineScoreDistribution.map((point) => point.share),
   )
-  if (song != null && songEntries.length > 0 && !variantValid) {
-    return (
-      <Redirect
-        to={`~/dxi/s/${songId}/${variants[0] ? "std" : "dx"}`}
-        replace
-      />
-    )
-  }
   return (
     <>
       <PageMeta
-        canonicalPath={`/dxi/s/${encodeURIComponent(songId)}/${deluxe ? "dx" : "std"}`}
-        description={`查看 ${song?.title ?? songId}${song ? `（${song.artist}）` : ""} 的 ${deluxe ? "DELUXE" : "STANDARD"} 譜面達成率分布、SSS、FC、AP 比例與各 Rating 玩家平均成績。`}
-        title={`${song?.title ?? songId}（${deluxe ? "DELUXE" : "STANDARD"}）- maimai DX 樂曲統計 - Otohime`}
+        canonicalPath={`/dxi/s/${encodeURIComponent(songId)}`}
+        description={`查看 ${song?.title ?? songId}${song?.artist ? `（${song.artist}）` : ""} 的${variantNames ? ` ${variantNames} ` : ""}譜面達成率分布、SSS、FC、AP 比例與各 Rating 玩家平均成績。`}
+        title={`${song?.title ?? songId} - maimai DX 樂曲統計 - Otohime`}
         noIndex={
           songsResult.error != null ||
           (!songsResult.fetching && songsResult.data != null && song == null)
@@ -215,7 +204,8 @@ const StatsSong = ({ params }: { params: Params }) => {
                   className={classes.variants}
                   value={deluxe ? "dx" : "std"}
                   onValueChange={({ value }) => {
-                    navigate(`/dxi/s/${songId}/${value}`)
+                    if (value === "std" || value === "dx")
+                      void setChart({ variant: value }, { history: "push" })
                   }}
                 >
                   {variants[0] ? (
@@ -298,7 +288,7 @@ const StatsSong = ({ params }: { params: Params }) => {
                         value={`${activeBand.entry.difficulty}`}
                         onValueChange={({ value }) => {
                           if (value) {
-                            setSelectedBandDifficulty(parseInt(value, 10))
+                            void setChart({ difficulty: Number(value) })
                           }
                         }}
                       >
