@@ -1,6 +1,4 @@
-import { Dialog } from "@ark-ui/react/dialog"
 import { Listbox, createListCollection } from "@ark-ui/react/listbox"
-import { Portal } from "@ark-ui/react/portal"
 import {
   parsePlayer,
   parseScores,
@@ -15,10 +13,14 @@ import { Alert } from "../../common/components/ui/Alert"
 import { dxIntlPlayersFields } from "../../dx_intl/models/fragments.graphql"
 import { readFragment, type ResultOf } from "../../graphql"
 import host from "../../host"
+import Panel from "../components/Panel"
+import { closeFrame } from "../frame"
 import {
   type Candidate,
+  countMatches,
   isBindingConflict,
   pickCandidate,
+  pickClearPlayerId,
 } from "../models/friendCode"
 import {
   bindFriendCode,
@@ -30,7 +32,15 @@ import {
 
 import classes from "./DxIntl.module.css"
 
-const DIFFICULTIES = [0, 1, 2, 3, 4]
+const DIFFICULTIES = ["BASIC", "ADVANCED", "EXPERT", "MASTER", "Re:MASTER"]
+
+const STEP_PLAYER = "取得玩家資料"
+const STEP_COMPARE = "比對成績單"
+const STEPS = [
+  STEP_PLAYER,
+  ...DIFFICULTIES.map((name) => `取得成績 (${name})`),
+  STEP_COMPARE,
+]
 
 const ERROR_GENERAL = "成績擷取或上傳發生錯誤。請稍後再重試一次。"
 const ERROR_TOKEN =
@@ -38,10 +48,20 @@ const ERROR_TOKEN =
 const ERROR_OTHER_USER =
   "這個 maimai DX NET 帳號已經連結到另一個 Otohime 帳號的成績單。請改用該帳號的書籤，或先在該帳號解除連結。"
 const ERROR_CONFLICT =
-  "成績單的連結狀態已經改變，所以沒有上傳成績。請重新整理頁面後再試一次。"
+  "成績單的連結狀態已經改變，所以沒有上傳成績。請關閉後重新點一次書籤。"
+
+/** How long the finished card stays, in ms. */
+const CLOSE_DELAY = 6000
 
 /** An error whose message can be shown to the user. */
-class UserError extends Error {}
+class UserError extends Error {
+  /** Whether the user has to do something about it, so a card is too little. */
+  readonly needsAttention: boolean
+  constructor(message: string, needsAttention = false) {
+    super(message)
+    this.needsAttention = needsAttention
+  }
+}
 
 interface NetPlayer {
   player: Player
@@ -86,11 +106,15 @@ type NetScore = Omit<ChartWithScore, "category" | "title" | "level"> & {
 }
 
 const fetchNetScores = async (
-  onProgress: (count: number) => void,
+  onStep: (step: number) => void,
 ): Promise<NetScore[]> => {
   const entries: ChartWithScore[] = []
-  for (const difficulty of DIFFICULTIES) {
+  for (const difficulty of DIFFICULTIES.keys()) {
     // One page at a time, to go easy on DX NET.
+    if (difficulty > 0) {
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+    }
+    onStep(difficulty + 1)
     entries.push(
       ...parseScores(
         await fetchPage(
@@ -98,8 +122,6 @@ const fetchNetScores = async (
         ),
       ),
     )
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    onProgress(difficulty + 1)
   }
   return await Promise.all(
     entries.map(async (entry) => {
@@ -127,13 +149,13 @@ interface Prepared {
   boundPlayerId?: number
   /** Players the friend code can be linked to, if it is not linked yet. */
   candidates?: Candidate[]
-  /** Already fetched if they were needed for the candidates. */
-  scores?: NetScore[]
+  /** Empty if there is no player to upload them to. */
+  scores: NetScore[]
 }
 
 const prepare = async (
   client: Client,
-  onProgress: (count: number) => void,
+  onStep: (step: number) => void,
 ): Promise<Prepared> => {
   // A retry must never use a cached answer.
   const context = { requestPolicy: "network-only" } as const
@@ -147,30 +169,32 @@ const prepare = async (
   const players = [
     ...readFragment(dxIntlPlayersFields, playersResult.data.dx_intl_players),
   ]
-  const { friendCode } = net
-  if (friendCode == null) {
-    return { net, players }
-  }
-
-  const resolved = await client
-    .query(resolvePlayer, { friend_code: friendCode }, context)
-    .toPromise()
-  if (resolved.data == null) {
-    throw resolved.error ?? new Error("Cannot resolve the player")
-  }
-  const { player_id: boundPlayerId, bound_to_other_user: boundToOtherUser } =
-    resolved.data.dxIntlResolvePlayer
-  if (boundToOtherUser) {
-    throw new UserError(ERROR_OTHER_USER)
-  }
-  if (boundPlayerId != null) {
-    return { net, players, boundPlayerId }
-  }
   if (players.length === 0) {
-    return { net, players }
+    return { net, players, scores: [] }
   }
 
-  const scores = await fetchNetScores(onProgress)
+  const { friendCode } = net
+  let boundPlayerId: number | undefined
+  if (friendCode != null) {
+    const resolved = await client
+      .query(resolvePlayer, { friend_code: friendCode }, context)
+      .toPromise()
+    if (resolved.data == null) {
+      throw resolved.error ?? new Error("Cannot resolve the player")
+    }
+    const { player_id, bound_to_other_user } = resolved.data.dxIntlResolvePlayer
+    if (bound_to_other_user) {
+      throw new UserError(ERROR_OTHER_USER, true)
+    }
+    boundPlayerId = player_id ?? undefined
+  }
+
+  const scores = await fetchNetScores(onStep)
+  if (friendCode == null || boundPlayerId != null) {
+    return { net, players, boundPlayerId, scores }
+  }
+
+  onStep(STEPS.indexOf(STEP_COMPARE))
   const ranked = await client
     .query(
       rankCandidates,
@@ -200,10 +224,8 @@ const prepare = async (
 const getDefaultPlayerId = ({
   net,
   players,
-  boundPlayerId,
   candidates,
 }: Prepared): number | undefined => {
-  if (boundPlayerId != null) return boundPlayerId
   if (candidates != null) return pickCandidate(candidates)?.player_id
   return players.find(
     (p) => p.dx_intl_record?.card_name === net.player.card_name,
@@ -211,11 +233,11 @@ const getDefaultPlayerId = ({
 }
 
 const confirmPlayer = (
-  { net, boundPlayerId }: Prepared,
+  { net }: Prepared,
   player: OtohimePlayer,
   candidate: Candidate | undefined,
 ): boolean => {
-  if (boundPlayerId != null || candidate?.status === "match") return true
+  if (candidate?.status === "match") return true
   if (candidate?.status === "no_match") {
     return confirm(
       "這個成績單的成績和 maimai DX NET 上的不一致，可能屬於別的帳號。上傳後可能會覆蓋原本的成績，之後也會固定更新到這個成績單。確定要使用？",
@@ -244,7 +266,7 @@ const CandidatesNote = ({ candidates }: { candidates: Candidate[] }) => {
       <p>
         你的成績單都已經連結到其他 maimai DX NET 帳號。請
         <NewPlayerLink>新增一個成績單</NewPlayerLink>
-        後，重新整理頁面再試一次。
+        後，再重新點一次書籤。
       </p>
     )
   }
@@ -256,8 +278,7 @@ const CandidatesNote = ({ candidates }: { candidates: Candidate[] }) => {
       </p>
       {picked?.status === "match" ? (
         <p>
-          已選擇最符合的成績單（{picked.shared.toLocaleString()} /{" "}
-          {picked.stored.toLocaleString()} 個譜面相符）。
+          已選擇最符合的成績單。
           {matches.length > 1
             ? `另外有 ${matches.length - 1} 個成績單的成績也相符，可能是重複的成績單。`
             : null}
@@ -266,248 +287,415 @@ const CandidatesNote = ({ candidates }: { candidates: Candidate[] }) => {
         <p>
           找不到相符的成績單。請自行選擇，或
           <NewPlayerLink>新增一個成績單</NewPlayerLink>
-          後，重新整理頁面再試一次。
+          後，再重新點一次書籤。
         </p>
       ) : null}
     </>
   )
 }
 
+interface UploadOptions {
+  /** Whether to show the friend code; only counts when it is first linked. */
+  showFriendCode: boolean
+}
+
+const upload = async (
+  client: Client,
+  { net, boundPlayerId, scores }: Prepared,
+  playerId: number,
+  { showFriendCode }: UploadOptions,
+): Promise<{ linkRefreshFailed: boolean }> => {
+  let linkRefreshFailed = false
+  if (net.friendCode != null) {
+    // Also when already linked: the server only keeps a hash of a hidden
+    // friend code, so this is how it gets the code after the owner has
+    // chosen to show it.
+    const isFirstTime = boundPlayerId == null
+    const { error } = await client
+      .mutation(bindFriendCode, {
+        player_id: playerId,
+        friend_code: net.friendCode,
+        ...(isFirstTime ? { public: showFriendCode } : {}),
+      })
+      .toPromise()
+    if (error != null) {
+      if (isBindingConflict(error)) throw new UserError(ERROR_CONFLICT)
+      if (isFirstTime) throw error
+      console.error(error)
+      linkRefreshFailed = true
+    }
+  }
+
+  const mutation = await client
+    .mutation(InsertDxIntlRecordWithScores, {
+      record: {
+        player_id: playerId,
+        max_rating: -1,
+        ...net.player,
+      },
+      scores: scores.map((score) => ({ player_id: playerId, ...score })),
+    })
+    .toPromise()
+  if (mutation.error != null) {
+    throw mutation.error
+  }
+  return { linkRefreshFailed }
+}
+
 type PageState =
-  | { name: "loading" | "ready" | "uploading" | "done" }
-  | { name: "error"; message: string }
+  | { name: "loading" | "confirming" | "choosing" | "sending" }
+  | { name: "done"; linkRefreshFailed: boolean }
+  | { name: "error"; message: string; needsAttention: boolean }
 
 const toErrorState = (e: unknown): PageState => {
   console.error(e)
   return {
     name: "error",
     message: e instanceof UserError ? e.message : ERROR_GENERAL,
+    needsAttention: e instanceof UserError && e.needsAttention,
   }
 }
 
-const Book = () => {
+const StepProgress = ({
+  label,
+  step,
+}: {
+  label: string
+  /** Index in STEPS; indeterminate if missing. */
+  step?: number
+}) => (
+  <>
+    <p role="status">{label}</p>
+    <progress aria-label={label} value={step} max={STEPS.length} />
+  </>
+)
+
+const CloseButton = ({ children }: { children: string }) => (
+  <button type="button" onClick={closeFrame}>
+    {children}
+  </button>
+)
+
+// A touch screen can keep :hover after a tap.
+const isHovered = () =>
+  window.matchMedia("(hover: hover)").matches &&
+  document.documentElement.matches(":hover")
+
+const Done = ({
+  nickname,
+  linkRefreshFailed,
+}: {
+  nickname: string
+  linkRefreshFailed: boolean
+}) => {
+  useEffect(() => {
+    if (linkRefreshFailed) return
+    // Wait while the mouse is on the card. Checked here rather than tracked
+    // by events, as the mouse is often there already when the card changes.
+    const closeUnlessHovered = () => {
+      if (isHovered()) {
+        timer = setTimeout(closeUnlessHovered, 1500)
+      } else {
+        closeFrame()
+      }
+    }
+    let timer = setTimeout(closeUnlessHovered, CLOSE_DELAY)
+    return () => clearTimeout(timer)
+  }, [linkRefreshFailed])
+
+  return (
+    <Panel
+      mode="card"
+      closable
+      actions={
+        <>
+          <CloseButton>關閉</CloseButton>
+          <a
+            className="btn primary"
+            target="_blank"
+            rel="noreferrer"
+            href={`https://${host}/dxi/p/${nickname}`}
+          >
+            檢視成績單
+          </a>
+        </>
+      }
+    >
+      <p role="status">上傳完成！「{nickname}」已更新。</p>
+      {linkRefreshFailed ? (
+        <Alert severity="warning">
+          成績已上傳，但無法更新 maimai DX NET
+          帳號的連結資料。下次更新時會再試一次。
+        </Alert>
+      ) : null}
+    </Panel>
+  )
+}
+
+const CandidateMatch = ({
+  candidate,
+}: {
+  candidate: Candidate | undefined
+}) => {
+  if (candidate == null) return <>已連結其他帳號</>
+  if (candidate.stored === 0) return <>沒有成績</>
+  return (
+    <>
+      <strong>
+        {countMatches(candidate).toLocaleString()} /{" "}
+        {candidate.stored.toLocaleString()}
+      </strong>
+      譜面相符
+    </>
+  )
+}
+
+const Chooser = ({
+  prepared,
+  onChoose,
+}: {
+  prepared: Prepared
+  onChoose: (playerId: number, showFriendCode: boolean) => void
+}) => {
+  const { players, candidates } = prepared
+  const [selectedPlayerId, setSelectedPlayerId] = useState(() =>
+    getDefaultPlayerId(prepared),
+  )
+  const [showFriendCode, setShowFriendCode] = useState(false)
+  const selectedPlayer = players.find((p) => p.id === selectedPlayerId)
+
+  const handleUpload = () => {
+    if (selectedPlayer == null) return
+    const candidate = findCandidate(selectedPlayer.id)
+    if (!confirmPlayer(prepared, selectedPlayer, candidate)) return
+    onChoose(selectedPlayer.id, showFriendCode)
+  }
+
+  const findCandidate = (id: number) =>
+    candidates?.find((c) => c.player_id === id)
+  // Best match first, like the candidates; linked players go last.
+  const rank = (id: number) => {
+    const index = candidates?.findIndex((c) => c.player_id === id) ?? 0
+    return index < 0 ? Infinity : index
+  }
+  const collection = createListCollection({
+    items: players.toSorted((a, b) => {
+      const [rankA, rankB] = [rank(a.id), rank(b.id)]
+      return rankA === rankB ? 0 : rankA - rankB
+    }),
+    itemToValue: (item) => `${item.id}`,
+    // Players missing from the candidates are linked to another account.
+    isItemDisabled: (item) =>
+      candidates != null && findCandidate(item.id) == null,
+  })
+
+  return (
+    <Panel
+      mode="dialog"
+      closable
+      actions={
+        <>
+          <CloseButton>取消</CloseButton>
+          <button
+            type="button"
+            className="primary"
+            disabled={selectedPlayer == null}
+            onClick={handleUpload}
+          >
+            上傳成績
+          </button>
+        </>
+      }
+    >
+      {/* The candidates are the players that are not linked yet, so here none
+          is: the user has not seen this notice before. */}
+      {candidates != null && candidates.length === players.length ? (
+        <Alert severity="info">
+          自這次更新起，Otohime 將紀錄您的好友代碼與
+          Icon；如果您選擇不公開好友代碼，將以雜湊方式作單向加密
+        </Alert>
+      ) : null}
+      {candidates != null ? <CandidatesNote candidates={candidates} /> : null}
+      <Listbox.Root
+        value={selectedPlayerId == null ? [] : [`${selectedPlayerId}`]}
+        onValueChange={({ value }) =>
+          setSelectedPlayerId(
+            value[0] == null ? undefined : parseInt(value[0], 10),
+          )
+        }
+        collection={collection}
+      >
+        <Listbox.Label>請選擇要更新的成績單：</Listbox.Label>
+        <Listbox.Content>
+          {collection.items.map((item) => (
+            <Listbox.Item
+              key={item.id}
+              item={item}
+              className={classes["player"]}
+            >
+              <Listbox.ItemText asChild>
+                <div className={classes["player-row"]}>
+                  <PlayerItem player={item} />
+                  {candidates != null ? (
+                    <span className={classes["match"]}>
+                      <CandidateMatch candidate={findCandidate(item.id)} />
+                    </span>
+                  ) : null}
+                </div>
+              </Listbox.ItemText>
+            </Listbox.Item>
+          ))}
+        </Listbox.Content>
+      </Listbox.Root>
+      {candidates != null && candidates.length > 0 ? (
+        <div className={classes["friend-code"]}>
+          <label>
+            <input
+              type="checkbox"
+              checked={showFriendCode}
+              onChange={(e) => setShowFriendCode(e.target.checked)}
+            />
+            在成績單上公開我的好友代碼
+          </label>
+          <p>
+            任何人都看得到你的好友代碼，也可能用它找到這個成績單。之後可以在「編輯成績單」變更。
+          </p>
+        </div>
+      ) : null}
+    </Panel>
+  )
+}
+
+const DxIntl = () => {
   const client = useClient()
   const [pageState, setPageState] = useState<PageState>({ name: "loading" })
   const [prepared, setPrepared] = useState<Prepared>()
-  const [fetchProgress, setFetchProgress] = useState(0)
-  const [selectedPlayerId, setSelectedPlayerId] = useState<number>()
-  const [showFriendCode, setShowFriendCode] = useState(false)
-  const [linkRefreshFailed, setLinkRefreshFailed] = useState(false)
+  const [step, setStep] = useState(0)
+  const [playerId, setPlayerId] = useState<number>()
 
-  useEffect(() => {
-    prepare(client, setFetchProgress)
-      .then((result) => {
-        setPrepared(result)
-        setSelectedPlayerId(getDefaultPlayerId(result))
-        setPageState({ name: "ready" })
-      })
-      .catch((e: unknown) => setPageState(toErrorState(e)))
-  }, [client])
-
-  const candidates = prepared?.candidates
-  const selectedPlayer = prepared?.players.find(
-    (p) => p.id === selectedPlayerId,
-  )
-
-  const upload = async (
-    { net, boundPlayerId, scores: fetchedScores }: Prepared,
+  const startUpload = async (
+    prepared: Prepared,
     playerId: number,
+    showFriendCode: boolean,
   ): Promise<void> => {
-    const scores = fetchedScores ?? (await fetchNetScores(setFetchProgress))
-
-    if (net.friendCode != null) {
-      // Also when already linked: the server only keeps a hash of a hidden
-      // friend code, so this is how it gets the code after the owner has
-      // chosen to show it.
-      const isFirstTime = boundPlayerId == null
-      const { error } = await client
-        .mutation(bindFriendCode, {
-          player_id: playerId,
-          friend_code: net.friendCode,
-          ...(isFirstTime ? { public: showFriendCode } : {}),
-        })
-        .toPromise()
-      if (error != null) {
-        if (isBindingConflict(error)) throw new UserError(ERROR_CONFLICT)
-        if (isFirstTime) throw error
-        console.error(error)
-        setLinkRefreshFailed(true)
-      }
-    }
-
-    const mutation = await client
-      .mutation(InsertDxIntlRecordWithScores, {
-        record: {
-          player_id: playerId,
-          max_rating: -1,
-          ...net.player,
-        },
-        scores: scores.map((score) => ({ player_id: playerId, ...score })),
-      })
-      .toPromise()
-    if (mutation.error != null) {
-      throw mutation.error
-    }
-  }
-
-  const handleUpload = async (): Promise<void> => {
-    if (prepared == null || selectedPlayer == null) {
-      return
-    }
-    const candidate = candidates?.find((c) => c.player_id === selectedPlayer.id)
-    if (!confirmPlayer(prepared, selectedPlayer, candidate)) {
-      return
-    }
-    setPageState({ name: "uploading" })
+    setPlayerId(playerId)
+    setPageState({ name: "sending" })
     try {
-      await upload(prepared, selectedPlayer.id)
-      setPageState({ name: "done" })
+      const result = await upload(client, prepared, playerId, {
+        showFriendCode,
+      })
+      setPageState({ name: "done", ...result })
     } catch (e) {
       setPageState(toErrorState(e))
     }
   }
 
-  const onExitComplete = () => {
-    window.parent.location.href = "/"
-  }
+  useEffect(() => {
+    prepare(client, setStep)
+      .then((result) => {
+        setPrepared(result)
+        const clearPlayerId = pickClearPlayerId({
+          players: result.players,
+          boundPlayerId: result.boundPlayerId,
+          hasFriendCode: result.net.friendCode != null,
+          cardName: result.net.player.card_name,
+        })
+        setPlayerId(clearPlayerId)
+        setPageState({
+          name: clearPlayerId != null ? "confirming" : "choosing",
+        })
+      })
+      .catch((e: unknown) => setPageState(toErrorState(e)))
+  }, [client])
 
-  // Nothing to show until the scores are being compared.
-  if (pageState.name === "loading" && fetchProgress === 0) {
-    return <></>
-  }
+  const player = prepared?.players.find((p) => p.id === playerId)
 
-  const isBound = prepared?.boundPlayerId != null
-  const collection = createListCollection({
-    items: isBound
-      ? prepared.players.filter((p) => p.id === prepared.boundPlayerId)
-      : (prepared?.players ?? []),
-    itemToValue: (item) => `${item.id}`,
-    // Players missing from the candidates are linked to another account.
-    isItemDisabled: (item) =>
-      candidates != null && !candidates.some((c) => c.player_id === item.id),
-  })
-
-  return (
-    <Dialog.Root
-      defaultOpen={true}
-      onExitComplete={onExitComplete}
-      unmountOnExit={true}
-    >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content className={classes.dialog}>
-            <Dialog.Title>更新 Otohime 成績單</Dialog.Title>
-            {pageState.name === "loading" || pageState.name === "uploading" ? (
-              <div>
-                <p>
-                  {pageState.name === "loading"
-                    ? "正在比對成績單..."
-                    : fetchProgress < DIFFICULTIES.length
-                      ? "擷取成績中..."
-                      : "正在上傳成績單..."}
-                </p>
-                <progress
-                  value={
-                    fetchProgress < DIFFICULTIES.length
-                      ? fetchProgress
-                      : undefined
-                  }
-                  max={DIFFICULTIES.length + 1}
-                />
-              </div>
-            ) : pageState.name === "done" ? (
-              <div>
-                <p>上傳完成！</p>
-                {linkRefreshFailed ? (
-                  <Alert severity="warning">
-                    成績已上傳，但無法更新 maimai DX NET
-                    帳號的連結資料。下次更新時會再試一次。
-                  </Alert>
-                ) : null}
-                <p>您現在可以在 Otohime 網站上檢視你的成績單了。</p>
-                <a
-                  className="btn"
-                  target="_blank"
-                  rel="noreferrer"
-                  href={`https://${host}/dxi/p/${selectedPlayer?.nickname ?? ""}`}
-                >
-                  檢視成績單
-                </a>
-              </div>
-            ) : pageState.name === "error" ? (
-              <div>
-                <Alert severity="error">{pageState.message}</Alert>
-              </div>
-            ) : collection.items.length === 0 ? (
-              <div>
-                <Alert severity="warning">
-                  請到 Otohime 網站上
-                  <NewPlayerLink>新增一個成績單。</NewPlayerLink>
-                </Alert>
-              </div>
-            ) : (
-              <div>
-                {candidates != null ? (
-                  <CandidatesNote candidates={candidates} />
-                ) : null}
-                <div>
-                  {isBound ? "將更新以下的成績單：" : "請選擇要更新的成績單："}
-                </div>
-                <Listbox.Root
-                  value={
-                    selectedPlayerId == null ? [] : [`${selectedPlayerId}`]
-                  }
-                  onValueChange={({ value }) =>
-                    setSelectedPlayerId(
-                      value[0] == null ? undefined : parseInt(value[0], 10),
-                    )
-                  }
-                  collection={collection}
-                  disabled={isBound}
-                >
-                  <Listbox.Content>
-                    {collection.items.map((item) => (
-                      <Listbox.Item key={item.id} item={item}>
-                        <Listbox.ItemText asChild>
-                          <PlayerItem player={item} />
-                        </Listbox.ItemText>
-                      </Listbox.Item>
-                    ))}
-                  </Listbox.Content>
-                </Listbox.Root>
-                {candidates != null && candidates.length > 0 ? (
-                  <div className={classes["friend-code"]}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={showFriendCode}
-                        onChange={(e) => setShowFriendCode(e.target.checked)}
-                      />
-                      在成績單上公開我的好友代碼
-                    </label>
-                    <p>
-                      任何人都看得到你的好友代碼，也可能用它找到這個成績單。之後可以在「編輯成績單」變更。
-                    </p>
-                  </div>
-                ) : null}
-              </div>
-            )}
-            <div>
+  switch (pageState.name) {
+    case "loading":
+      return (
+        <Panel
+          mode="card"
+          closable
+          busy
+          actions={<CloseButton>取消</CloseButton>}
+        >
+          <StepProgress label={STEPS[step]} step={step} />
+        </Panel>
+      )
+    case "confirming":
+      return (
+        <Panel
+          mode="card"
+          closable
+          actions={
+            <>
+              <CloseButton>取消</CloseButton>
               <button
-                disabled={pageState.name !== "ready" || selectedPlayer == null}
-                onClick={handleUpload}
+                type="button"
+                className="primary"
+                onClick={() => {
+                  if (prepared != null && playerId != null) {
+                    void startUpload(prepared, playerId, false)
+                  }
+                }}
               >
                 上傳成績
               </button>
-              <Dialog.CloseTrigger asChild>
-                <button disabled={pageState.name === "uploading"}>關閉</button>
-              </Dialog.CloseTrigger>
-            </div>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
-  )
+            </>
+          }
+        >
+          <p role="status">要上傳成績單到 Otohime 嗎？</p>
+          {player != null ? <PlayerItem player={player} /> : null}
+        </Panel>
+      )
+    case "sending":
+      return (
+        <Panel mode="card" closable={false} busy>
+          <StepProgress label="上傳成績單" />
+        </Panel>
+      )
+    case "done":
+      return (
+        <Done
+          nickname={player?.nickname ?? ""}
+          linkRefreshFailed={pageState.linkRefreshFailed}
+        />
+      )
+    case "error":
+      return (
+        <Panel
+          mode={pageState.needsAttention ? "dialog" : "card"}
+          closable
+          actions={<CloseButton>關閉</CloseButton>}
+        >
+          <Alert severity="error">{pageState.message}</Alert>
+        </Panel>
+      )
+    case "choosing":
+      if (prepared == null || prepared.players.length === 0) {
+        return (
+          <Panel
+            mode="dialog"
+            closable
+            actions={<CloseButton>關閉</CloseButton>}
+          >
+            <Alert severity="warning">
+              你還沒有成績單。請到 Otohime 網站上
+              <NewPlayerLink>新增一個成績單</NewPlayerLink>
+              ，再重新點一次書籤。
+            </Alert>
+          </Panel>
+        )
+      }
+      return (
+        <Chooser
+          prepared={prepared}
+          onChoose={(id, showFriendCode) =>
+            void startUpload(prepared, id, showFriendCode)
+          }
+        />
+      )
+  }
 }
-export default Book
+
+export default DxIntl

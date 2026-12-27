@@ -19,6 +19,38 @@ export const pickCandidate = (
   return empty.length === 1 ? empty[0] : undefined
 }
 
+/**
+ * Stored charts that fit the DX NET account: played there too, and not with a
+ * higher stored score, as best scores never go down.
+ */
+export const countMatches = ({
+  shared,
+  lower,
+}: Pick<Candidate, "shared" | "lower">): number => shared - lower
+
+/**
+ * The player to suggest without a choice: the linked one or, if the friend code
+ * could not be read, the only one with the same card name.
+ */
+export const pickClearPlayerId = ({
+  players,
+  boundPlayerId,
+  hasFriendCode,
+  cardName,
+}: {
+  players: { id: number; dx_intl_record: { card_name: string } | null }[]
+  boundPlayerId?: number
+  hasFriendCode: boolean
+  cardName: string
+}): number | undefined => {
+  if (boundPlayerId != null) return boundPlayerId
+  if (hasFriendCode) return undefined
+  const matches = players.filter(
+    (p) => p.dx_intl_record?.card_name === cardName,
+  )
+  return matches.length === 1 ? matches[0].id : undefined
+}
+
 const BINDING_CONFLICTS = [
   "friend_code_used",
   "player_already_bound",

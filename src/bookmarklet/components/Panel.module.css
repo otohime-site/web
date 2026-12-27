@@ -1,0 +1,40 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-3);
+  padding: var(--size-4);
+  outline: none;
+
+  & h2 {
+    margin: 0;
+    font-size: var(--font-size-3);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2);
+
+  & p {
+    margin: 0;
+    max-inline-size: none;
+  }
+
+  & progress {
+    width: 100%;
+  }
+}
+
+/* Stays in view when the panel is taller than the screen. */
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--size-2);
+  margin: 0 calc(-1 * var(--size-4)) calc(-1 * var(--size-4));
+  padding: var(--size-2) var(--size-4) var(--size-4);
+  background: var(--c-surface-2);
+}

@@ -1,19 +1,30 @@
-.dialog {
-  min-width: 450px;
-  height: 400px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.player[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.dialog > div:first-of-type {
-  flex: 1 1 auto;
-  overflow-y: auto;
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-2);
+
+  & > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.match {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--font-size-0);
+  font-weight: var(--font-weight-4);
 }
 
 .friend-code {
-  margin-top: var(--size-3);
-
   & label {
     display: flex;
     align-items: center;
