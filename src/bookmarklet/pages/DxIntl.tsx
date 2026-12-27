@@ -365,13 +365,17 @@ const isHovered = () =>
 
 const Done = ({
   nickname,
+  isFirstTime,
   linkRefreshFailed,
 }: {
   nickname: string
+  /** The first upload is worth a look, so the card stays. */
+  isFirstTime: boolean
   linkRefreshFailed: boolean
 }) => {
+  const staysOpen = isFirstTime || linkRefreshFailed
   useEffect(() => {
-    if (linkRefreshFailed) return
+    if (staysOpen) return
     // Wait while the mouse is on the card. Checked here rather than tracked
     // by events, as the mouse is often there already when the card changes.
     const closeUnlessHovered = () => {
@@ -383,7 +387,7 @@ const Done = ({
     }
     let timer = setTimeout(closeUnlessHovered, CLOSE_DELAY)
     return () => clearTimeout(timer)
-  }, [linkRefreshFailed])
+  }, [staysOpen])
 
   return (
     <Panel
@@ -483,6 +487,13 @@ const Chooser = ({
   )
   const [showFriendCode, setShowFriendCode] = useState(false)
   const selectedPlayer = players.find((p) => p.id === selectedPlayerId)
+  // With a single score sheet that fits, there is nothing to choose.
+  const onlyPlayer =
+    players.length === 1 &&
+    candidates != null &&
+    pickCandidate(candidates) != null
+      ? players[0]
+      : undefined
 
   const handleUpload = () => {
     if (selectedPlayer == null) return
@@ -527,48 +538,52 @@ const Chooser = ({
         </>
       }
     >
-      <NetPlayerInfo player={prepared.net.player} />
-      <Listbox.Root
-        value={selectedPlayerId == null ? [] : [`${selectedPlayerId}`]}
-        onValueChange={({ value }) =>
-          setSelectedPlayerId(
-            value[0] == null ? undefined : parseInt(value[0], 10),
-          )
-        }
-        collection={collection}
-      >
-        <Listbox.Label className={classes["section-title"]}>
-          要更新哪個成績單？
-        </Listbox.Label>
-        {candidates != null ? (
-          <p className={classes.muted}>
-            第一次更新這個玩家。選擇後，之後都會更新到同一個成績單。
-          </p>
-        ) : null}
-        <Listbox.Content className={classes.players}>
-          {collection.items.map((item) => (
-            <Listbox.Item
-              key={item.id}
-              item={item}
-              className={classes["player"]}
-            >
-              <Listbox.ItemText asChild>
-                <div className={classes["player-row"]}>
-                  <PlayerItem player={item} />
-                  {candidates != null ? (
-                    <span className={classes["match"]}>
-                      <CandidateMatch
-                        candidate={findCandidate(item.id)}
-                        best={item.id === candidates[0]?.player_id}
-                      />
-                    </span>
-                  ) : null}
-                </div>
-              </Listbox.ItemText>
-            </Listbox.Item>
-          ))}
-        </Listbox.Content>
-      </Listbox.Root>
+      <NetPlayerInfo player={prepared.net.player}>
+        {onlyPlayer != null ? `將更新到「${onlyPlayer.nickname}」` : undefined}
+      </NetPlayerInfo>
+      {onlyPlayer == null ? (
+        <Listbox.Root
+          value={selectedPlayerId == null ? [] : [`${selectedPlayerId}`]}
+          onValueChange={({ value }) =>
+            setSelectedPlayerId(
+              value[0] == null ? undefined : parseInt(value[0], 10),
+            )
+          }
+          collection={collection}
+        >
+          <Listbox.Label className={classes["section-title"]}>
+            要更新哪個成績單？
+          </Listbox.Label>
+          {candidates != null ? (
+            <p className={classes.muted}>
+              第一次更新這個玩家。選擇後，之後都會更新到同一個成績單。
+            </p>
+          ) : null}
+          <Listbox.Content className={classes.players}>
+            {collection.items.map((item) => (
+              <Listbox.Item
+                key={item.id}
+                item={item}
+                className={classes["player"]}
+              >
+                <Listbox.ItemText asChild>
+                  <div className={classes["player-row"]}>
+                    <PlayerItem player={item} />
+                    {candidates != null ? (
+                      <span className={classes["match"]}>
+                        <CandidateMatch
+                          candidate={findCandidate(item.id)}
+                          best={item.id === candidates[0]?.player_id}
+                        />
+                      </span>
+                    ) : null}
+                  </div>
+                </Listbox.ItemText>
+              </Listbox.Item>
+            ))}
+          </Listbox.Content>
+        </Listbox.Root>
+      ) : null}
       {candidates != null ? <CandidatesHint candidates={candidates} /> : null}
       {candidates != null && candidates.length > 0 ? (
         <section className={classes["friend-code"]}>
@@ -694,6 +709,9 @@ const DxIntl = () => {
       return (
         <Done
           nickname={player?.nickname ?? ""}
+          isFirstTime={
+            prepared?.candidates != null || player?.dx_intl_record == null
+          }
           linkRefreshFailed={pageState.linkRefreshFailed}
         />
       )
@@ -716,9 +734,11 @@ const DxIntl = () => {
             actions={<CloseButton>關閉</CloseButton>}
           >
             <Alert severity="warning">
-              你還沒有成績單。請到 Otohime 網站上
-              <NewPlayerLink>新增一個成績單</NewPlayerLink>
-              ，再重新點一次書籤。
+              你還沒有成績單。請到
+              <a target="_blank" href={`https://${host}/`} rel="noreferrer">
+                Otohime 首頁
+              </a>
+              建立成績單，再重新點一次書籤。
             </Alert>
           </Panel>
         )
