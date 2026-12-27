@@ -1,7 +1,7 @@
 import { Dialog } from "@ark-ui/react/dialog"
 import { Portal } from "@ark-ui/react/portal"
 import { useHead } from "@unhead/react"
-import { useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { useMutation, useQuery } from "urql"
 import MdiCheckCircle from "~icons/mdi/check-circle"
 import MdiCloudDownloadOutline from "~icons/mdi/cloud-download-outline"
@@ -37,8 +37,9 @@ void(0);
 `
 
 // The Bookmarklet link-generation block for the home page. First-time token
-// creation and regeneration both live here.
-const Token = () => {
+// creation and regeneration both live here. During the first setup the token is
+// created without asking, and there is nothing to regenerate yet.
+const Token = ({ isSetup = false }: { isSetup?: boolean }) => {
   const { user } = useUser()
   const [tokensResult, refetchTokens] = useQuery({
     query: Tokens,
@@ -62,6 +63,15 @@ const Token = () => {
     await regenerateTokenMutation({})
     refetchTokens({ requestPolicy: "network-only" })
   }
+  const isMissing = tokensResult.data?.tokens.length === 0
+  const onMissing = useEffectEvent(generateToken)
+  const generatedRef = useRef(false)
+  useEffect(() => {
+    // Only once: after an error, the button below is there to try again.
+    if (!isSetup || !isMissing || generatedRef.current) return
+    generatedRef.current = true
+    void onMissing()
+  }, [isSetup, isMissing])
   // On mobile a single tap both copies the link and opens the how-to dialog,
   // so the user can paste straight into the bookmark they just created.
   const copyBookmarklet = async (token: string): Promise<void> => {
@@ -210,13 +220,15 @@ const Token = () => {
               </a>
               。
             </p>
-            <button
-              className={`danger ${classes["regenerate"]}`}
-              disabled={regenerateTokenResult.fetching}
-              onClick={regenerateToken}
-            >
-              <IconRefresh /> 重新產生
-            </button>
+            {isSetup ? null : (
+              <button
+                className={`danger ${classes["regenerate"]}`}
+                disabled={regenerateTokenResult.fetching}
+                onClick={regenerateToken}
+              >
+                <IconRefresh /> 重新產生
+              </button>
+            )}
           </div>
         )}
       </QueryResult>

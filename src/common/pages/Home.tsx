@@ -1,11 +1,6 @@
-import clsx from "clsx"
-import { useState } from "react"
-import IconAdd from "~icons/mdi/add"
-
-import DxUserPlayers from "../../dx_intl/components/UserPlayers"
-import PlayerForm from "../../dx_intl/pages/PlayerForm"
+import Dashboard from "../components/Dashboard"
+import LoginButton from "../components/LoginButton"
 import { PageMeta, SITE_DESCRIPTION } from "../components/PageMeta"
-import Token from "../components/Token"
 import { LinkButton } from "../components/ui/Button"
 import { useUser } from "../contexts"
 
@@ -13,7 +8,6 @@ import classes from "./Home.module.css"
 
 const HomeComponent = () => {
   const { user, pending } = useUser()
-  const [playersRevision, setPlayersRevision] = useState(0)
   if (pending) {
     // Neither the landing page nor the dashboard is right until the sign-in
     // state is known; showing the landing page to a returning user would
@@ -72,40 +66,26 @@ const HomeComponent = () => {
         <section className={classes["getting-started"]}>
           <h2>如何開始？</h2>
           <ol>
-            <li>以 Google 帳號登入。</li>
-            <li>建立成績單後，產生書籤並加入到手機或電腦等裝置。</li>
-            <li>登入官方 DXNET、點一下書籤，成績就會同步到 Otohime。</li>
+            <li>以 Google 帳號登入，取個暱稱來建立成績單。</li>
+            <li>將更新書籤加入手機或電腦的瀏覽器。</li>
+            <li>
+              登入官方 maimai DX NET，點一下書籤，成績就會同步到 Otohime。
+            </li>
           </ol>
+          <LoginButton />
         </section>
       </>
     )
   }
   return (
-    <div className={classes.my}>
+    <>
       <PageMeta
         canonicalPath="/"
         description={SITE_DESCRIPTION}
         title="首頁 - Otohime"
       />
-      <article className={clsx("card", classes["my-players"])}>
-        <h4>我的成績單</h4>
-        <DxUserPlayers key={playersRevision} />
-        <PlayerForm
-          params={{}}
-          onSaved={() => setPlayersRevision((revision) => revision + 1)}
-          trigger={
-            <button className="primary">
-              <IconAdd />
-              新增成績單
-            </button>
-          }
-        />
-      </article>
-      <aside className={clsx("card", classes["update-link"])}>
-        <h4>更新書籤</h4>
-        <Token />
-      </aside>
-    </div>
+      <Dashboard key={user.uid} userId={user.uid} />
+    </>
   )
 }
 export default HomeComponent

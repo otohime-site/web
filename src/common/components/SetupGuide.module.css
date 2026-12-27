@@ -1,0 +1,145 @@
+.guide {
+  max-width: 40rem;
+  margin: var(--size-4) auto 0;
+
+  & h2 {
+    margin: 0;
+    font-size: var(--font-size-4);
+  }
+}
+
+.lead {
+  margin: var(--size-1) 0 var(--size-4);
+  color: var(--text-2);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  max-inline-size: none;
+  padding: var(--size-3) var(--size-4);
+
+  &[data-state="current"] {
+    border-color: var(--c-accent-border);
+  }
+
+  &[data-state="upcoming"] {
+    background: transparent;
+    color: var(--text-2);
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+  margin: 0;
+  max-inline-size: none;
+  font-size: var(--font-size-2);
+  font-weight: var(--font-weight-7);
+}
+
+/* The card is the box; undo the one that the base styles give to details. */
+.step > details {
+  padding: 0;
+  background: none;
+}
+
+summary.heading {
+  margin: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.chevron {
+  margin-left: auto;
+  color: var(--text-2);
+
+  details[open] > .heading > & {
+    transform: rotate(180deg);
+  }
+}
+
+.marker {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-round);
+  background: var(--c-surface-active);
+  font-size: var(--font-size-1);
+
+  [data-state="current"] > .heading > & {
+    background: var(--c-accent);
+    color: var(--c-accent-fg);
+  }
+
+  [data-state="done"] & {
+    background: var(--c-accent-subtle);
+    color: var(--c-accent-text);
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--size-3);
+  padding-top: var(--size-3);
+
+  & > p {
+    margin: 0;
+  }
+
+  & > :global(.btn),
+  & > .next {
+    align-self: flex-start;
+  }
+}
+
+.hint {
+  color: var(--text-2);
+  font-size: var(--font-size-1);
+}
+
+.legacy {
+  margin-top: var(--size-4);
+  padding: var(--size-4);
+
+  & h3 {
+    margin-bottom: var(--size-2);
+    font-size: var(--font-size-2);
+  }
+}
+
+.transfer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2);
+  margin-top: var(--size-4);
+  color: var(--text-2);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -1,42 +1,15 @@
 import { Popover } from "@ark-ui/react/popover"
-import {
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithRedirect,
-  signOut,
-} from "firebase/auth"
-import { useCallback } from "react"
+import { signOut } from "firebase/auth"
 import { navigate } from "wouter/use-browser-location"
-import IconGoogle from "~icons/mdi/google"
 
 import { firebaseAuth, prepareSignIn, useUser } from "../contexts"
 import { isMobile } from "../utils/browser"
+import LoginButton from "./LoginButton"
 import { Alert } from "./ui/Alert"
 import { Avatar } from "./ui/Avatar"
 import { Menu } from "./ui/Menu"
 
 import classes from "./UserBox.module.css"
-
-const googleProvider = new GoogleAuthProvider()
-
-const performLogin = async (provider: GoogleAuthProvider) => {
-  try {
-    // Mobile browsers (in-app ones especially) block popups, so they take
-    // the full-page redirect. Desktop keeps the popup and stays on the page.
-    if (isMobile) {
-      await signInWithRedirect(firebaseAuth, provider)
-    } else {
-      await signInWithPopup(firebaseAuth, provider)
-    }
-    // eslint-disable-next-line typescript/no-explicit-any
-  } catch (e: any) {
-    if (e.code === "auth/popup-blocked") {
-      alert("彈出視窗被瀏覽器阻擋。請試著重點一次「登入」。")
-    } else {
-      alert(`登入失敗，請再試一次。原因：${e.code}`)
-    }
-  }
-}
 
 const handleLogout = async (): Promise<void> => {
   try {
@@ -52,10 +25,6 @@ const handleLogout = async (): Promise<void> => {
 
 const UserBoxComponent = () => {
   const { user, pending } = useUser()
-
-  const handleLoginGoogle = useCallback(async (): Promise<void> => {
-    await performLogin(googleProvider)
-  }, [])
 
   if (pending) {
     // Keep the slot so the header does not jump once the state resolves.
@@ -108,9 +77,7 @@ const UserBoxComponent = () => {
       <Popover.Positioner>
         <Popover.Content className={classes["popover"]}>
           <p>
-            <button className="primary" onClick={handleLoginGoogle}>
-              <IconGoogle /> 以 Google 帳號登入
-            </button>
+            <LoginButton />
           </p>
           {/* For visitors who last signed in back when Facebook login still
               existed. */}

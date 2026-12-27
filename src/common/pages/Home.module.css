@@ -57,6 +57,7 @@
     margin-bottom: var(--size-2);
   }
   ol {
+    margin-bottom: var(--size-3);
     color: var(--text-2);
     li {
       margin-bottom: var(--size-1);
@@ -70,56 +71,5 @@
   }
   .features {
     grid-template-columns: 1fr;
-  }
-}
-
-.my {
-  display: grid;
-  grid-template-columns: 1fr 22rem;
-  gap: var(--size-5);
-  align-items: start;
-  max-width: 64rem;
-  margin: var(--size-4) auto 0;
-  @media (max-width: 960px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.my-players {
-  --card-padding: var(--size-4);
-  padding: var(--size-4) var(--card-padding);
-  h4 {
-    font-size: var(--font-size-3);
-    margin-bottom: var(--size-3);
-  }
-  [data-scope="listbox"][data-part="content"] {
-    margin-bottom: var(--size-3);
-  }
-}
-
-.my-tips {
-  padding: var(--size-4);
-  border-radius: var(--radius-3);
-  background: var(--c-surface-muted);
-  color: var(--text-2);
-  h6 {
-    color: var(--text-1);
-    margin-bottom: var(--size-2);
-  }
-  ul {
-    margin: 0;
-    padding-inline-start: var(--size-5);
-    li {
-      margin-block: var(--size-1);
-    }
-  }
-}
-
-.update-link {
-  --card-padding: var(--size-4);
-  padding: var(--size-4) var(--card-padding);
-  h4 {
-    font-size: var(--font-size-3);
-    margin-bottom: var(--size-3);
   }
 }

@@ -1,34 +1,15 @@
 import { createListCollection, Listbox } from "@ark-ui/react/listbox"
-import { useQuery } from "urql"
 import { Link } from "wouter"
 
 import PlayerItem from "../../common/components/PlayerItem"
-import { QueryResult } from "../../common/components/QueryResult"
-import { useUser } from "../../common/contexts"
 import { finalePlayersFields } from "../../finale/models/fragments.graphql"
-import { readFragment } from "../../graphql"
+import { readFragment, type ResultOf } from "../../graphql"
 import { dxIntlPlayersFields } from "../models/fragments.graphql"
-import { playersForUser } from "./UserPlayers.graphql"
+import type { playersForUser } from "./UserPlayers.graphql"
 
-const UserPlayers = () => {
-  const { user } = useUser()
-  const [playersResult] = useQuery({
-    query: playersForUser,
-    variables: { userId: user?.uid ?? "" },
-    requestPolicy: "network-only",
-  })
-  const players = readFragment(
-    dxIntlPlayersFields,
-    playersResult.data?.dx_intl_players ?? [],
-  )
-  const finalePlayers = readFragment(
-    finalePlayersFields,
-    playersResult.data?.finale_players ?? [],
-  )
-
-  if (user == null) {
-    return <></>
-  }
+const UserPlayers = ({ data }: { data: ResultOf<typeof playersForUser> }) => {
+  const players = readFragment(dxIntlPlayersFields, data.dx_intl_players)
+  const finalePlayers = readFragment(finalePlayersFields, data.finale_players)
 
   const collection = createListCollection({
     items: [
@@ -39,7 +20,7 @@ const UserPlayers = () => {
   })
 
   return (
-    <QueryResult result={playersResult}>
+    <>
       {players.length + finalePlayers.length > 0 ? (
         <Listbox.Root collection={collection}>
           <Listbox.Content>
@@ -57,7 +38,7 @@ const UserPlayers = () => {
       ) : (
         "目前沒有成績單。請新增一個！"
       )}
-    </QueryResult>
+    </>
   )
 }
 export default UserPlayers
