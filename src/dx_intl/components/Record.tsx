@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react"
 import { ResultOf } from "../../graphql"
 import { dxIntlRecordsFields } from "../models/fragments.graphql"
 import Grade from "./Grade"
+import PlayerIcon from "./PlayerIcon"
 import { ClassRank, CourseRank } from "./Ranks"
 import Rating from "./Rating"
 
@@ -45,7 +46,7 @@ const Record = ({
     // eslint-disable-next-line react/exhaustive-effect-dependencies
   }, [record.title, condensed])
 
-  return (
+  const content = (
     <div className={clsx(classes.record, condensed && classes.condensed)}>
       <div className={classes["primary-row"]}>
         <Rating rating={record.rating} legacy={record.rating_legacy} />
@@ -75,6 +76,13 @@ const Record = ({
           </div>
         </div>
       )}
+    </div>
+  )
+  if (condensed || record.icon == null) return content
+  return (
+    <div className={classes["with-icon"]}>
+      <PlayerIcon icon={record.icon} />
+      {content}
     </div>
   )
 }

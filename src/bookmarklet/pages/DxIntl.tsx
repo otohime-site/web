@@ -335,15 +335,12 @@ const Book = () => {
       }
     }
 
-    // The deployed API has no icon column yet and rejects unknown fields.
-    // eslint-disable-next-line typescript/no-unused-vars
-    const { icon, ...recordPlayer } = net.player
     const mutation = await client
       .mutation(InsertDxIntlRecordWithScores, {
         record: {
           player_id: playerId,
           max_rating: -1,
-          ...recordPlayer,
+          ...net.player,
         },
         scores: scores.map((score) => ({ player_id: playerId, ...score })),
       })

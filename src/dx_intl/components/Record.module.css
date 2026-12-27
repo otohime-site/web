@@ -5,6 +5,17 @@
   gap: var(--size-1);
 }
 
+.with-icon {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
+
+  > .record {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+}
+
 .primary-row,
 .secondary-row {
   display: flex;

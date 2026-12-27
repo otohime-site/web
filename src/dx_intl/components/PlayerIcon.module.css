@@ -1,0 +1,6 @@
+.icon {
+  width: 4rem;
+  height: 4rem;
+  flex: 0 0 auto;
+  border-radius: var(--radius-2);
+}

@@ -25,6 +25,7 @@ mutation InsertDxIntlRecordWithScores(
         grade
         course_rank
         class_rank
+        icon
       ]
     }
   ) {
