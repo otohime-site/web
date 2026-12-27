@@ -20,3 +20,15 @@ mutation deleteDxIntlPlayer($pk: Int!) {
     id
   }
 }
+
+mutation setDxIntlFriendCodePublic($pk: Int!, $public: Boolean!) {
+  dxIntlSetFriendCodePublic(player_id: $pk, public: $public) {
+    player_id
+  }
+}
+
+mutation unbindDxIntlFriendCode($pk: Int!) {
+  dxIntlUnbindFriendCode(player_id: $pk) {
+    player_id
+  }
+}

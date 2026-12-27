@@ -28,6 +28,10 @@ input Boolean_comparison_exp {
   _nin: [Boolean!]
 }
 
+type DxIntlBindingOutput {
+  player_id: Int!
+}
+
 """
 Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'.
 """
@@ -446,6 +450,17 @@ type dx_intl_players {
     """filter the rows returned"""
     where: dx_intl_scores_bool_exp
   ): [dx_intl_scores!]!
+  friend_code: String
+
+  """
+  Whether a maimai DX NET friend code is bound; null for players of other users
+  """
+  friend_code_bound: Boolean
+
+  """
+  Whether the owner shows the friend code (friend_code is null until the next import); null for players of other users
+  """
+  friend_code_public: Boolean
   id: Int!
   nickname: String!
   private: Boolean!
@@ -503,6 +518,9 @@ input dx_intl_players_bool_exp {
   created_at: timestamptz_comparison_exp
   dx_intl_record: dx_intl_records_bool_exp
   dx_intl_scores: dx_intl_scores_bool_exp
+  friend_code: String_comparison_exp
+  friend_code_bound: Boolean_comparison_exp
+  friend_code_public: Boolean_comparison_exp
   id: Int_comparison_exp
   nickname: String_comparison_exp
   private: Boolean_comparison_exp
@@ -516,6 +534,11 @@ input dx_intl_players_bool_exp {
 unique or primary key constraints on table "dx_intl_players"
 """
 enum dx_intl_players_constraint {
+  """
+  unique or primary key constraint on columns "friend_code_hmac"
+  """
+  dx_intl_players_friend_code_hmac_key
+
   """
   unique or primary key constraint on columns "nickname"
   """
@@ -541,6 +564,7 @@ order by max() on columns of table "dx_intl_players"
 """
 input dx_intl_players_max_order_by {
   created_at: order_by
+  friend_code: order_by
   id: order_by
   nickname: order_by
   user_id: order_by
@@ -551,6 +575,7 @@ order by min() on columns of table "dx_intl_players"
 """
 input dx_intl_players_min_order_by {
   created_at: order_by
+  friend_code: order_by
   id: order_by
   nickname: order_by
   user_id: order_by
@@ -581,6 +606,9 @@ input dx_intl_players_order_by {
   created_at: order_by
   dx_intl_record: dx_intl_records_order_by
   dx_intl_scores_aggregate: dx_intl_scores_aggregate_order_by
+  friend_code: order_by
+  friend_code_bound: order_by
+  friend_code_public: order_by
   id: order_by
   nickname: order_by
   private: order_by
@@ -601,6 +629,9 @@ select columns of table "dx_intl_players"
 enum dx_intl_players_select_column {
   """column name"""
   created_at
+
+  """column name"""
+  friend_code
 
   """column name"""
   id
@@ -658,6 +689,7 @@ input dx_intl_players_stream_cursor_input {
 """Initial value of the column from where the streaming should start"""
 input dx_intl_players_stream_cursor_value_input {
   created_at: timestamptz
+  friend_code: String
   id: Int
   nickname: String
   private: Boolean
@@ -940,6 +972,7 @@ type dx_intl_records {
   dx_intl_player: dx_intl_players!
   end: timestamptz!
   grade: Int
+  icon: String
   max_rating: smallint!
   player_id: Int!
   rating: smallint!
@@ -962,6 +995,7 @@ input dx_intl_records_bool_exp {
   dx_intl_player: dx_intl_players_bool_exp
   end: timestamptz_comparison_exp
   grade: Int_comparison_exp
+  icon: String_comparison_exp
   max_rating: smallint_comparison_exp
   player_id: Int_comparison_exp
   rating: smallint_comparison_exp
@@ -979,6 +1013,7 @@ input dx_intl_records_order_by {
   dx_intl_player: dx_intl_players_order_by
   end: order_by
   grade: order_by
+  icon: order_by
   max_rating: order_by
   player_id: order_by
   rating: order_by
@@ -1006,6 +1041,9 @@ enum dx_intl_records_select_column {
 
   """column name"""
   grade
+
+  """column name"""
+  icon
 
   """column name"""
   max_rating
@@ -1047,6 +1085,7 @@ input dx_intl_records_stream_cursor_value_input {
   course_rank: smallint
   end: timestamptz
   grade: Int
+  icon: String
   max_rating: smallint
   player_id: Int
   rating: smallint
@@ -1068,6 +1107,7 @@ type dx_intl_records_with_history {
   dx_intl_player: dx_intl_players
   end: timestamptz
   grade: Int
+  icon: String
   max_rating: smallint
   player_id: Int
   rating: smallint
@@ -1090,6 +1130,7 @@ input dx_intl_records_with_history_bool_exp {
   dx_intl_player: dx_intl_players_bool_exp
   end: timestamptz_comparison_exp
   grade: Int_comparison_exp
+  icon: String_comparison_exp
   max_rating: smallint_comparison_exp
   player_id: Int_comparison_exp
   rating: smallint_comparison_exp
@@ -1109,6 +1150,7 @@ input dx_intl_records_with_history_order_by {
   dx_intl_player: dx_intl_players_order_by
   end: order_by
   grade: order_by
+  icon: order_by
   max_rating: order_by
   player_id: order_by
   rating: order_by
@@ -1136,6 +1178,9 @@ enum dx_intl_records_with_history_select_column {
 
   """column name"""
   grade
+
+  """column name"""
+  icon
 
   """column name"""
   max_rating
@@ -1177,6 +1222,7 @@ input dx_intl_records_with_history_stream_cursor_value_input {
   course_rank: smallint
   end: timestamptz
   grade: Int
+  icon: String
   max_rating: smallint
   player_id: Int
   rating: smallint
@@ -3473,6 +3519,14 @@ type mutation_root {
   delete_users_by_pk(id: String!): users
 
   """
+  Show the friend code of a player from the next import on, or hide it now
+  """
+  dxIntlSetFriendCodePublic(player_id: Int!, public: Boolean!): DxIntlBindingOutput!
+
+  """Clear the friend code of a player"""
+  dxIntlUnbindFriendCode(player_id: Int!): DxIntlBindingOutput!
+
+  """
   insert data into the table: "dx_intl_players"
   """
   insert_dx_intl_players(
@@ -3589,6 +3643,11 @@ type mutation_root {
     """updates to execute, in order"""
     updates: [users_updates!]!
   ): [users_mutation_response]
+
+  """
+  Bind a maimai DX NET friend code to a player that has none; public only counts then. Call it on every import to update a public friend code
+  """
+  dxIntlBindFriendCode(friend_code: String!, player_id: Int!, public: Boolean): DxIntlBindingOutput!
 
   """
   insert data into the table: "dx_intl_records"
@@ -4245,6 +4304,14 @@ type query_root {
 
   """fetch data from the table: "users" using primary key columns"""
   users_by_pk(id: String!): users
+
+  """
+  Compare maimai DX NET scores with the user's players that have no friend code, best match first
+  """
+  dxIntlRankCandidates(scores: [DxIntlNetScoreInput!]!): [DxIntlCandidateOutput!]!
+
+  """Find the player a maimai DX NET friend code is bound to"""
+  dxIntlResolvePlayer(friend_code: String!): DxIntlResolvePlayerOutput!
 }
 
 scalar smallint
@@ -5486,6 +5553,32 @@ input uuid_comparison_exp {
   _nin: [uuid!]
 }
 
+type DxIntlCandidateOutput {
+  lower: Int!
+  player_id: Int!
+  shared: Int!
+  status: DxIntlCandidateStatus!
+  stored: Int!
+}
+
+enum DxIntlCandidateStatus {
+  match
+  no_match
+  not_enough_data
+}
+
+input DxIntlNetScoreInput {
+  deluxe: Boolean!
+  difficulty: Int!
+  score: Float!
+  song_id: String!
+}
+
+type DxIntlResolvePlayerOutput {
+  bound_to_other_user: Boolean!
+  player_id: Int
+}
+
 """
 unique or primary key constraints on table "dx_intl_records"
 """
@@ -5515,6 +5608,7 @@ input dx_intl_records_insert_input {
   class_rank: smallint
   course_rank: smallint
   grade: Int
+  icon: String
   max_rating: smallint
   player_id: Int
   rating: smallint
@@ -5556,6 +5650,7 @@ input dx_intl_records_set_input {
   class_rank: smallint
   course_rank: smallint
   grade: Int
+  icon: String
   max_rating: smallint
   rating: smallint
   rating_legacy: Boolean
@@ -5578,6 +5673,9 @@ enum dx_intl_records_update_column {
 
   """column name"""
   grade
+
+  """column name"""
+  icon
 
   """column name"""
   max_rating

@@ -51,6 +51,31 @@
   font-weight: var(--font-weight-6);
 }
 
+.friend-code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2);
+  padding: var(--size-3);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-2);
+
+  & p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+  }
+
+  & strong {
+    color: var(--text-1);
+  }
+}
+
+.link-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .notes {
   font-size: 0.9em;
   color: var(--text-2);

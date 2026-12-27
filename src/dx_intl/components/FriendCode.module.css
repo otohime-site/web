@@ -1,0 +1,23 @@
+.friend-code {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
+  color: var(--text-2);
+  font-size: var(--font-size-1);
+
+  & button {
+    min-inline-size: auto;
+    margin: 0;
+    padding: var(--size-1);
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--c-accent-text-strong);
+    font: inherit;
+  }
+}
+
+.code {
+  color: var(--text-1);
+  font-family: var(--font-game);
+}

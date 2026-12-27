@@ -40,3 +40,35 @@ mutation InsertDxIntlRecordWithScores(
     affected_rows
   }
 }
+
+query resolvePlayer($friend_code: String!) {
+  dxIntlResolvePlayer(friend_code: $friend_code) {
+    player_id
+    bound_to_other_user
+  }
+}
+
+query rankCandidates($scores: [DxIntlNetScoreInput!]!) {
+  dxIntlRankCandidates(scores: $scores) {
+    player_id
+    stored
+    shared
+    lower
+    status
+  }
+}
+
+# `public` only counts when the player is not linked yet.
+mutation bindFriendCode(
+  $player_id: Int!
+  $friend_code: String!
+  $public: Boolean
+) {
+  dxIntlBindFriendCode(
+    player_id: $player_id
+    friend_code: $friend_code
+    public: $public
+  ) {
+    player_id
+  }
+}

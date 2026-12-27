@@ -6,6 +6,7 @@ query dxIntlRecord($nickname: String!) {
   dx_intl_players(where: { nickname: { _eq: $nickname } }) {
     updated_at
     private
+    friend_code
     dx_intl_record {
       ...dxIntlRecordsFields
     }

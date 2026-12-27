@@ -11,15 +11,22 @@ import IconPublic from "~icons/mdi/public"
 
 import { Alert } from "../../common/components/ui/Alert"
 import { RadioGroupItem } from "../../common/components/ui/RadioGroupItem"
+import { Switch } from "../../common/components/ui/Switch"
 import { useUser } from "../../common/contexts"
 import { dxIntlPlayersEditable } from "../models/queries.graphql"
 import {
   insertDxIntlPlayer,
   updateDxIntlPlayer,
   deleteDxIntlPlayer,
+  setDxIntlFriendCodePublic,
+  unbindDxIntlFriendCode,
 } from "./PlayerForm.graphql"
 
 import classes from "./PlayerForm.module.css"
+
+// The friend code actions do not return the player itself, so the cached
+// player queries have to be told to refetch.
+const PLAYER_CHANGED = { additionalTypenames: ["dx_intl_players"] }
 
 interface PlayerFormProps {
   params: { nickname?: string }
@@ -43,19 +50,37 @@ const PlayerForm = ({
   const [, insertPlayer] = useMutation(insertDxIntlPlayer)
   const [, updatePlayer] = useMutation(updateDxIntlPlayer)
   const [, deletePlayer] = useMutation(deleteDxIntlPlayer)
+  const [, setFriendCodePublic] = useMutation(setDxIntlFriendCodePublic)
+  const [unbindResult, unbindFriendCode] = useMutation(unbindDxIntlFriendCode)
   const [playerResult] = useQuery({
     query: dxIntlPlayersEditable,
     variables: { userId: user?.uid ?? "", nickname: params.nickname ?? "" },
     pause: user == null || !dialogOpen || params.nickname == null,
   })
-  const [serverErrors, setServerErrors] = useState<{ nickname?: string }>({})
+  const player = playerResult.data?.dx_intl_players[0]
+  const [serverErrors, setServerErrors] = useState<{
+    nickname?: string
+    friendCode?: string
+  }>({})
+  // Unsaved choices; undefined while they are the same as the saved player.
+  const [privateChoice, setPrivateChoice] = useState<boolean>()
+  const [friendCodeChoice, setFriendCodeChoice] = useState<boolean>()
+  const isPrivate = privateChoice ?? player?.private ?? false
+  const savedFriendCodePublic = player?.friend_code_public ?? false
+  const friendCodePublic = friendCodeChoice ?? savedFriendCodePublic
+
+  const resetForm = () => {
+    setServerErrors({})
+    setPrivateChoice(undefined)
+    setFriendCodeChoice(undefined)
+  }
 
   const setDialogOpen = (nextOpen: boolean) => {
     if (open == null) {
       setLocalOpen(nextOpen)
     }
     if (!nextOpen) {
-      setServerErrors({})
+      resetForm()
     }
     onOpenChange?.(nextOpen)
   }
@@ -85,9 +110,24 @@ const PlayerForm = ({
       setDialogOpen(false)
       return
     }
-    const playerId = playerResult.data?.dx_intl_players[0]?.id
+    const playerId = player?.id
     if (playerId == null) {
       throw new Error("No Player ID!")
+    }
+    // The two updates are not atomic. This one goes first, so that a friend
+    // code being hidden is gone before a private player becomes public.
+    // Saving again after an error is safe.
+    if (friendCodePublic !== savedFriendCodePublic) {
+      const friendCodeResult = await setFriendCodePublic(
+        { pk: playerId, public: friendCodePublic },
+        PLAYER_CHANGED,
+      )
+      if (friendCodeResult.error != null) {
+        setServerErrors({
+          friendCode: "無法變更好友代碼的設定，成績單尚未儲存。請重試。",
+        })
+        return
+      }
     }
     const result = await updatePlayer({
       pk: playerId,
@@ -102,7 +142,26 @@ const PlayerForm = ({
       return
     }
     onSaved?.()
+    resetForm()
     navigate(`~/dxi/p/${data.nickname}`)
+  }
+
+  const handleUnbind = async (): Promise<void> => {
+    if (
+      player == null ||
+      !confirm(
+        "確定要解除連結 maimai DX NET 帳號嗎？公開的好友代碼會立即移除，下次上傳成績時需要重新選擇成績單。",
+      )
+    ) {
+      return
+    }
+    const result = await unbindFriendCode({ pk: player.id }, PLAYER_CHANGED)
+    if (result.error != null) {
+      setServerErrors({ friendCode: "無法解除連結，請重試。" })
+      return
+    }
+    setServerErrors({})
+    setFriendCodeChoice(undefined)
   }
 
   const handleDeletePlayer = async (): Promise<void> => {
@@ -118,7 +177,7 @@ const PlayerForm = ({
     ) {
       return
     }
-    const playerId = playerResult.data?.dx_intl_players[0]?.id
+    const playerId = player?.id
     if (playerId == null) {
       throw new Error("No Player ID!")
     }
@@ -175,10 +234,9 @@ const PlayerForm = ({
                 <div className={classes["section-label"]}>隱私設定</div>
                 <RadioGroup.Root
                   name="private"
-                  defaultValue={
-                    playerResult.data?.dx_intl_players[0]?.private
-                      ? "private"
-                      : "public"
+                  value={isPrivate ? "private" : "public"}
+                  onValueChange={({ value }) =>
+                    setPrivateChoice(value === "private")
                   }
                   className={classes["radio-group"]}
                 >
@@ -206,6 +264,62 @@ const PlayerForm = ({
                     </div>
                   </RadioGroupItem>
                 </RadioGroup.Root>
+                {player != null ? (
+                  <>
+                    <div className={classes["section-label"]}>
+                      maimai DX NET 帳號
+                    </div>
+                    <div className={classes["friend-code"]}>
+                      {player.friend_code_bound ? (
+                        <>
+                          <div className={classes["link-state"]}>
+                            <span>已連結</span>
+                            <button
+                              type="button"
+                              disabled={unbindResult.fetching}
+                              onClick={handleUnbind}
+                            >
+                              解除連結
+                            </button>
+                          </div>
+                          <Switch
+                            checked={friendCodePublic}
+                            onCheckedChange={({ checked }) =>
+                              setFriendCodeChoice(checked)
+                            }
+                          >
+                            在成績單上公開我的好友代碼
+                          </Switch>
+                          <div role="status">
+                            {friendCodePublic ? (
+                              <>
+                                {player.friend_code == null ||
+                                !savedFriendCodePublic ? (
+                                  <p>
+                                    <strong>下次更新成績時生效。</strong>
+                                  </p>
+                                ) : null}
+                                <p>
+                                  任何人都看得到你的好友代碼，也可能用它找到這個成績單。
+                                </p>
+                                {isPrivate ? (
+                                  <p>成績單為私人時不會顯示。</p>
+                                ) : null}
+                              </>
+                            ) : savedFriendCodePublic ? (
+                              <p>儲存後立即隱藏。</p>
+                            ) : null}
+                          </div>
+                        </>
+                      ) : (
+                        <p>尚未連結。下次上傳成績時會自動連結。</p>
+                      )}
+                    </div>
+                    {serverErrors.friendCode != null ? (
+                      <Alert severity="error">{serverErrors.friendCode}</Alert>
+                    ) : null}
+                  </>
+                ) : null}
                 <div className={classes.notes}>
                   <p>
                     Otohime 會記錄的東西如下，也建議您詳閱我們的
@@ -221,6 +335,10 @@ const PlayerForm = ({
                   <ul>
                     <li>卡名、Rating、稱號、段位與對戰階級</li>
                     <li>每個譜面的分數、Combo Flag、Sync Flag</li>
+                    <li>
+                      好友代碼的加密雜湊值，用來辨識 maimai DX NET
+                      帳號。只有在您選擇公開時，才會儲存好友代碼本身
+                    </li>
                   </ul>
                 </div>
                 <div className={classes.actions}>

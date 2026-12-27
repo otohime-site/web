@@ -5,6 +5,9 @@ query dxIntlPlayersEditable($userId: String!, $nickname: String!) {
     id
     nickname
     private
+    friend_code
+    friend_code_bound
+    friend_code_public
   }
 }
 

@@ -10,3 +10,19 @@
   flex: 1 1 auto;
   overflow-y: auto;
 }
+
+.friend-code {
+  margin-top: var(--size-3);
+
+  & label {
+    display: flex;
+    align-items: center;
+    gap: var(--size-2);
+  }
+
+  & p {
+    margin-block: var(--size-1) 0;
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
+}

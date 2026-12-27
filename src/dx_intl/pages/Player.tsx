@@ -21,6 +21,7 @@ import { useUser } from "../../common/contexts"
 import NotFound from "../../common/pages/NotFound"
 import { formatDateTime, formatRelative } from "../../common/utils/datetime"
 import { readFragment } from "../../graphql"
+import FriendCode from "../components/FriendCode"
 import Record from "../components/Record"
 import { dxIntlRecordsFields } from "../models/fragments.graphql"
 import { dxIntlPlayersEditable } from "../models/queries.graphql"
@@ -211,6 +212,9 @@ const Player = ({ params }: { params: Params }) => {
             <div className={clsx(!condensed && "card", classes["player-card"])}>
               {record != null ? (
                 <Record record={record} condensed={condensed} />
+              ) : null}
+              {player.friend_code != null && !condensed ? (
+                <FriendCode friendCode={player.friend_code} />
               ) : null}
               <div
                 className={`${classes["player-meta"]} ${classes["hide-condensed"]}`}
