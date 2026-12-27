@@ -6,7 +6,7 @@
 
 const FRAME_ID = "otohime-frame"
 
-/** A corner card (a bottom sheet on phones), or a dialog with a backdrop. */
+/** A card at the bottom (a sheet on phones), or a dialog with a backdrop. */
 export type FrameMode = "card" | "dialog"
 
 // The page belongs to DX NET: prefix everything, and rely on nothing in it.
@@ -26,8 +26,9 @@ const PAGE_CSS = `
   animation: otohime-in 200ms ease-out;
 }
 #${FRAME_ID}[data-mode="card"] {
-  inset: auto 16px 16px auto;
+  inset: auto 0 16px;
   width: 400px;
+  margin: 0 auto;
   border-radius: 12px;
 }
 #${FRAME_ID}[data-mode="dialog"] {

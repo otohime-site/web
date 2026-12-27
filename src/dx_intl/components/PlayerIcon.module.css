@@ -1,6 +1,6 @@
 .icon {
-  width: 4rem;
-  height: 4rem;
+  width: var(--player-icon-size, 4rem);
+  height: var(--player-icon-size, 4rem);
   flex: 0 0 auto;
   border-radius: var(--radius-2);
 }

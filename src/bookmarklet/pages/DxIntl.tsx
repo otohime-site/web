@@ -5,11 +5,14 @@ import {
   type ChartWithScore,
   type Player,
 } from "@otohime-site/parser/dx_intl"
-import { useEffect, useState } from "react"
+import { type PropsWithChildren, useEffect, useState } from "react"
 import { useClient, type Client } from "urql"
+import IconInformation from "~icons/mdi/information-outline"
 
 import PlayerItem from "../../common/components/PlayerItem"
 import { Alert } from "../../common/components/ui/Alert"
+import { Switch } from "../../common/components/ui/Switch"
+import PlayerIcon from "../../dx_intl/components/PlayerIcon"
 import { dxIntlPlayersFields } from "../../dx_intl/models/fragments.graphql"
 import { readFragment, type ResultOf } from "../../graphql"
 import host from "../../host"
@@ -46,7 +49,7 @@ const ERROR_GENERAL = "成績擷取或上傳發生錯誤。請稍後再重試一
 const ERROR_TOKEN =
   "無法取得玩家資料。可能您的權杖失效了，請到 Otohime 上重新複製新的連結。"
 const ERROR_OTHER_USER =
-  "這個 maimai DX NET 帳號已經連結到另一個 Otohime 帳號的成績單。請改用該帳號的書籤，或先在該帳號解除連結。"
+  "這個 maimai DX NET 玩家已經連結到另一個 Otohime 帳號的成績單。請改用該帳號的書籤，或先在該帳號解除連結。"
 const ERROR_CONFLICT =
   "成績單的連結狀態已經改變，所以沒有上傳成績。請關閉後重新點一次書籤。"
 
@@ -240,7 +243,7 @@ const confirmPlayer = (
   if (candidate?.status === "match") return true
   if (candidate?.status === "no_match") {
     return confirm(
-      "這個成績單的成績和 maimai DX NET 上的不一致，可能屬於別的帳號。上傳後可能會覆蓋原本的成績，之後也會固定更新到這個成績單。確定要使用？",
+      "這個成績單的成績和 maimai DX NET 上的不一致，可能屬於別的玩家。上傳後可能會覆蓋原本的成績，之後也會固定更新到這個成績單。確定要使用？",
     )
   }
   // Nothing to overwrite.
@@ -257,42 +260,21 @@ const NewPlayerLink = ({ children }: { children: string }) => (
   </a>
 )
 
-/** Explains the preselection for an account that is not linked yet. */
-const CandidatesNote = ({ candidates }: { candidates: Candidate[] }) => {
-  const picked = pickCandidate(candidates)
-  const matches = candidates.filter((c) => c.status === "match")
-  if (candidates.length === 0) {
-    return (
-      <p>
-        你的成績單都已經連結到其他 maimai DX NET 帳號。請
-        <NewPlayerLink>新增一個成績單</NewPlayerLink>
-        後，再重新點一次書籤。
-      </p>
-    )
-  }
-  return (
-    <>
-      <p>
-        第一次使用這個 maimai DX NET
-        帳號更新，請確認要更新的成績單。之後會自動更新到同一個成績單。
-      </p>
-      {picked?.status === "match" ? (
-        <p>
-          已選擇最符合的成績單。
-          {matches.length > 1
-            ? `另外有 ${matches.length - 1} 個成績單的成績也相符，可能是重複的成績單。`
-            : null}
-        </p>
-      ) : picked == null ? (
-        <p>
-          找不到相符的成績單。請自行選擇，或
-          <NewPlayerLink>新增一個成績單</NewPlayerLink>
-          後，再重新點一次書籤。
-        </p>
-      ) : null}
-    </>
-  )
-}
+/** The DX NET player the scores come from. */
+const NetPlayerInfo = ({
+  player,
+  children,
+}: PropsWithChildren<{ player: Player }>) => (
+  <div className={classes["net-player"]}>
+    <PlayerIcon icon={player.icon} />
+    <div>
+      <div className={classes["net-player-name"]}>{player.card_name}</div>
+      <div className={classes["net-player-detail"]}>
+        {children ?? `Rating ${player.rating}`}
+      </div>
+    </div>
+  </div>
+)
 
 interface UploadOptions {
   /** Whether to show the friend code; only counts when it is first linked. */
@@ -425,7 +407,7 @@ const Done = ({
       {linkRefreshFailed ? (
         <Alert severity="warning">
           成績已上傳，但無法更新 maimai DX NET
-          帳號的連結資料。下次更新時會再試一次。
+          玩家的連結資料。下次更新時會再試一次。
         </Alert>
       ) : null}
     </Panel>
@@ -434,20 +416,58 @@ const Done = ({
 
 const CandidateMatch = ({
   candidate,
+  best,
 }: {
   candidate: Candidate | undefined
+  best: boolean
 }) => {
-  if (candidate == null) return <>已連結其他帳號</>
+  if (candidate == null) return <>已連結其他玩家</>
   if (candidate.stored === 0) return <>沒有成績</>
   return (
     <>
-      <strong>
-        {countMatches(candidate).toLocaleString()} /{" "}
-        {candidate.stored.toLocaleString()}
-      </strong>
-      譜面相符
+      {candidate.status === "match" ? (
+        <span className={classes.badge}>{best ? "最符合" : "相符"}</span>
+      ) : null}
+      <span>
+        <strong>
+          {countMatches(candidate).toLocaleString()} /{" "}
+          {candidate.stored.toLocaleString()}
+        </strong>{" "}
+        譜面相符
+      </span>
     </>
   )
+}
+
+/** What to know about the list, if anything. */
+const CandidatesHint = ({ candidates }: { candidates: Candidate[] }) => {
+  const matchCount = candidates.filter((c) => c.status === "match").length
+  if (matchCount > 1) {
+    return (
+      <p className={classes.muted}>
+        有 {matchCount} 個成績單的成績都相符，可能是重複的成績單。
+      </p>
+    )
+  }
+  if (candidates.length === 0) {
+    return (
+      <p className={classes.muted}>
+        你的成績單都已經連結到其他 maimai DX NET 玩家。請
+        <NewPlayerLink>新增一個成績單</NewPlayerLink>
+        後，再重新點一次書籤。
+      </p>
+    )
+  }
+  if (pickCandidate(candidates) == null) {
+    return (
+      <p className={classes.muted}>
+        找不到相符的成績單。請自行選擇，或
+        <NewPlayerLink>新增一個成績單</NewPlayerLink>
+        後，再重新點一次書籤。
+      </p>
+    )
+  }
+  return null
 }
 
 const Chooser = ({
@@ -484,7 +504,7 @@ const Chooser = ({
       return rankA === rankB ? 0 : rankA - rankB
     }),
     itemToValue: (item) => `${item.id}`,
-    // Players missing from the candidates are linked to another account.
+    // Players missing from the candidates are linked to another DX NET player.
     isItemDisabled: (item) =>
       candidates != null && findCandidate(item.id) == null,
   })
@@ -507,15 +527,7 @@ const Chooser = ({
         </>
       }
     >
-      {/* The candidates are the players that are not linked yet, so here none
-          is: the user has not seen this notice before. */}
-      {candidates != null && candidates.length === players.length ? (
-        <Alert severity="info">
-          自這次更新起，Otohime 將紀錄您的好友代碼與
-          Icon；如果您選擇不公開好友代碼，將以雜湊方式作單向加密
-        </Alert>
-      ) : null}
-      {candidates != null ? <CandidatesNote candidates={candidates} /> : null}
+      <NetPlayerInfo player={prepared.net.player} />
       <Listbox.Root
         value={selectedPlayerId == null ? [] : [`${selectedPlayerId}`]}
         onValueChange={({ value }) =>
@@ -525,8 +537,15 @@ const Chooser = ({
         }
         collection={collection}
       >
-        <Listbox.Label>請選擇要更新的成績單：</Listbox.Label>
-        <Listbox.Content>
+        <Listbox.Label className={classes["section-title"]}>
+          要更新哪個成績單？
+        </Listbox.Label>
+        {candidates != null ? (
+          <p className={classes.muted}>
+            第一次更新這個玩家。選擇後，之後都會更新到同一個成績單。
+          </p>
+        ) : null}
+        <Listbox.Content className={classes.players}>
           {collection.items.map((item) => (
             <Listbox.Item
               key={item.id}
@@ -538,7 +557,10 @@ const Chooser = ({
                   <PlayerItem player={item} />
                   {candidates != null ? (
                     <span className={classes["match"]}>
-                      <CandidateMatch candidate={findCandidate(item.id)} />
+                      <CandidateMatch
+                        candidate={findCandidate(item.id)}
+                        best={item.id === candidates[0]?.player_id}
+                      />
                     </span>
                   ) : null}
                 </div>
@@ -547,20 +569,30 @@ const Chooser = ({
           ))}
         </Listbox.Content>
       </Listbox.Root>
+      {candidates != null ? <CandidatesHint candidates={candidates} /> : null}
       {candidates != null && candidates.length > 0 ? (
-        <div className={classes["friend-code"]}>
-          <label>
-            <input
-              type="checkbox"
-              checked={showFriendCode}
-              onChange={(e) => setShowFriendCode(e.target.checked)}
-            />
+        <section className={classes["friend-code"]}>
+          <Switch
+            checked={showFriendCode}
+            onCheckedChange={({ checked }) => setShowFriendCode(checked)}
+          >
             在成績單上公開我的好友代碼
-          </label>
-          <p>
+          </Switch>
+          <p className={classes.muted}>
             任何人都看得到你的好友代碼，也可能用它找到這個成績單。之後可以在「編輯成績單」變更。
           </p>
-        </div>
+          {/* The candidates are the players that are not linked yet, so here
+              none is: the user has not seen this notice before. */}
+          {candidates.length === players.length ? (
+            <p className={classes.notice}>
+              <IconInformation aria-hidden />
+              <span>
+                自這次更新起，Otohime 將紀錄您的好友代碼與
+                Icon；如果您選擇不公開好友代碼，將以雜湊方式作單向加密
+              </span>
+            </p>
+          ) : null}
+        </section>
       ) : null}
     </Panel>
   )
@@ -644,8 +676,12 @@ const DxIntl = () => {
             </>
           }
         >
+          {prepared != null ? (
+            <NetPlayerInfo player={prepared.net.player}>
+              更新到「{player?.nickname}」
+            </NetPlayerInfo>
+          ) : null}
           <p role="status">要上傳成績單到 Otohime 嗎？</p>
-          {player != null ? <PlayerItem player={player} /> : null}
         </Panel>
       )
     case "sending":

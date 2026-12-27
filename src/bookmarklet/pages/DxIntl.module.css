@@ -1,3 +1,49 @@
+.net-player {
+  --player-icon-size: 3rem;
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+  padding: var(--size-2) var(--size-3);
+  border-radius: var(--radius-2);
+  background: var(--c-surface-hover);
+
+  & > div {
+    min-width: 0;
+  }
+}
+
+.net-player-name {
+  font-family: var(--font-game);
+  font-size: var(--font-size-2);
+  font-weight: var(--font-weight-7);
+}
+
+.net-player-detail {
+  color: var(--text-2);
+  font-size: var(--font-size-1);
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  display: block;
+  margin-top: var(--size-1);
+  font-size: var(--font-size-2);
+  font-weight: var(--font-weight-7);
+}
+
+p.muted {
+  color: var(--text-2);
+  font-size: var(--font-size-0);
+}
+
+/* Scrolls by itself, so that a long list does not push the friend code option
+   out of view. The iframe has the panel's height: no viewport units here. */
+.players {
+  max-height: 15rem;
+  margin-top: var(--size-2);
+  overflow-y: auto;
+}
+
 .player[data-disabled] {
   opacity: 0.5;
   cursor: not-allowed;
@@ -20,20 +66,47 @@
   flex: 0 0 auto;
   flex-direction: column;
   align-items: flex-end;
+  gap: 2px;
   font-size: var(--font-size-0);
   font-weight: var(--font-weight-4);
 }
 
+.badge {
+  padding: 0 var(--size-2);
+  border-radius: var(--radius-round);
+  background: var(--c-accent);
+  color: var(--c-accent-fg);
+  font-weight: var(--font-weight-6);
+}
+
 .friend-code {
-  & label {
-    display: flex;
-    align-items: center;
-    gap: var(--size-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2);
+  margin-top: var(--size-1);
+  padding: var(--size-3);
+  border: var(--border-size-1) solid var(--c-border-subtle);
+  border-radius: var(--radius-2);
+
+  /* Label first, the switch on the right. */
+  & [data-scope="switch"][data-part="root"] {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    font-weight: var(--font-weight-6);
   }
 
-  & p {
-    margin-block: var(--size-1) 0;
-    color: var(--text-2);
+  & .notice {
+    display: flex;
+    gap: var(--size-2);
+    padding-top: var(--size-2);
+    border-top: var(--border-size-1) solid var(--c-border-subtle);
     font-size: var(--font-size-0);
+
+    & > svg {
+      flex: 0 0 auto;
+      margin-top: 0.15em;
+      color: var(--c-accent-text);
+      font-size: var(--font-size-2);
+    }
   }
 }

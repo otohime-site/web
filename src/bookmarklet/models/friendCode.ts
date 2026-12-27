@@ -6,7 +6,7 @@ export type Candidate = ResultOf<
 >["dxIntlRankCandidates"][number]
 
 /**
- * The player to preselect for a DX NET account that is not linked yet.
+ * The player to preselect for a DX NET player that is not linked yet.
  * `candidates` come from the server, best match first.
  */
 export const pickCandidate = (
@@ -20,7 +20,7 @@ export const pickCandidate = (
 }
 
 /**
- * Stored charts that fit the DX NET account: played there too, and not with a
+ * Stored charts that fit the DX NET player: played there too, and not with a
  * higher stored score, as best scores never go down.
  */
 export const countMatches = ({
@@ -59,7 +59,7 @@ const BINDING_CONFLICTS = [
 
 /**
  * Whether binding failed because the player and the friend code do not belong
- * together (anymore), so that uploading could overwrite another account's
+ * together (anymore), so that uploading could overwrite another player's
  * scores. Anything else is a network or server problem.
  */
 export const isBindingConflict = (error: {

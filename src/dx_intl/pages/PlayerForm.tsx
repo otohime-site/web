@@ -150,7 +150,7 @@ const PlayerForm = ({
     if (
       player == null ||
       !confirm(
-        "確定要解除連結 maimai DX NET 帳號嗎？公開的好友代碼會立即移除，下次上傳成績時需要重新選擇成績單。",
+        "確定要解除連結 maimai DX NET 玩家嗎？公開的好友代碼會立即移除，下次上傳成績時需要重新選擇成績單。",
       )
     ) {
       return
@@ -267,7 +267,7 @@ const PlayerForm = ({
                 {player != null ? (
                   <>
                     <div className={classes["section-label"]}>
-                      maimai DX NET 帳號
+                      maimai DX NET 玩家
                     </div>
                     <div className={classes["friend-code"]}>
                       {player.friend_code_bound ? (
@@ -337,7 +337,7 @@ const PlayerForm = ({
                     <li>每個譜面的分數、Combo Flag、Sync Flag</li>
                     <li>
                       好友代碼的加密雜湊值，用來辨識 maimai DX NET
-                      帳號。只有在您選擇公開時，才會儲存好友代碼本身
+                      玩家。只有在您選擇公開時，才會儲存好友代碼本身
                     </li>
                   </ul>
                 </div>
