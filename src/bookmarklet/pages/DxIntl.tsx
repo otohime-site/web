@@ -91,11 +91,11 @@ const Book = () => {
     : undefined
   const handleFetch = async (): Promise<void> => {
     const player = players.find((p) => p.id === selectedPlayerId)
-    if (player == null) {
+    if (player == null || parsedPlayer == null) {
       return
     }
     if (
-      player.dx_intl_record?.card_name !== parsedPlayer?.card_name &&
+      player.dx_intl_record?.card_name !== parsedPlayer.card_name &&
       !confirm("卡名似乎不一致。仍然確定要更新？")
     ) {
       return
@@ -132,12 +132,15 @@ const Book = () => {
       }),
     )
 
+    // The deployed API has no icon column yet and rejects unknown fields.
+    // eslint-disable-next-line typescript/no-unused-vars
+    const { icon, ...recordPlayer } = parsedPlayer
     const mutation = await client
       .mutation(InsertDxIntlRecordWithScores, {
         record: {
           player_id: selectedPlayerId,
           max_rating: -1,
-          ...parsedPlayer,
+          ...recordPlayer,
         },
         scores: scores.map((score) => ({
           player_id: selectedPlayerId,
