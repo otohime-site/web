@@ -36,7 +36,6 @@
     { "package": "typed-css-modules-mapper", "extensions": [".module.css"] },
     {
       "package": "@gql.tada/content-mapper",
-      "extensions": [".graphql"],
       "options": { "module": "./src/graphql" }
     }
   ],
