@@ -3,6 +3,7 @@
 # Needed as bookmarklet will not know user ID
 query dxIntlPlayers {
   dx_intl_players {
+    friend_code_bound
     ...dxIntlPlayersFields
   }
 }

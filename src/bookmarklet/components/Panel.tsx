@@ -20,6 +20,7 @@ import {
 import classes from "./Panel.module.css"
 
 interface PanelProps {
+  title?: string
   mode: FrameMode
   /** False while closing would leave an upload in an unknown state. */
   closable: boolean
@@ -30,6 +31,7 @@ interface PanelProps {
 
 /** The whole visible bookmarklet. The iframe takes its size from this. */
 const Panel = ({
+  title = "更新 Otohime 成績單",
   mode,
   closable,
   busy = false,
@@ -70,7 +72,7 @@ const Panel = ({
       tabIndex={-1}
       className={classes.panel}
     >
-      <h2 id={titleId}>更新 Otohime 成績單</h2>
+      <h2 id={titleId}>{title}</h2>
       <div className={classes.body}>{children}</div>
       {actions != null ? (
         <div className={classes.actions}>{actions}</div>

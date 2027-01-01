@@ -6,7 +6,7 @@ export type Candidate = ResultOf<
 >["dxIntlRankCandidates"][number]
 
 /**
- * The player to preselect for a DX NET player that is not linked yet.
+ * A suggested match or empty sheet. Only skip the picker for a sole eligible sheet.
  * `candidates` come from the server, best match first.
  */
 export const pickCandidate = (
@@ -28,6 +28,13 @@ export const countMatches = ({
   lower,
 }: Pick<Candidate, "shared" | "lower">): number => shared - lower
 
+interface PlayerSelection {
+  players: { id: number; dx_intl_record: { card_name: string } | null }[]
+  boundPlayerId?: number
+  hasFriendCode: boolean
+  cardName: string
+}
+
 /**
  * The player to suggest without a choice: the linked one or, if the friend code
  * could not be read, the only one with the same card name.
@@ -37,18 +44,36 @@ export const pickClearPlayerId = ({
   boundPlayerId,
   hasFriendCode,
   cardName,
-}: {
-  players: { id: number; dx_intl_record: { card_name: string } | null }[]
-  boundPlayerId?: number
-  hasFriendCode: boolean
-  cardName: string
-}): number | undefined => {
+}: PlayerSelection): number | undefined => {
   if (boundPlayerId != null) return boundPlayerId
   if (hasFriendCode) return undefined
   const matches = players.filter(
     (p) => p.dx_intl_record?.card_name === cardName,
   )
   return matches.length === 1 ? matches[0].id : undefined
+}
+
+/** Keep the server order except for a single suggested blank sheet. */
+export const orderCandidates = (candidates: Candidate[]): Candidate[] => {
+  const suggested = pickCandidate(candidates)
+  if (!suggested || suggested === candidates[0]) return candidates
+  return [suggested, ...candidates.filter((c) => c !== suggested)]
+}
+
+type Destination =
+  | { name: "choosing" }
+  | { name: "confirming" | "review"; playerId: number }
+
+export const chooseDestination = (
+  input: PlayerSelection & { candidates?: Candidate[] },
+): Destination => {
+  const playerId = pickClearPlayerId(input)
+  if (playerId != null) return { name: "confirming", playerId }
+  if (input.candidates?.length === 1) {
+    const suggested = pickCandidate(input.candidates)
+    if (suggested) return { name: "review", playerId: suggested.player_id }
+  }
+  return { name: "choosing" }
 }
 
 const BINDING_CONFLICTS = [

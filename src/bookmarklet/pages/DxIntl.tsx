@@ -1,4 +1,3 @@
-import { Listbox, createListCollection } from "@ark-ui/react/listbox"
 import {
   parsePlayer,
   parseScores,
@@ -7,7 +6,8 @@ import {
 } from "@otohime-site/parser/dx_intl"
 import { type PropsWithChildren, useEffect, useState } from "react"
 import { useClient, type Client } from "urql"
-import IconInformation from "~icons/mdi/information-outline"
+import IconNext from "~icons/mdi/chevron-right"
+import IconLink from "~icons/mdi/link-variant"
 
 import PlayerItem from "../../common/components/PlayerItem"
 import { Alert } from "../../common/components/ui/Alert"
@@ -23,7 +23,8 @@ import {
   countMatches,
   isBindingConflict,
   pickCandidate,
-  pickClearPlayerId,
+  chooseDestination,
+  orderCandidates,
 } from "../models/friendCode"
 import {
   bindFriendCode,
@@ -39,8 +40,10 @@ const DIFFICULTIES = ["BASIC", "ADVANCED", "EXPERT", "MASTER", "Re:MASTER"]
 
 const STEP_PLAYER = "取得玩家資料"
 const STEP_COMPARE = "比對成績單"
+const STEP_LINK = "查詢好友代碼的連結狀態"
+const PLAYER_STEPS = [STEP_PLAYER, STEP_LINK]
 const STEPS = [
-  STEP_PLAYER,
+  ...PLAYER_STEPS,
   ...DIFFICULTIES.map((name) => `取得成績 (${name})`),
   STEP_COMPARE,
 ]
@@ -117,7 +120,7 @@ const fetchNetScores = async (
     if (difficulty > 0) {
       await new Promise((resolve) => setTimeout(resolve, 1000))
     }
-    onStep(difficulty + 1)
+    onStep(PLAYER_STEPS.length + difficulty)
     entries.push(
       ...parseScores(
         await fetchPage(
@@ -156,9 +159,15 @@ interface Prepared {
   scores: NetScore[]
 }
 
+interface Progress {
+  step: number
+  label: string
+  showLinkNotice?: boolean
+}
+
 const prepare = async (
   client: Client,
-  onStep: (step: number) => void,
+  onStep: (progress: Progress) => void,
 ): Promise<Prepared> => {
   // A retry must never use a cached answer.
   const context = { requestPolicy: "network-only" } as const
@@ -179,6 +188,7 @@ const prepare = async (
   const { friendCode } = net
   let boundPlayerId: number | undefined
   if (friendCode != null) {
+    onStep({ step: STEPS.indexOf(STEP_LINK), label: STEP_LINK })
     const resolved = await client
       .query(resolvePlayer, { friend_code: friendCode }, context)
       .toPromise()
@@ -192,23 +202,42 @@ const prepare = async (
     boundPlayerId = player_id ?? undefined
   }
 
-  const scores = await fetchNetScores(onStep)
-  if (friendCode == null || boundPlayerId != null) {
+  const showLinkNotice = friendCode != null && boundPlayerId == null
+  const sheets = playersResult.data.dx_intl_players
+  if (showLinkNotice && sheets.every((p) => p.friend_code_bound === true)) {
+    return { net, players, scores: [], candidates: [] }
+  }
+  const scores = await fetchNetScores((step) =>
+    onStep({ step, label: STEPS[step], showLinkNotice }),
+  )
+  if (!showLinkNotice) {
     return { net, players, boundPlayerId, scores }
   }
 
-  onStep(STEPS.indexOf(STEP_COMPARE))
+  // Even a blank sheet could already be linked. Ask for eligible sheets
+  // without sending any scores when there is no record to compare.
+  const compare = players.some(
+    (player, index) =>
+      sheets[index].friend_code_bound !== true && player.dx_intl_record != null,
+  )
+  onStep({
+    step: STEPS.indexOf(STEP_COMPARE),
+    label: compare ? STEP_COMPARE : "確認可連結的成績單",
+    showLinkNotice,
+  })
   const ranked = await client
     .query(
       rankCandidates,
       {
         // The input type has no other fields.
-        scores: scores.map(({ song_id, deluxe, difficulty, score }) => ({
-          song_id,
-          deluxe,
-          difficulty,
-          score,
-        })),
+        scores: (compare ? scores : []).map(
+          ({ song_id, deluxe, difficulty, score }) => ({
+            song_id,
+            deluxe,
+            difficulty,
+            score,
+          }),
+        ),
       },
       context,
     )
@@ -220,38 +249,8 @@ const prepare = async (
     net,
     players,
     scores,
-    candidates: ranked.data.dxIntlRankCandidates,
+    candidates: orderCandidates(ranked.data.dxIntlRankCandidates),
   }
-}
-
-const getDefaultPlayerId = ({
-  net,
-  players,
-  candidates,
-}: Prepared): number | undefined => {
-  if (candidates != null) return pickCandidate(candidates)?.player_id
-  return players.find(
-    (p) => p.dx_intl_record?.card_name === net.player.card_name,
-  )?.id
-}
-
-const confirmPlayer = (
-  { net }: Prepared,
-  player: OtohimePlayer,
-  candidate: Candidate | undefined,
-): boolean => {
-  if (candidate?.status === "match") return true
-  if (candidate?.status === "no_match") {
-    return confirm(
-      "這個成績單的成績和 maimai DX NET 上的不一致，可能屬於別的玩家。上傳後可能會覆蓋原本的成績，之後也會固定更新到這個成績單。確定要使用？",
-    )
-  }
-  // Nothing to overwrite.
-  if (candidate?.stored === 0) return true
-  return (
-    player.dx_intl_record?.card_name === net.player.card_name ||
-    confirm("卡名似乎不一致。仍然確定要更新？")
-  )
 }
 
 const NewPlayerLink = ({ children }: { children: string }) => (
@@ -325,8 +324,21 @@ const upload = async (
 }
 
 type PageState =
-  | { name: "loading" | "confirming" | "choosing" | "sending" }
-  | { name: "done"; linkRefreshFailed: boolean }
+  | { name: "loading" | "sending" }
+  | { name: "choosing"; prepared: Prepared }
+  | { name: "confirming"; prepared: Prepared; player: OtohimePlayer }
+  | {
+      name: "review"
+      prepared: Prepared
+      player: OtohimePlayer
+      canGoBack: boolean
+    }
+  | {
+      name: "done"
+      player: OtohimePlayer
+      newlyLinked: boolean
+      linkRefreshFailed: boolean
+    }
   | { name: "error"; message: string; needsAttention: boolean }
 
 const toErrorState = (e: unknown): PageState => {
@@ -365,15 +377,17 @@ const isHovered = () =>
 
 const Done = ({
   nickname,
-  isFirstTime,
+  newlyLinked,
+  isFirstUpload,
   linkRefreshFailed,
 }: {
   nickname: string
   /** The first upload is worth a look, so the card stays. */
-  isFirstTime: boolean
+  isFirstUpload: boolean
+  newlyLinked: boolean
   linkRefreshFailed: boolean
 }) => {
-  const staysOpen = isFirstTime || linkRefreshFailed
+  const staysOpen = isFirstUpload || newlyLinked || linkRefreshFailed
   useEffect(() => {
     if (staysOpen) return
     // Wait while the mouse is on the card. Checked here rather than tracked
@@ -407,7 +421,12 @@ const Done = ({
         </>
       }
     >
-      <p role="status">上傳完成！「{nickname}」已更新。</p>
+      <p role="status">
+        上傳完成！
+        {newlyLinked
+          ? `已連結「${nickname}」，下次使用書籤就能直接更新這張成績單。`
+          : `「${nickname}」已更新。`}
+      </p>
       {linkRefreshFailed ? (
         <Alert severity="warning">
           成績已上傳，但無法更新 maimai DX NET
@@ -426,11 +445,17 @@ const CandidateMatch = ({
   best: boolean
 }) => {
   if (candidate == null) return <>已連結其他玩家</>
-  if (candidate.stored === 0) return <>沒有成績</>
+  if (candidate.stored === 0) {
+    return best ? <span className={classes.badge}>建議使用</span> : null
+  }
   return (
     <>
       {candidate.status === "match" ? (
         <span className={classes.badge}>{best ? "最符合" : "相符"}</span>
+      ) : candidate.status === "no_match" ? (
+        <span className={classes.badge} data-status="no_match">
+          不相符
+        </span>
       ) : null}
       <span>
         <strong>
@@ -462,7 +487,7 @@ const CandidatesHint = ({ candidates }: { candidates: Candidate[] }) => {
       </p>
     )
   }
-  if (pickCandidate(candidates) == null) {
+  if (!candidates.some((c) => c.stored === 0) && matchCount === 0) {
     return (
       <p className={classes.muted}>
         找不到相符的成績單。請自行選擇，或
@@ -479,136 +504,135 @@ const Chooser = ({
   onChoose,
 }: {
   prepared: Prepared
-  onChoose: (playerId: number, showFriendCode: boolean) => void
+  onChoose: (player: OtohimePlayer) => void
 }) => {
   const { players, candidates } = prepared
-  const [selectedPlayerId, setSelectedPlayerId] = useState(() =>
-    getDefaultPlayerId(prepared),
-  )
-  const [showFriendCode, setShowFriendCode] = useState(false)
-  const selectedPlayer = players.find((p) => p.id === selectedPlayerId)
-  // With a single score sheet that fits, there is nothing to choose.
-  const onlyPlayer =
-    players.length === 1 &&
-    candidates != null &&
-    pickCandidate(candidates) != null
-      ? players[0]
-      : undefined
-
-  const handleUpload = () => {
-    if (selectedPlayer == null) return
-    const candidate = findCandidate(selectedPlayer.id)
-    if (!confirmPlayer(prepared, selectedPlayer, candidate)) return
-    onChoose(selectedPlayer.id, showFriendCode)
-  }
-
-  const findCandidate = (id: number) =>
-    candidates?.find((c) => c.player_id === id)
-  // Best match first, like the candidates; linked players go last.
+  const suggested = candidates && pickCandidate(candidates)
+  // Keep unavailable sheets visible after the eligible ones.
   const rank = (id: number) => {
-    const index = candidates?.findIndex((c) => c.player_id === id) ?? 0
-    return index < 0 ? Infinity : index
+    const index = candidates?.findIndex((c) => c.player_id === id) ?? -1
+    return index < 0 ? players.length : index
   }
-  const collection = createListCollection({
-    items: players.toSorted((a, b) => {
-      const [rankA, rankB] = [rank(a.id), rank(b.id)]
-      return rankA === rankB ? 0 : rankA - rankB
-    }),
-    itemToValue: (item) => `${item.id}`,
-    // Players missing from the candidates are linked to another DX NET player.
-    isItemDisabled: (item) =>
-      candidates != null && findCandidate(item.id) == null,
-  })
-
   return (
     <Panel
+      title="選擇成績單"
+      mode="dialog"
+      closable
+      actions={<CloseButton>取消</CloseButton>}
+    >
+      <NetPlayerInfo player={prepared.net.player} />
+      {candidates != null && candidates.length > 0 ? (
+        <p>連結後，這位玩家每次使用書籤都會更新你選的成績單。</p>
+      ) : null}
+      <div className={classes.players}>
+        {players
+          .toSorted((a, b) => rank(a.id) - rank(b.id))
+          .map((item) => {
+            const candidate = candidates?.find((c) => c.player_id === item.id)
+            const disabled = candidates != null && candidate == null
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={classes["player-row"]}
+                disabled={disabled}
+                onClick={() => onChoose(item)}
+              >
+                <PlayerItem player={item} />
+                {candidates != null ? (
+                  <span className={classes.match}>
+                    <CandidateMatch
+                      candidate={candidate}
+                      best={candidate != null && candidate === suggested}
+                    />
+                  </span>
+                ) : null}
+                {!disabled ? <IconNext aria-hidden /> : null}
+              </button>
+            )
+          })}
+      </div>
+      {candidates != null ? <CandidatesHint candidates={candidates} /> : null}
+    </Panel>
+  )
+}
+
+const Review = ({
+  prepared: { net, candidates },
+  player,
+  onBack,
+  onUpload,
+}: {
+  prepared: Prepared
+  player: OtohimePlayer
+  onBack?: () => void
+  onUpload: (showFriendCode: boolean) => void
+}) => {
+  const [showFriendCode, setShowFriendCode] = useState(false)
+  const candidate = candidates?.find((c) => c.player_id === player.id)
+  const mismatch = candidate?.status === "no_match"
+  const differentName =
+    candidate?.status !== "match" &&
+    candidate?.stored !== 0 &&
+    player.dx_intl_record != null &&
+    player.dx_intl_record.card_name !== net.player.card_name
+  return (
+    <Panel
+      title={candidate ? "確認連結成績單" : "確認上傳成績"}
       mode="dialog"
       closable
       actions={
         <>
-          <CloseButton>取消</CloseButton>
+          {onBack ? (
+            <button type="button" onClick={onBack}>
+              重新選擇
+            </button>
+          ) : (
+            <CloseButton>取消</CloseButton>
+          )}
           <button
             type="button"
             className="primary"
-            disabled={selectedPlayer == null}
-            onClick={handleUpload}
+            onClick={() => onUpload(showFriendCode)}
           >
-            上傳成績
+            {candidate ? "連結並上傳" : "上傳成績"}
           </button>
         </>
       }
     >
-      <NetPlayerInfo player={prepared.net.player}>
-        {onlyPlayer != null ? `將更新到「${onlyPlayer.nickname}」` : undefined}
+      <NetPlayerInfo player={net.player}>
+        更新到「<strong>{player.nickname}</strong>」
       </NetPlayerInfo>
-      {onlyPlayer == null ? (
-        <Listbox.Root
-          value={selectedPlayerId == null ? [] : [`${selectedPlayerId}`]}
-          onValueChange={({ value }) =>
-            setSelectedPlayerId(
-              value[0] == null ? undefined : parseInt(value[0], 10),
-            )
-          }
-          collection={collection}
-        >
-          <Listbox.Label className={classes["section-title"]}>
-            要更新哪個成績單？
-          </Listbox.Label>
-          {candidates != null ? (
-            <p className={classes.muted}>
-              第一次更新這個玩家。選擇後，之後都會更新到同一個成績單。
-            </p>
-          ) : null}
-          <Listbox.Content className={classes.players}>
-            {collection.items.map((item) => (
-              <Listbox.Item
-                key={item.id}
-                item={item}
-                className={classes["player"]}
-              >
-                <Listbox.ItemText asChild>
-                  <div className={classes["player-row"]}>
-                    <PlayerItem player={item} />
-                    {candidates != null ? (
-                      <span className={classes["match"]}>
-                        <CandidateMatch
-                          candidate={findCandidate(item.id)}
-                          best={item.id === candidates[0]?.player_id}
-                        />
-                      </span>
-                    ) : null}
-                  </div>
-                </Listbox.ItemText>
-              </Listbox.Item>
-            ))}
-          </Listbox.Content>
-        </Listbox.Root>
+      {mismatch || differentName ? (
+        <Alert severity="warning">
+          {mismatch ? "成績比對結果不符" : "玩家卡名不同"}
+          ，這張成績單可能屬於其他玩家。上傳可能會覆蓋原有成績。
+        </Alert>
       ) : null}
-      {candidates != null ? <CandidatesHint candidates={candidates} /> : null}
-      {candidates != null && candidates.length > 0 ? (
-        <section className={classes["friend-code"]}>
-          <Switch
-            checked={showFriendCode}
-            onCheckedChange={({ checked }) => setShowFriendCode(checked)}
-          >
-            公開我的好友代碼
-          </Switch>
-          <p className={classes.muted}>
-            任何人都看得到你的好友代碼，也可能用它找到這個成績單。之後可以在「編輯成績單」變更。
+      {candidate ? (
+        <>
+          <p>連結後，書籤會自動找到這張成績單。</p>
+          <p className={classes.disclosure}>
+            Otohime 會從這次連結起保存好友代碼的雜湊值，並在上傳時記錄玩家圖示。
           </p>
-          {/* The candidates are the players that are not linked yet, so here
-              none is: the user has not seen this notice before. */}
-          {candidates.length === players.length ? (
-            <p className={classes.notice}>
-              <IconInformation aria-hidden />
-              <span>
-                自這次更新起，Otohime 將紀錄您的好友代碼與
-                Icon；如果您選擇不公開好友代碼，將以雜湊方式作單向加密
-              </span>
+          <section className={classes["friend-code"]}>
+            <Switch
+              checked={showFriendCode}
+              onCheckedChange={({ checked }) => setShowFriendCode(checked)}
+            >
+              在成績單上公開我的好友代碼
+            </Switch>
+            <p className={classes.muted}>
+              {player.private
+                ? "開啟後會另存完整代碼。成績單設為私人時，好友代碼也會隱藏。若日後公開成績單，代碼也會一併公開。"
+                : "開啟後會另存完整代碼，任何人都能查看並用它搜尋這張成績單。"}
+              之後可在「編輯成績單」變更。
             </p>
-          ) : null}
-        </section>
-      ) : null}
+          </section>
+        </>
+      ) : (
+        <p>無法取得好友代碼，這次上傳不會連結成績單。</p>
+      )}
     </Panel>
   )
 }
@@ -616,46 +640,61 @@ const Chooser = ({
 const DxIntl = () => {
   const client = useClient()
   const [pageState, setPageState] = useState<PageState>({ name: "loading" })
-  const [prepared, setPrepared] = useState<Prepared>()
-  const [step, setStep] = useState(0)
-  const [playerId, setPlayerId] = useState<number>()
+  const [progress, setProgress] = useState<Progress>({
+    step: 0,
+    label: STEP_PLAYER,
+  })
 
   const startUpload = async (
     prepared: Prepared,
-    playerId: number,
+    player: OtohimePlayer,
     showFriendCode: boolean,
   ): Promise<void> => {
-    setPlayerId(playerId)
     setPageState({ name: "sending" })
     try {
-      const result = await upload(client, prepared, playerId, {
+      const result = await upload(client, prepared, player.id, {
         showFriendCode,
       })
-      setPageState({ name: "done", ...result })
+      setPageState({
+        name: "done",
+        player,
+        newlyLinked: prepared.candidates != null,
+        ...result,
+      })
     } catch (e) {
       setPageState(toErrorState(e))
     }
   }
 
   useEffect(() => {
-    prepare(client, setStep)
+    prepare(client, setProgress)
       .then((result) => {
-        setPrepared(result)
-        const clearPlayerId = pickClearPlayerId({
+        const destination = chooseDestination({
           players: result.players,
           boundPlayerId: result.boundPlayerId,
           hasFriendCode: result.net.friendCode != null,
           cardName: result.net.player.card_name,
+          candidates: result.candidates,
         })
-        setPlayerId(clearPlayerId)
-        setPageState({
-          name: clearPlayerId != null ? "confirming" : "choosing",
-        })
+        if (destination.name === "choosing") {
+          setPageState({ name: "choosing", prepared: result })
+          return
+        }
+        const player = result.players.find((p) => p.id === destination.playerId)
+        if (!player) throw new UserError(ERROR_CONFLICT)
+        if (destination.name === "confirming") {
+          setPageState({ name: "confirming", prepared: result, player })
+        } else {
+          setPageState({
+            name: "review",
+            prepared: result,
+            player,
+            canGoBack: false,
+          })
+        }
       })
       .catch((e: unknown) => setPageState(toErrorState(e)))
   }, [client])
-
-  const player = prepared?.players.find((p) => p.id === playerId)
 
   switch (pageState.name) {
     case "loading":
@@ -666,10 +705,21 @@ const DxIntl = () => {
           busy
           actions={<CloseButton>取消</CloseButton>}
         >
-          <StepProgress label={STEPS[step]} step={step} />
+          <StepProgress step={progress.step} label={progress.label} />
+          {progress.showLinkNotice ? (
+            <div className={classes["link-notice"]} role="note">
+              <IconLink aria-hidden />
+              <div>
+                <strong>用好友代碼連結成績單</strong>
+                <p>連結後，下次就能直接更新。</p>
+                <p>好友代碼預設不公開。</p>
+              </div>
+            </div>
+          ) : null}
         </Panel>
       )
-    case "confirming":
+    case "confirming": {
+      const { prepared, player } = pageState
       return (
         <Panel
           mode="card"
@@ -680,25 +730,35 @@ const DxIntl = () => {
               <button
                 type="button"
                 className="primary"
-                onClick={() => {
-                  if (prepared != null && playerId != null) {
-                    void startUpload(prepared, playerId, false)
-                  }
-                }}
+                onClick={() => void startUpload(prepared, player, false)}
               >
                 上傳成績
               </button>
             </>
           }
         >
-          {prepared != null ? (
-            <NetPlayerInfo player={prepared.net.player}>
-              更新到「{player?.nickname}」
-            </NetPlayerInfo>
-          ) : null}
+          <NetPlayerInfo player={prepared.net.player}>
+            更新到「{player.nickname}」
+          </NetPlayerInfo>
           <p role="status">要上傳成績單到 Otohime 嗎？</p>
         </Panel>
       )
+    }
+    case "review": {
+      const { prepared, player, canGoBack } = pageState
+      return (
+        <Review
+          prepared={prepared}
+          player={player}
+          onBack={
+            canGoBack
+              ? () => setPageState({ name: "choosing", prepared })
+              : undefined
+          }
+          onUpload={(show) => void startUpload(prepared, player, show)}
+        />
+      )
+    }
     case "sending":
       return (
         <Panel mode="card" closable={false} busy>
@@ -708,10 +768,9 @@ const DxIntl = () => {
     case "done":
       return (
         <Done
-          nickname={player?.nickname ?? ""}
-          isFirstTime={
-            prepared?.candidates != null || player?.dx_intl_record == null
-          }
+          nickname={pageState.player.nickname}
+          isFirstUpload={pageState.player.dx_intl_record == null}
+          newlyLinked={pageState.newlyLinked}
           linkRefreshFailed={pageState.linkRefreshFailed}
         />
       )
@@ -725,8 +784,9 @@ const DxIntl = () => {
           <Alert severity="error">{pageState.message}</Alert>
         </Panel>
       )
-    case "choosing":
-      if (prepared == null || prepared.players.length === 0) {
+    case "choosing": {
+      const { prepared } = pageState
+      if (prepared.players.length === 0) {
         return (
           <Panel
             mode="dialog"
@@ -746,11 +806,12 @@ const DxIntl = () => {
       return (
         <Chooser
           prepared={prepared}
-          onChoose={(id, showFriendCode) =>
-            void startUpload(prepared, id, showFriendCode)
+          onChoose={(player) =>
+            setPageState({ name: "review", prepared, player, canGoBack: true })
           }
         />
       )
+    }
   }
 }
 

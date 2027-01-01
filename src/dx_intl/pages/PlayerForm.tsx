@@ -272,7 +272,9 @@ const PlayerForm = ({
                           </div>
                         </>
                       ) : (
-                        <p>尚未連結。下次上傳成績時會自動連結。</p>
+                        <p>
+                          尚未連結。下次使用書籤上傳成績時，可以確認連結這張成績單。
+                        </p>
                       )}
                     </div>
                     {serverErrors.friendCode != null ? (
