@@ -40,10 +40,21 @@
     font-weight: var(--font-weight-6);
   }
 
+  & [data-part="helper-text"] {
+    color: var(--c-text-muted);
+    font-size: var(--font-size-1);
+  }
+
   & [data-part="error-text"] {
     color: var(--rx-red-11);
     font-size: var(--font-size-0);
   }
+}
+
+.change-notice {
+  display: block;
+  color: var(--c-accent-text-strong);
+  font-weight: var(--font-weight-5);
 }
 
 .section-label {
@@ -55,9 +66,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--size-2);
-  padding: var(--size-3);
-  border: 1px solid var(--c-border-subtle);
-  border-radius: var(--radius-2);
 
   & p {
     margin: 0;
@@ -73,59 +81,126 @@
 .link-state {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
+  flex-wrap: wrap;
+  column-gap: var(--size-2);
 
-.notes {
-  font-size: 0.9em;
-  color: var(--text-2);
+  @media (max-width: 350px) {
+    & strong {
+      flex-basis: 100%;
+    }
+  }
 
-  & p,
-  & ul {
-    margin-block: 0;
+  & span {
+    color: var(--c-text-muted);
   }
 }
 
-.radio-group {
+/* Rarely used, so it does not compete with the save and cancel buttons. */
+.unbind-button {
+  margin-inline-start: auto;
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.notes {
+  display: grid;
+  justify-items: start;
+  gap: var(--size-2);
+  color: var(--c-text-muted);
+  font-size: var(--font-size-1);
+
+  & h3 {
+    margin: 0;
+    font-size: var(--font-size-2);
+  }
+
+  & h3,
+  & strong,
+  & dt {
+    color: var(--c-text);
+    font-weight: var(--font-weight-6);
+  }
+
+  & dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--size-2) var(--size-3);
+  }
+
+  & dl,
+  & dt,
+  & dd {
+    margin: 0;
+  }
+}
+
+.radio-group[data-scope="radio-group"][data-part="root"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
   [data-part="item"] {
-    align-items: flex-start;
-    padding: var(--size-3);
+    position: relative;
+    align-items: stretch;
+    padding: var(--size-2) clamp(var(--size-2), 2vw, var(--size-3));
     border: 1px solid var(--c-border-subtle);
     border-radius: var(--radius-2);
     transition:
       border-color 150ms,
       background-color 150ms;
 
+    &[data-hover] {
+      border-color: var(--c-accent-border-hover);
+    }
+
     &[data-state="checked"] {
-      background: var(--c-surface-hover);
+      background: var(--c-accent-subtle);
       border-color: var(--accent-color);
     }
+  }
 
-    [data-part="item-text"] {
-      display: flex;
-      flex-direction: column;
+  [data-part="item-control"] {
+    position: absolute;
+    inset-inline-end: var(--size-2);
+    top: calc(var(--size-2) + 0.15rem);
+  }
 
-      .option-title {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: var(--size-1);
-        font-size: var(--font-size-2);
-        font-weight: var(--font-weight-6);
-      }
+  [data-part="item-text"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-1);
+  }
 
-      ul,
-      li {
-        color: var(--text-2);
-        font-size: var(--font-size-1);
-        margin: 0;
-        padding: 0;
-      }
-      li {
-        color: var(--text-2);
-        margin-left: var(--size-6);
-      }
-    }
+  .option-title {
+    display: flex;
+    align-items: center;
+    gap: var(--size-1);
+    padding-inline-end: var(--size-4);
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-6);
+  }
+
+  p {
+    margin: 0;
+    color: var(--c-text-muted);
+    font-size: var(--font-size-1);
+  }
+
+  p:last-child {
+    margin-top: auto;
+  }
+
+  p span {
+    display: inline-block;
+  }
+
+  [data-state="checked"] p {
+    color: var(--c-accent-text-strong);
   }
 }
 
@@ -136,6 +211,12 @@
   gap: var(--size-2);
   padding-top: var(--size-2);
   border-top: var(--border-size-1) solid var(--c-border-subtle);
+
+  @media (max-width: 360px) {
+    & button {
+      padding-inline: var(--size-2);
+    }
+  }
 
   & .delete-button {
     margin-right: auto;

@@ -591,7 +591,7 @@ const Chooser = ({
             checked={showFriendCode}
             onCheckedChange={({ checked }) => setShowFriendCode(checked)}
           >
-            在成績單上公開我的好友代碼
+            公開我的好友代碼
           </Switch>
           <p className={classes.muted}>
             任何人都看得到你的好友代碼，也可能用它找到這個成績單。之後可以在「編輯成績單」變更。

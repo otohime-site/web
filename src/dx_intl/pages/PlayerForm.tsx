@@ -12,6 +12,7 @@ import {
   getNicknameError,
   NicknameField,
   PrivacyField,
+  RecordedDataLink,
   RecordedDataNotes,
 } from "../components/PlayerFields"
 import { dxIntlPlayersEditable } from "../models/queries.graphql"
@@ -198,7 +199,7 @@ const PlayerForm = ({
                 {params.nickname == null ? "新增成績單" : "編輯成績單"}
               </Dialog.Title>
               <Dialog.CloseTrigger asChild>
-                <button aria-label="關閉">
+                <button type="button" aria-label="關閉">
                   <IconClose />
                 </button>
               </Dialog.CloseTrigger>
@@ -221,29 +222,32 @@ const PlayerForm = ({
                 />
                 {player != null ? (
                   <>
-                    <div className={classes["section-label"]}>
-                      maimai DX NET 玩家
-                    </div>
                     <div className={classes["friend-code"]}>
-                      {player.friend_code_bound ? (
-                        <>
-                          <div className={classes["link-state"]}>
+                      <div className={classes["link-state"]}>
+                        <strong>maimai DX NET 玩家</strong>
+                        {player.friend_code_bound ? (
+                          <>
                             <span>已連結</span>
                             <button
                               type="button"
+                              className={classes["unbind-button"]}
                               disabled={unbindResult.fetching}
                               onClick={handleUnbind}
                             >
                               解除連結
                             </button>
-                          </div>
+                          </>
+                        ) : null}
+                      </div>
+                      {player.friend_code_bound ? (
+                        <>
                           <Switch
                             checked={friendCodePublic}
                             onCheckedChange={({ checked }) =>
                               setFriendCodeChoice(checked)
                             }
                           >
-                            在成績單上公開我的好友代碼
+                            公開我的好友代碼
                           </Switch>
                           <div role="status">
                             {friendCodePublic ? (
@@ -251,15 +255,16 @@ const PlayerForm = ({
                                 {player.friend_code == null ||
                                 !savedFriendCodePublic ? (
                                   <p>
-                                    <strong>下次更新成績時生效。</strong>
+                                    <span className={classes["change-notice"]}>
+                                      下次上傳成績後生效。
+                                    </span>
                                   </p>
                                 ) : null}
                                 <p>
-                                  任何人都看得到你的好友代碼，也可能用它找到這個成績單。
+                                  {isPrivate
+                                    ? "成績單設為私人時，好友代碼也會隱藏。"
+                                    : "任何人都能查看好友代碼，也可能透過好友代碼找到這份成績單。"}
                                 </p>
-                                {isPrivate ? (
-                                  <p>成績單為私人時不會顯示。</p>
-                                ) : null}
                               </>
                             ) : savedFriendCodePublic ? (
                               <p>儲存後立即隱藏。</p>
@@ -275,7 +280,11 @@ const PlayerForm = ({
                     ) : null}
                   </>
                 ) : null}
-                <RecordedDataNotes />
+                {params.nickname == null ? (
+                  <RecordedDataNotes />
+                ) : (
+                  <RecordedDataLink />
+                )}
                 <div className={classes.actions}>
                   {params.nickname != null ? (
                     <button

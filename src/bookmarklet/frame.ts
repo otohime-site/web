@@ -6,7 +6,7 @@
 
 const FRAME_ID = "otohime-frame"
 
-/** A card at the bottom (a sheet on phones), or a dialog with a backdrop. */
+/** A card floating at the bottom, or a dialog with a backdrop. */
 export type FrameMode = "card" | "dialog"
 
 // The page belongs to DX NET: prefix everything, and rely on nothing in it.
@@ -39,9 +39,9 @@ const PAGE_CSS = `
 }
 @media (max-width: 600px) {
   #${FRAME_ID}[data-mode="card"] {
-    inset: auto 0 0 0;
-    width: 100%;
-    border-radius: 12px 12px 0 0;
+    /* Off the edge: iOS Safari has its address bar or home indicator there. */
+    inset: auto 0 max(24px, calc(env(safe-area-inset-bottom) + 12px));
+    width: calc(100% - 24px);
   }
 }
 #otohime-backdrop {
